@@ -27,10 +27,20 @@
  *    time, as the first captures did, put the time back only to about a millisecond, through
  *    Node's numbers of seconds: the analysis machine's harness found it changed, decision 208).
  *    Its SHA-256 and its time are compared with the original's.
- * 7. A record of the capture: the game build, the executable's SHA-256, the options, the mods,
- *    how the wait ended, each log's size, SHA-256, lines and what was replaced in it, and the mod
- *    list restored. It holds no absolute path: the folders are written `<user dir>`, `<game dir>`
- *    and `<mod n>`.
+ * 7. Any crash report the game wrote: a folder of the user's `crashes/` (the 1.21.0.3 executable's
+ *    crash reporter writes one, `ck3_<time>/` with `exception.txt`, `meta.yml`, copies of the
+ *    logs and `dumps/minidump.dmp`) new or changed since the launch, once it has stopped changing,
+ *    is copied into the capture folder's `crashes/`: each text file scrubbed as the logs are, each
+ *    binary file (one holding a zero byte: the minidump) copied as it is and marked so, never to
+ *    be committed. The game's own folder is left where it wrote it.
+ * 8. How far loading got (decision 216): the last entry of the kept `debug.log` and its last
+ *    `Loaded ...` entry (the event manager's `Loaded [<n>] events from '<file>'`, the only form of
+ *    that word in the captures' `debug.log`s), each with its line: what the game reached, which
+ *    the wait's end alone does not say (quiet logs were not the main menu once, decision 209).
+ * 9. A record of the capture: the game build, the executable's SHA-256, the options, the mods,
+ *    how the wait ended, each log's size, SHA-256, lines and what was replaced in it, the crash
+ *    reports kept, how far loading got, and the mod list restored. It holds no absolute path: the
+ *    folders are written `<user dir>`, `<game dir>` and `<mod n>`.
  *
  * Nothing here is run by `task ci` but with a stand-in for the game (`capture.test.ts`).
  */
@@ -48,14 +58,26 @@ import {
     writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { GAME_LINE_PREFIX } from '@pychivalry/core';
 import { ownersWord, type LaunchCommand, type OwnersWord } from './guard.js';
 
 /**
  * The record's format: 2 since each log kept lists what the scrubber replaced in it (decision
- * 202); 3 since the mod list's time is compared too (`dlc_load.time_identical`, decision 208).
- * No capture was made in format 1; the eight of decision 200 are format 2.
+ * 202); 3 since the mod list's time is compared too (`dlc_load.time_identical`, decision 208); 4
+ * since it keeps the game's crash reports (`crashes`) and says how far loading got (`reached`,
+ * decision 216). No capture was made in format 1; the eight of decision 200 are format 2.
  */
-export const CAPTURE_FORMAT = 3;
+export const CAPTURE_FORMAT = 4;
+
+/** The folder of the user's game folder the game writes its crash reports into. */
+export const CRASH_FOLDER = 'crashes';
+
+/**
+ * The message the event manager writes for each events file it has read, `Loaded [<n>] events
+ * from '<file>'` (`jomini_eventmanager.cpp`; every `Loaded` entry of the captures' `debug.log`s):
+ * the form of a line, not a list of the game's words.
+ */
+export const LOADED_MESSAGE = /^Loaded\b/;
 
 /** The name the user's own `dlc_load.json` is kept under, beside it, while a capture runs. */
 export const HELD_MOD_LIST = 'dlc_load.json.pychivalry-capture';
@@ -98,6 +120,12 @@ export interface CaptureOptions {
     readonly timeoutSeconds?: number;
     /** How often the logs are looked at, in milliseconds. */
     readonly pollMs?: number;
+    /**
+     * After the game has stopped, how long the crash folder must stay unchanged before what is new
+     * in it is copied (5 s), and how long it is waited on at most (60 s).
+     */
+    readonly crashQuietSeconds?: number;
+    readonly crashWaitSeconds?: number;
     readonly log?: (line: string) => void;
 }
 
@@ -115,6 +143,43 @@ export interface CapturedLog {
     readonly replaced: Readonly<Record<string, number>>;
 }
 
+/** One file of a crash report the capture kept. */
+export interface CrashFile {
+    /** Its path inside the crash folder, with `/`. */
+    readonly path: string;
+    readonly bytes: number;
+    readonly sha256: string;
+    /**
+     * True for a file holding a zero byte (the minidump): copied as it is, not scrubbed, so never
+     * committed; false for a text file, scrubbed as the logs are.
+     */
+    readonly binary: boolean;
+    /** What the scrubber wrote in a text file, as for a log; empty for a binary one. */
+    readonly replaced: Readonly<Record<string, number>>;
+}
+
+/** A crash report the game wrote during the capture: one folder of the user's `crashes/`. */
+export interface CrashReport {
+    /** The folder's name in `crashes/`, and in the capture folder's `crashes/`. */
+    readonly name: string;
+    readonly files: readonly CrashFile[];
+}
+
+/** An entry of a log: its line, counted from 1, and its first line as kept. */
+export interface LogEntry {
+    readonly line: number;
+    readonly text: string;
+}
+
+/** How far loading got, read from the kept `debug.log`. */
+export interface Reached {
+    readonly log: 'debug.log';
+    /** Its last entry. */
+    readonly last_entry: LogEntry;
+    /** Its last `Loaded ...` entry, or null when it has none. */
+    readonly last_loaded: LogEntry | null;
+}
+
 /** The record of one capture. */
 export interface CaptureRecord {
     readonly capture_format: number;
@@ -128,6 +193,10 @@ export interface CaptureRecord {
     readonly seconds: number;
     readonly exit_code: number | null;
     readonly logs: readonly CapturedLog[];
+    /** The crash reports the game wrote during the capture, each kept in `crashes/`; empty when none. */
+    readonly crashes: readonly CrashReport[];
+    /** How far loading got, from the kept `debug.log`; null when the game wrote none. */
+    readonly reached: Reached | null;
     readonly dlc_load: {
         readonly restored: boolean;
         readonly identical: boolean;
@@ -231,6 +300,63 @@ function snapshot(logs: string): Map<string, string> {
     return out;
 }
 
+/** Every file under a folder, by its path inside it with `/`, with its size and time. */
+function treeSnapshot(dir: string, rel = ''): Map<string, string> {
+    const out = new Map<string, string>();
+    const here = path.join(dir, ...rel.split('/').filter((p) => p !== ''));
+    if (!existsSync(here) || !statSync(here).isDirectory()) {
+        return out;
+    }
+    for (const e of readdirSync(here, { withFileTypes: true })) {
+        const r = rel === '' ? e.name : `${rel}/${e.name}`;
+        if (e.isDirectory()) {
+            for (const [k, v] of treeSnapshot(dir, r)) {
+                out.set(k, v);
+            }
+        } else if (e.isFile()) {
+            const st = statSync(path.join(here, e.name));
+            out.set(r, `${String(st.size)}:${String(st.mtimeMs)}`);
+        }
+    }
+    return out;
+}
+
+/** The entries of `crashes/` (a folder, or a file) with a file new or changed since `before`. */
+function newCrashEntries(after: Map<string, string>, before: Map<string, string>): string[] {
+    const names = new Set<string>();
+    for (const [file, stamp] of after) {
+        if (before.get(file) !== stamp) {
+            names.add(file.split('/')[0] ?? file);
+        }
+    }
+    return [...names].sort();
+}
+
+/**
+ * How far loading got: the last entry of a `debug.log` the game's prefix opens, and its last
+ * entry whose message starts `Loaded`, each with its line; null for no entry.
+ */
+export function reachedOf(debugLog: Uint8Array): Reached | null {
+    const lines = Buffer.from(debugLog).toString('latin1').split('\n');
+    const entries: { entry: LogEntry; loaded: boolean }[] = [];
+    for (const [i, raw] of lines.entries()) {
+        const text = raw.replace(/\r$/, '');
+        const prefix = GAME_LINE_PREFIX.exec(text);
+        if (prefix !== null) {
+            entries.push({
+                entry: { line: i + 1, text },
+                loaded: LOADED_MESSAGE.test(text.slice(prefix[0].length)),
+            });
+        }
+    }
+    const last = entries[entries.length - 1];
+    if (last === undefined) {
+        return null;
+    }
+    const loaded = entries.filter((e) => e.loaded).pop();
+    return { log: 'debug.log', last_entry: last.entry, last_loaded: loaded?.entry ?? null };
+}
+
 function wait(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -243,10 +369,13 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     const timeoutMs = (options.timeoutSeconds ?? 480) * 1000;
     const pollMs = options.pollMs ?? 1000;
     const watched = options.watched ?? ['error.log', 'debug.log', 'game.log'];
+    const crashQuietMs = (options.crashQuietSeconds ?? 5) * 1000;
+    const crashWaitMs = (options.crashWaitSeconds ?? 60) * 1000;
     const dlcLoad = path.join(options.userDir, 'dlc_load.json');
     const held = path.join(options.userDir, HELD_MOD_LIST);
     const modFolder = path.join(options.userDir, 'mod');
     const logs = path.join(options.userDir, 'logs');
+    const crashes = path.join(options.userDir, CRASH_FOLDER);
     if (!existsSync(options.start.command)) {
         throw new Error(`no such executable: ${options.start.command}`);
     }
@@ -284,6 +413,8 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     let seconds = 0;
     const startedAt = new Date();
     const copied: CapturedLog[] = [];
+    const kept: CrashReport[] = [];
+    let reached: Reached | null = null;
     // What the capture did so far, kept in one place the callbacks and the clean-up share.
     const state = {
         exited: false,
@@ -315,6 +446,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
             JSON.stringify({ ...list, enabled_mods: descriptors.map((d) => d.descriptor) }),
         );
         const before = snapshot(logs);
+        const crashesBefore = treeSnapshot(crashes);
         say(`launch: ${path.basename(options.start.command)} ${options.options.join(' ')}`);
         const launchedAt = Date.now();
         const child = spawn(options.start.command, [...options.start.args, ...options.options], {
@@ -364,6 +496,12 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
                 child.kill('SIGKILL');
             }
         }
+        const folders: readonly (readonly [string, string])[] = [
+            [options.userDir, '<user dir>'],
+            [options.installDir, '<game dir>'],
+            ...options.mods.map((dir, n) => [dir, `<mod ${String(n)}>`] as const),
+            [options.home ?? '', '<home>'],
+        ];
         // Every log written or changed since the launch.
         const after = snapshot(logs);
         mkdirSync(path.join(options.outDir, 'logs'), { recursive: true });
@@ -372,12 +510,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
                 continue;
             }
             const target = path.join(options.outDir, 'logs', name);
-            const { bytes, replaced } = scrub(readFileSync(path.join(logs, name)), [
-                [options.userDir, '<user dir>'],
-                [options.installDir, '<game dir>'],
-                ...options.mods.map((dir, n) => [dir, `<mod ${String(n)}>`] as const),
-                [options.home ?? '', '<home>'],
-            ]);
+            const { bytes, replaced } = scrub(readFileSync(path.join(logs, name)), folders);
             writeFileSync(target, bytes);
             copied.push({
                 name,
@@ -390,6 +523,52 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
                           (bytes[bytes.length - 1] === 0x0a ? 1 : 0),
                 replaced,
             });
+        }
+        const debugLog = path.join(options.outDir, 'logs', 'debug.log');
+        reached = existsSync(debugLog) ? reachedOf(readFileSync(debugLog)) : null;
+        if (reached !== null) {
+            say(
+                `reached: debug.log line ${String(reached.last_entry.line)}${reached.last_loaded === null ? '' : `, last loaded at line ${String(reached.last_loaded.line)}`}`,
+            );
+        }
+        // Any crash report the game wrote: waited on until it stops changing, then kept.
+        let crashAfter = treeSnapshot(crashes);
+        let stableSince = Date.now();
+        const crashStart = Date.now();
+        while (Date.now() - stableSince < crashQuietMs && Date.now() - crashStart < crashWaitMs) {
+            await wait(Math.min(pollMs, crashQuietMs));
+            const now = treeSnapshot(crashes);
+            if (
+                [...now].some(([k, v]) => crashAfter.get(k) !== v) ||
+                now.size !== crashAfter.size
+            ) {
+                stableSince = Date.now();
+            }
+            crashAfter = now;
+        }
+        for (const entry of newCrashEntries(crashAfter, crashesBefore)) {
+            const files: CrashFile[] = [];
+            for (const file of [...crashAfter.keys()]
+                .filter((f) => f === entry || f.startsWith(`${entry}/`))
+                .sort()) {
+                const source = readFileSync(path.join(crashes, ...file.split('/')));
+                const target = path.join(options.outDir, CRASH_FOLDER, ...file.split('/'));
+                mkdirSync(path.dirname(target), { recursive: true });
+                const binary = source.includes(0);
+                const { bytes, replaced } = binary
+                    ? { bytes: source, replaced: {} }
+                    : scrub(source, folders);
+                writeFileSync(target, bytes);
+                files.push({
+                    path: file.slice(entry.length + 1) || path.basename(file),
+                    bytes: bytes.length,
+                    sha256: sha256(bytes),
+                    binary,
+                    replaced,
+                });
+            }
+            kept.push({ name: entry, files });
+            say(`crash report kept: ${entry} (${String(files.length)} files)`);
         }
         return finish();
     } finally {
@@ -439,6 +618,8 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
             seconds,
             exit_code: exitCode,
             logs: copied,
+            crashes: kept,
+            reached,
             dlc_load: {
                 restored: state.restored,
                 identical: state.identical,

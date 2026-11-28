@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
     existsSync,
     mkdirSync,
@@ -24,8 +25,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { openSpec } from '@pychivalry/core';
-import { capture, descriptorName, HELD_MOD_LIST, scrub, scrubbed } from './capture.js';
+import { capture, descriptorName, HELD_MOD_LIST, reachedOf, scrub, scrubbed } from './capture.js';
 import {
     LAUNCH_COMMANDS,
     LAUNCH_WORDS,
@@ -332,6 +334,7 @@ test('a capture: the mod list set, the game started, quiet logs awaited, stopped
         outDir: out,
         quietSeconds: 1,
         pollMs: 100,
+        crashQuietSeconds: 0.3,
     });
     assert.equal(record.ended, 'quiet');
     assert.equal(record.game.build, '1.21.0.3');
@@ -341,14 +344,29 @@ test('a capture: the mod list set, the game started, quiet logs awaited, stopped
     assert.deepEqual(record.dlc_load.restored && record.dlc_load.identical, true);
     assert.equal(record.dlc_load.time_identical, true);
     assert.equal(record.descriptors_removed, true);
-    assert.equal(record.capture_format, 3);
+    assert.equal(record.capture_format, 4);
     assert.deepEqual(
         record.logs.map((l) => [l.name, l.lines]),
         [
-            ['debug.log', 1],
+            ['debug.log', 4],
             ['error.log', 1],
         ],
     );
+    // How far loading got, from the kept debug.log: its last entry, and its last Loaded entry
+    // (decision 216). No crash report was written.
+    assert.deepEqual(record.reached, {
+        log: 'debug.log',
+        last_entry: {
+            line: 4,
+            text: '[00:00:00][D][main.cpp:853]: Total startup duration: 0.1 seconds',
+        },
+        last_loaded: {
+            line: 3,
+            text: "[00:00:00][D][jomini_eventmanager.cpp:621]: Loaded [1] events from 'events/b.txt' ",
+        },
+    });
+    assert.deepEqual(record.crashes, []);
+    assert.ok(!existsSync(path.join(out, 'crashes')));
     // What the scrubber wrote in each log, every folder given listed: the stand-in's debug.log
     // names the user's folder once; its error.log names a file inside the mod, not a folder.
     assert.deepEqual(
@@ -390,6 +408,7 @@ test('a game that ends by itself ends the wait; a descriptor of the same name al
         outDir: path.join(s.root, 'out'),
         quietSeconds: 30,
         pollMs: 100,
+        crashQuietSeconds: 0.3,
     });
     assert.equal(record.ended, 'exited');
     assert.equal(record.exit_code, 0);
@@ -431,6 +450,145 @@ test('a game that ends by itself ends the wait; a descriptor of the same name al
     assert.equal(readFileSync(path.join(s.user, 'dlc_load.json'), 'utf8'), s.list);
 });
 
+test('a game that crashes: its crash report kept, text scrubbed, the dump marked binary, an earlier report left out', async (t) => {
+    // Decision 216: the capture keeps any crash report the game writes during it (the user's
+    // crashes/ folder, as the 1.21.0.3 crash reporter writes one) and records how far loading got.
+    const s = setUp(t);
+    const earlier = path.join(s.user, 'crashes', 'ck3_old');
+    mkdirSync(earlier, { recursive: true });
+    writeFileSync(path.join(earlier, 'exception.txt'), 'an earlier crash\r\n');
+    const out = path.join(s.root, 'out');
+    const record = await capture({
+        ownersWord: 'decision 2',
+        command: 'game:capture-log',
+        decisionsFile: s.decisions,
+        installDir: s.install,
+        start: s.start,
+        options: ['--crash'],
+        userDir: s.user,
+        mods: [s.base],
+        outDir: out,
+        quietSeconds: 30,
+        pollMs: 100,
+        crashQuietSeconds: 0.3,
+    });
+    assert.equal(record.ended, 'exited');
+    assert.equal(record.exit_code, 1);
+    assert.deepEqual(
+        record.crashes.map((c) => [c.name, c.files.map((f) => [f.path, f.binary])]),
+        [
+            [
+                'ck3_0',
+                [
+                    ['dumps/minidump.dmp', true],
+                    ['exception.txt', false],
+                    ['meta.yml', false],
+                ],
+            ],
+        ],
+    );
+    const exception = record.crashes[0]?.files.find((f) => f.path === 'exception.txt');
+    assert.deepEqual(exception?.replaced, {
+        '<user dir>': 1,
+        '<game dir>': 0,
+        '<mod 0>': 0,
+    });
+    const kept = path.join(out, 'crashes', 'ck3_0');
+    assert.equal(
+        readFileSync(path.join(kept, 'exception.txt'), 'utf8'),
+        'Application: stand-in\r\nUnhandled exception while reading <user dir>' +
+            `${path.sep}mod\r\n`,
+    );
+    // The dump as it was, its SHA-256 recorded; an earlier crash report not copied; the game's own
+    // folder left where it wrote it.
+    const dump = readFileSync(path.join(kept, 'dumps', 'minidump.dmp'));
+    assert.deepEqual([...dump], [0x4d, 0x44, 0x4d, 0x50, 0x00, 0x01, 0x02, 0x00]);
+    assert.equal(
+        record.crashes[0]?.files.find((f) => f.binary)?.sha256,
+        createHash('sha256').update(dump).digest('hex'),
+    );
+    assert.ok(!existsSync(path.join(out, 'crashes', 'ck3_old')));
+    assert.ok(existsSync(path.join(s.user, 'crashes', 'ck3_0', 'exception.txt')));
+    // How far it got: the stand-in loaded its one events file before it crashed.
+    assert.equal(
+        record.reached?.last_loaded?.text,
+        "[00:00:00][D][jomini_eventmanager.cpp:621]: Loaded [1] events from 'events/a.txt' ",
+    );
+    const text = readFileSync(path.join(out, 'capture.json'), 'utf8');
+    assert.ok(!text.includes(s.root), 'no absolute path in the record');
+    assert.equal(readFileSync(path.join(s.user, 'dlc_load.json'), 'utf8'), s.list);
+});
+
+test('how far loading got: the last entry of debug.log and its last Loaded entry', () => {
+    assert.equal(reachedOf(Buffer.from('')), null);
+    assert.equal(reachedOf(Buffer.from('no prefixed line\r\n')), null);
+    const log = Buffer.from(
+        [
+            "[16:45:19][D][jomini_eventmanager.cpp:621]: Loaded [152] events from 'events/a.txt' ",
+            '[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: x, near line: 2"',
+            '  a further line',
+            "[16:45:19][D][jomini_eventmanager.cpp:621]: Loaded [133] events from 'events/b.txt' ",
+            '',
+        ].join('\r\n'),
+    );
+    assert.deepEqual(reachedOf(log), {
+        log: 'debug.log',
+        last_entry: {
+            line: 4,
+            text: "[16:45:19][D][jomini_eventmanager.cpp:621]: Loaded [133] events from 'events/b.txt' ",
+        },
+        last_loaded: {
+            line: 4,
+            text: "[16:45:19][D][jomini_eventmanager.cpp:621]: Loaded [133] events from 'events/b.txt' ",
+        },
+    });
+});
+
+test("how far loading got, read from the eight captures' debug.logs: rice's game ended while loading its events", () => {
+    // The motivating case of decision 216: rice's game ended by itself, exit code 1, and no line
+    // of its logs says why; its debug.log shows how far it got. The planted capture's logs went
+    // quiet before the main menu, the others reached it.
+    const captured = path.join(repoRoot(), 'fixtures', 'logs', 'captured');
+    const debugOf = (name: string): Buffer => {
+        const plain = path.join(captured, name, 'logs', 'debug.log');
+        return existsSync(plain) ? readFileSync(plain) : gunzipSync(readFileSync(`${plain}.gz`));
+    };
+    const at = (name: string): [number, string, number | null, string | null] => {
+        const r = reachedOf(debugOf(name));
+        assert.ok(r !== null, name);
+        const message = (e: { text: string }): string =>
+            e.text.replace(/^\[[^\]]*\](\[[^\]]*\])*: /, '');
+        return [
+            r.last_entry.line,
+            message(r.last_entry),
+            r.last_loaded?.line ?? null,
+            r.last_loaded === null ? null : message(r.last_loaded),
+        ];
+    };
+    assert.deepEqual(at('corpus-rice'), [
+        4096,
+        "Loaded [133] events from 'events/RICE_north_atlantic_events.txt' ",
+        4096,
+        "Loaded [133] events from 'events/RICE_north_atlantic_events.txt' ",
+    ]);
+    assert.deepEqual(at('planted-defects').slice(2), [
+        10588,
+        "Loaded [9] events from 'events/single_combat_events.txt' ",
+    ]);
+    assert.match(
+        at('planted-defects')[1],
+        /^The body of triggered_desc can only take desc and\/or trigger/,
+    );
+    assert.deepEqual(at('base-game').slice(0, 2), [
+        4506,
+        'Held the main menu 1886 ms for the characters, gave up: false',
+    ]);
+    assert.deepEqual(at('corpus-elf-destiny').slice(0, 2), [
+        7892,
+        'Requested 4 bookmark portraits',
+    ]);
+});
+
 test("the in-game load grade: a result's log may add no line naming its files", (t) => {
     const s = setUp(t);
     const spec = openSpec(SPEC);
@@ -466,6 +624,7 @@ test('the in-game load end to end on the stand-in: two captures, the grade', asy
         baseDir: s.base,
         quietSeconds: 1,
         pollMs: 100,
+        crashQuietSeconds: 0.3,
     };
     const bad = await inGameLoad({
         ...options,
@@ -485,6 +644,36 @@ test('the in-game load end to end on the stand-in: two captures, the grade', asy
         outDir: path.join(s.root, 'good'),
     });
     assert.equal(good.grade.held, true);
+    assert.equal(good.grade.loaded, true);
+    // The event manager's line for the content's events file, in the result's debug.log.
+    assert.deepEqual(good.grade.events_loaded, [{ file: 'events/b.txt', line: 3 }]);
+    // The grade written for the harness to bring home, with both launches summed up, no path.
+    const written = readFileSync(path.join(s.root, 'good', 'grade.json'), 'utf8');
+    assert.ok(!written.includes(s.root));
+    const graded = JSON.parse(written) as {
+        owners_word: { decision: number; command: string };
+        without: { mods: string[]; ended: string };
+        with: { mods: string[]; ended: string; crashes: string[] };
+        grade: { held: boolean };
+    };
+    assert.deepEqual(graded.owners_word, { decision: 5, command: 'scored:in-game-load' });
+    assert.deepEqual(
+        [graded.without.mods, graded.with.mods, graded.with.crashes, graded.grade.held],
+        [['base'], ['result'], [], true],
+    );
+    // A result whose launch crashes adds no line, having stopped: the grade does not hold on it
+    // (decision 216).
+    writeFileSync(path.join(s.result, 'events', 'b.txt'), 'a.1 = { } # stand_in_crash\n');
+    const crashed = await inGameLoad({
+        ...options,
+        resultDir: s.result,
+        outDir: path.join(s.root, 'crashed'),
+    });
+    assert.deepEqual(crashed.grade.added, []);
+    assert.equal(crashed.grade.loaded, false);
+    assert.equal(crashed.grade.held, false);
+    assert.equal(crashed.without.crashes.length, 0);
+    assert.equal(crashed.with.crashes.length, 1);
     await assert.rejects(
         inGameLoad({
             ...options,
