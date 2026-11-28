@@ -1,30 +1,55 @@
 # Game logs
 
-Test logs for the game-log analysis of build step 11 ([docs/game-log.md](../../docs/game-log.md)).
-
-**No real game log is here yet.** The game has not been launched for this step. The owner gave
-his word for the eight captures of item 11.1 on the analysis machine on 2026-11-27
-(docs/decisions.md, decision 200); none is made yet. Every log below is **hand-made**, and says so
-in its folder's name. The matcher has not seen a real log.
+Test logs for the game-log analysis of build step 11 ([docs/game-log.md](../../docs/game-log.md)):
+the game's real logs, captured, and logs written by hand.
 
 | Folder | What it holds |
 | --- | --- |
-| [hand-made/](hand-made/) | Logs written from the spec package's catalogue messages: each line is a catalogue template with its placeholders filled by names and files of the planted-defect mod (`fixtures/defects/mod/`, over the game stub `fixtures/game/planted-defects/`), or a catalogue text the matcher does not use |
-| `captured/` | Not yet made: the eight real captures of item 11.1 (decision 200), each with its capture record, its logs scrubbed by the capture and committed only after the check of each file for names and paths in [docs/game-log-capture.md](../../docs/game-log-capture.md#before-the-logs-are-committed) (decision 202) |
+| [captured/](captured/) | **The game's real logs**: the eight captures of item 11.1, made on the analysis machine on 2026-11-28 on the owner's word (docs/decisions.md, decision 200), each with its capture record; committed after the check of each file for names and paths (decision 202; [docs/game-log-capture.md](../../docs/game-log-capture.md#before-the-logs-are-committed)), which found nothing but the game's own text |
+| [hand-made/](hand-made/) | Logs written by hand from the spec package's catalogue messages, before any capture: each line a catalogue template filled with names and files of the planted-defect mod (`fixtures/defects/mod/`, over the game stub `fixtures/game/planted-defects/`), or a catalogue text the matcher does not use |
+
+## The captured logs
+
+`captured/<name>/capture.json` is the record the capture wrote (format 2: the owner's decision,
+the game build 1.21.0.3, the executable's SHA-256, the options, the mods, how the wait ended, each
+log's size, SHA-256 and lines, what the scrubber replaced); `captured/<name>/logs/` holds the 16
+logs it kept, **as it kept them**: never edited. A log larger than 64 KiB is committed gzipped
+(`gzip -n -9`, named `<log>.gz`), every other as it is, the empty ones too (decision 206). Each
+log's SHA-256, read decompressed, is its record's (`packages/core/src/log/captured.test.ts`).
+
+| Capture | Options | Mods | Committed |
+| --- | --- | --- | ---: |
+| `base-game-no-debug` | none | none | 144 KB |
+| `base-game` | `-debug_mode` | none | 145 KB |
+| `planted-defects` | `-debug_mode` | the planted-defect mod | 292 KB |
+| `corpus-balance-of-power-ui` | `-debug_mode` | Balance of Power UI | 154 KB |
+| `corpus-divine-intervention` | `-debug_mode` | Divine Intervention Cheat Menu | 180 KB |
+| `corpus-elf-destiny` | `-debug_mode` | Elf Destiny | 201 KB |
+| `corpus-rice` | `-debug_mode` | RICE | 130 KB |
+| `corpus-viet-events` | `-debug_mode` | VIET Events | 145 KB |
+
+1.39 MB in all, 136 files, from 61.7 MB of logs as kept (the planted-defect capture's three main
+logs are 53 MB, one message written 99,959 times). The game's folders are written `<game dir>`,
+the mod's `<mod 0>`, as the capture's scrubber wrote them. What they show, each claim with its
+line, is [docs/game-log.md](../../docs/game-log.md).
+
+**Which tests read them**: `packages/core/src/log/captured.test.ts` (every test in it reads a real
+log): the bytes against each record, the line prefix and the line breaks of every entry, what debug
+mode adds, each capture's figures, and the planted defects the game reported at load, tied to
+their files and lines.
 
 ## The hand-made logs
 
-Each was written by hand from catalogue templates. They show what the matcher and the ties do on
-a line that is a catalogue message; they do **not** show what the game writes: not its line
-prefix, not whether a message takes one line or several, not which message the game writes for
-which defect, not how it writes a place in a script file. Wherever a template has an `at {}` (a
-place, as the script reader prints it, a form no real log has shown yet), its value is the bare
-path of the file, with no line.
+Each was written by hand from catalogue templates before any capture. They hold what the matcher
+does with a log the game's line prefix opens no entry of (each line read on its own), and with the
+catalogue's three templates of several lines, which no real log has shown; they do **not** show
+what the game writes, which the captured logs do. Wherever a template has an `at {}`, its value is
+the bare path of the file, with no line.
 
 | File | Lines | What it shows |
 | --- | --- | --- |
 | `planted-defects.log` | 18, Windows line breaks | Seventeen catalogue messages about the planted-defect mod and its game stub, one of them over two lines (a template whose text holds a newline). No line prefix. `packages/core/src/log/analyze.test.ts` holds each line to its message and to the places it ties to: 14 to the mod, 1 to the base game, 2 to nothing |
-| `planted-defects-stand-in-prefix.log` | 18, Unix line breaks | The same lines, the first line of each message after a stand-in prefix, `hand-made line NN \| `, which no game writes. The same messages and places come out with no prefix given and with this one given as a pattern: the matcher does not depend on a prefix |
+| `planted-defects-stand-in-prefix.log` | 18, Unix line breaks | The same lines, the first line of each message after a stand-in prefix, `hand-made line NN \| `, which no game writes. The same messages and places come out with that prefix not given (read line by line) and given as a pattern (read by entries) |
 | `unmatched.log` | 3 | Lines the matcher must list as unmatched: a template with too little fixed text, filled (`ERROR: %s`); a text the package marks as no message (a line of the game's own documentation); and a catalogue message cut short |
 
 The test `every line of the hand-made logs is made from the catalogue` checks that the first two

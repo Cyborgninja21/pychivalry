@@ -8,6 +8,9 @@ records/
 # CK3 localization files are not YAML, and fixtures hold their bytes exactly as written.
 fixtures/**/*.yml
 
+# The game's captured logs and their records, kept as the capture wrote them (decision 206).
+fixtures/logs/captured/
+
 # Prose is formatted by its authors, not by Prettier.
 *.md
 
