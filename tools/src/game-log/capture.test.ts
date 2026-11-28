@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+    existsSync,
     mkdirSync,
     mkdtempSync,
     readdirSync,
@@ -24,7 +25,7 @@ import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openSpec } from '@pychivalry/core';
-import { capture, descriptorName, scrub, scrubbed } from './capture.js';
+import { capture, descriptorName, HELD_MOD_LIST, scrub, scrubbed } from './capture.js';
 import {
     LAUNCH_COMMANDS,
     LAUNCH_WORDS,
@@ -54,8 +55,11 @@ function setUp(t: TestContext) {
     mkdirSync(path.join(user, 'logs'), { recursive: true });
     const list = '{"disabled_dlcs":[],"enabled_mods":["mod/someone_else.mod"]}';
     writeFileSync(path.join(user, 'dlc_load.json'), list);
-    const then = new Date('2026-01-02T03:04:05Z');
+    // A time with a part under the millisecond, as a real file's has: a capture that wrote the
+    // list back and set its time lost it (the first captures, decision 208).
+    const then = 1_767_323_045.123_456_7;
     utimesSync(path.join(user, 'dlc_load.json'), then, then);
+    const thenNs = statSync(path.join(user, 'dlc_load.json'), { bigint: true }).mtimeNs;
     const install = path.join(root, 'install');
     mkdirSync(path.join(install, 'launcher'), { recursive: true });
     writeFileSync(
@@ -100,7 +104,7 @@ function setUp(t: TestContext) {
         base,
         result,
         list,
-        then,
+        thenNs,
         start: { command: process.execPath, args: [STAND_IN, user] },
     };
 }
@@ -272,8 +276,9 @@ test('a capture: the mod list set, the game started, quiet logs awaited, stopped
     assert.deepEqual(record.mods, [{ name: 'result', descriptor: `mod/${descriptorName(0)}` }]);
     assert.deepEqual(record.owners_word, { decision: 2, command: 'game:capture-log' });
     assert.deepEqual(record.dlc_load.restored && record.dlc_load.identical, true);
+    assert.equal(record.dlc_load.time_identical, true);
     assert.equal(record.descriptors_removed, true);
-    assert.equal(record.capture_format, 2);
+    assert.equal(record.capture_format, 3);
     assert.deepEqual(
         record.logs.map((l) => [l.name, l.lines]),
         [
@@ -294,9 +299,11 @@ test('a capture: the mod list set, the game started, quiet logs awaited, stopped
         readFileSync(path.join(out, 'logs', 'error.log'), 'utf8'),
         /in file: "events\/b\.txt"/,
     );
-    // The mod list back, byte for byte and with its time; no descriptor left.
+    // The mod list back, byte for byte and with its time to the nanosecond; nothing left beside
+    // it, no descriptor left.
     assert.equal(readFileSync(path.join(s.user, 'dlc_load.json'), 'utf8'), s.list);
-    assert.equal(statSync(path.join(s.user, 'dlc_load.json')).mtime.getTime(), s.then.getTime());
+    assert.equal(statSync(path.join(s.user, 'dlc_load.json'), { bigint: true }).mtimeNs, s.thenNs);
+    assert.ok(!existsSync(path.join(s.user, HELD_MOD_LIST)));
     assert.deepEqual(readdirSync(path.join(s.user, 'mod')), []);
     // The record and the logs kept name no folder of this machine.
     const text = readFileSync(path.join(out, 'capture.json'), 'utf8');
@@ -340,6 +347,25 @@ test('a game that ends by itself ends the wait; a descriptor of the same name al
         /already holds/,
     );
     assert.equal(readFileSync(path.join(s.user, 'mod', descriptorName(0)), 'utf8'), 'theirs');
+    // An earlier capture's held mod list beside the user's: refused, neither touched.
+    rmSync(path.join(s.user, 'mod', descriptorName(0)));
+    writeFileSync(path.join(s.user, HELD_MOD_LIST), 'held');
+    await assert.rejects(
+        capture({
+            ownersWord: 'decision 2',
+            command: 'game:capture-log',
+            decisionsFile: s.decisions,
+            installDir: s.install,
+            start: s.start,
+            options: [],
+            userDir: s.user,
+            mods: [s.base],
+            outDir: path.join(s.root, 'out-3'),
+        }),
+        /already holds dlc_load\.json\.pychivalry-capture/,
+    );
+    assert.equal(readFileSync(path.join(s.user, HELD_MOD_LIST), 'utf8'), 'held');
+    assert.equal(readFileSync(path.join(s.user, 'dlc_load.json'), 'utf8'), s.list);
 });
 
 test("the in-game load grade: a result's log may add no line naming its files", (t) => {
