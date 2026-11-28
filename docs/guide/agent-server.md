@@ -103,8 +103,10 @@ and columns count from 1, as an editor shows them.
 | `format` | `file`: a script or localization file of the mod the game reads; `cursor` | The file formatted by pychivalry's rules ([Formatting](formatting.md)), as a proposal: nothing is written. `formatted` (false for a file with a parse error or not valid UTF-8, with the `reason`), `changed`, `bom` and `line_ending` (`crlf`), `total_lines`, and the `text` from `first_line`, without the byte-order mark, a page at a time with `next_cursor`; no text when nothing changes |
 | `apply_format` | `file`: a script or localization file of the mod the game reads | The same formatting **written to the file**, as `pychivalry format <file>` writes it: Windows line breaks and the UTF-8 byte-order mark, whitespace only, never a token or a comment changed. `written` (false when the file is already in the format, or is left as it is), `formatted`, `changed`, `reason`, `bom`, `line_ending`, `total_lines`. It exists because an AI harness's own file tools may not write Windows line breaks or the mark: the first scored authoring run left every file it wrote out of the format |
 
-The tools' shapes are schema version 7 since `analyze_log` came (step 11), every other tool
-unchanged; version 6 came with `call_graph` (step 10), version 5
+The tools' shapes are schema version 8 since `analyze_log` reads the game's real log by entries
+(step 11: an occurrence's `more`, a place's `from: "more"`, an unmatched entry's `end_line`), every
+other tool unchanged; version 7 came with `analyze_log` (step 11), version 6 with `call_graph`
+(step 10), version 5
 with `lookup`'s `evidence` (step 9), and version 4 with `source`, `lookup` answering every name
 whole and places that say their layer (step 9; version 3 came with `apply_format`, version 2 with
 `format`, step 8).
@@ -121,10 +123,14 @@ text with each value written `<value>`, its family, and the pychivalry codes who
 places: `kind` `file` (a file the message names, with `line_from`: the message's own line, the
 `location` pattern's, or `not-known`, when the place is the file's first line), `definition` (where
 a name it names is defined) or `use` (where the mod writes a name nothing defines); each place says
-its layer, and outside the mod `read_with: "source"`. No line prefix and no place format are
-assumed, since no real log has been read yet ([The game's log](../game-log.md)); give them with
-`line_prefix` and `location` when you know them. A message whose lines would not fit one result
-alone comes with `detail: "cut"`, its count whole and as many lines as fit.
+its layer, and outside the mod `read_with: "source"`. The log is read as the game writes it, an
+entry a line its prefix opens (`[16:33:51][E][pdx_persistent_reader.cpp:216]: `) with the lines
+after it, and a place in the game's form, `file: <path> line: <n>` ([The game's
+log](../game-log.md)): `line_prefix` and `location` give others, for a log written another way. A
+line whose message was matched on its entry's first line comes with that entry's further lines,
+`more` (the detail `Script system error!` writes under it), and a place read from one of them says
+`from: "more"`. A message whose lines would not fit one result alone comes with `detail: "cut"`,
+its count whole and as many lines as fit.
 
 ### Evidence
 

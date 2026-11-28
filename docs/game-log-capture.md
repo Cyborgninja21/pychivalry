@@ -3,9 +3,12 @@
 The procedure for build step 11's captures (item 11.1 of [PLAN.md](PLAN.md)) and for the
 authoring run's third grade, the in-game load (item 11.8), with the tooling that runs them.
 Both launch the game, which happens only on the analysis machine and only on the owner's word
-(AGENTS.md, rule 9). **The owner has given it for the eight captures of item 11.1** (decision 200,
+(AGENTS.md, rule 9). **The owner gave it for the eight captures of item 11.1** (decision 200,
 2026-11-27), and for nothing else: **not for the in-game load of item 11.8**, which waits on a word
-of its own. None has been run yet. The tooling refuses to start without a recorded word, and its
+of its own. **The eight were made on 2026-11-28** on the analysis machine, each once, at pychivalry
+commit `57c48aa`, and all passed; their logs are committed after the check below
+(`fixtures/logs/captured/`, decision 206), and what they show is [game-log.md](game-log.md). No
+launch of decision 200 is left. The tooling refuses to start without a recorded word, and its
 tests run a stand-in, never the game.
 
 The procedure is the one the spec work used for its documentation dumps (`pdx-parser-re`,
@@ -51,11 +54,10 @@ On the analysis machine, as the spec work's launches had it:
 3. The game build is the spec package's (1.21.0.3): the capture records the launcher's
    `rawVersion` and the executable's SHA-256, and a capture of another build is not compared with
    one of this.
-4. The repository is checked out there and built (`task build`), with Node 22: the tooling runs
-   with Node (decision 201). *Whether Node is installed on the analysis machine is not known
-   here; the spec work drove its launches with PowerShell.* If it is not installed, the agent
-   coordinating the work comes back to the owner before any capture, and no agent installs it
-   there on its own; nothing of the tooling is rewritten for PowerShell.
+4. The repository is checked out there and built (`task build`): the tooling runs with Node
+   (decision 201). Node 24 was installed there for the captures of 2026-11-28. If it is not, the
+   agent coordinating the work comes back to the owner before any capture, and no agent installs
+   it there on its own; nothing of the tooling is rewritten for PowerShell.
 5. The launch runs in the logged-on user's desktop session, as the spec work's did: started over
    SSH through a one-shot scheduled task with interactive logon, so the game opens its window on
    that desktop.
@@ -73,34 +75,46 @@ On the analysis machine, as the spec work's launches had it:
 | `CAPTURE_OPTIONS` | The launch options, space-separated: `-debug_mode` or none |
 | `CAPTURE_OUT` | A new folder for the logs kept and the record |
 
-1. **The mod list.** `dlc_load.json` is backed up byte for byte, with its time. Each mod gets a
+1. **The mod list.** `dlc_load.json` is moved aside, untouched, as `dlc_load.json.pychivalry-capture`
+   beside it (a byte copy is kept in `CAPTURE_OUT` as well), and a list of the capture's own is
+   written in its place: its `enabled_mods` set to the capture's descriptors, the file's other keys
+   kept. A file of that name already there stops the capture, nothing touched. Each mod gets a
    descriptor of its own in the user's `mod/` folder, `pychivalry_capture_<n>.mod`, whose `path`
    is the mod's folder; a file of that name already there stops the capture, unchanged.
-   `enabled_mods` is set to those descriptors, the file's other keys kept.
 2. **The launch.** `binaries/ck3.exe` (`binaries/ck3` elsewhere) started directly with the options,
    not through the launcher.
-3. **The main menu** is taken as reached when the logs go quiet: none of `error.log`, `debug.log`
-   and `game.log` changes for 30 seconds after the first change since the launch, the measure of
-   the spec work's 1.20.0.2 launch. The game ending by itself ends the wait too. After 480 seconds
-   the capture stops and records that it timed out.
+3. **The wait.** It ends when the logs go quiet: none of `error.log`, `debug.log` and `game.log`
+   changes for 30 seconds after the first change since the launch, the measure of the spec work's
+   1.20.0.2 launch. The game ending by itself ends the wait too. After 480 seconds the capture
+   stops and records that it timed out. **Quiet logs are not always the main menu**: six of the
+   eight captures of 2026-11-28 went quiet at the main menu or the end of start-up, but the
+   planted-defect capture's logs stopped at 100,000 entries while the game was still loading
+   ([game-log.md](game-log.md#the-captures)). The record says how the wait ended; what the game
+   reached is read from its `debug.log`.
 4. **The game is stopped**, and every log it wrote or changed since the launch is copied out, each
    folder of the machine in it written as a placeholder (`<user dir>`, `<game dir>`, `<mod n>`,
    `<home>`), so that what is kept may be committed: no home folder, no absolute path (AGENTS.md).
    How many times each placeholder was written in each log is counted, printed when the capture
    ends, and kept in the record (`scrub` in `capture.ts`).
-5. **The mod list is put back**, whatever happened: the descriptors removed, `dlc_load.json`
-   written back with its time, its SHA-256 compared with the original's. A capture whose list is
-   not byte for byte the original fails.
-6. **The record**, `capture.json` (`capture_format` 2): the owner's decision, the game build, the
-   executable's SHA-256, the options, the mods by name, how the wait ended and after how long, the
-   exit code, each log's size, SHA-256 and lines as kept, what was replaced in it (`replaced`: each
-   placeholder of a folder given, with its count, 0 when never written), and the mod list
-   restored. It names no folder of the machine.
+5. **The mod list is put back**, whatever happened: the descriptors removed, and the original
+   `dlc_load.json` moved back over the capture's list, the same file, so its bytes and its time are
+   the original's. Its SHA-256 and its modified time, to the nanosecond the system gives, are
+   compared with the original's; a capture whose list is not byte for byte the original, or whose
+   time is not the original's, fails. *The captures of 2026-11-28 wrote the list back and set its
+   time from Node's millisecond time: the bytes came back identical every time, but the analysis
+   machine's harness, which compares the time to the file system's 100 ns, found it changed
+   (decision 208). Moving the file aside and back keeps the time exactly, on every system.*
+6. **The record**, `capture.json` (`capture_format` 3; the eight of 2026-11-28 are format 2): the
+   owner's decision, the game build, the executable's SHA-256, the options, the mods by name, how
+   the wait ended and after how long, the exit code, each log's size, SHA-256 and lines as kept,
+   what was replaced in it (`replaced`: each placeholder of a folder given, with its count, 0 when
+   never written), and the mod list restored (`identical`, and since format 3 `time_identical`). It
+   names no folder of the machine.
 
 ## The captures of item 11.1
 
-The eight launches decision 200 gives the owner's word for, each a capture as above, kept under
-`fixtures/logs/captured/<name>/` with its record once it has passed the check below:
+The eight launches decision 200 gives the owner's word for, each a capture as above, made on
+2026-11-28 and kept under `fixtures/logs/captured/<name>/` with its record, after the check below:
 
 | Name | Mods | Options | For |
 | --- | --- | --- | --- |
@@ -137,15 +151,33 @@ placeholder only the folders it was given; this check is what finds anything els
    (the record holds the SHA-256 of the file the capture kept): it is left out, and the agent
    coordinating the work comes back to the owner.
 4. **The bytes as kept.** Each log's SHA-256 in the repository is compared with its record before
-   the commit; `fixtures/logs/** -text` in `.gitattributes` keeps their line breaks.
+   the commit (`captured.test.ts` holds it since); `fixtures/logs/** -text` in `.gitattributes`
+   keeps their line breaks. **A log larger than 64 KiB is committed gzipped** (`gzip -n -9`,
+   `<log>.gz`; decision 206), every other as it is, an empty one too.
 
 The first and third points' search, with GNU `grep` (Git for Windows' shell has it), the names of
-the second point in place of the three placeholders:
+the second point in place of the three placeholders, over the logs as the capture kept them,
+before any is gzipped (`-a`, so that a log `grep` takes for binary is still read; a committed
+`.gz` is searched with `zgrep -a` the same way):
 
 ```sh
-grep -rniE '\b[a-z]:[\\/]|\\\\[a-z0-9]|users[\\/]|/home/|appdata|onedrive|~1|7656119[0-9]{10}|[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]' fixtures/logs/captured/<name>/
-grep -rniF -e '<user name>' -e '<machine name>' -e '<Steam name>' fixtures/logs/captured/<name>/
+grep -rainE '\b[a-z]:[\\/]|\\\\[a-z0-9]|users[\\/]|/home/|appdata|onedrive|~1|7656119[0-9]{10}|[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]' fixtures/logs/captured/<name>/
+grep -rainF -e '<user name>' -e '<machine name>' -e '<Steam name>' fixtures/logs/captured/<name>/
 ```
+
+**The check of 2026-11-28**, on all 136 files of the eight captures (128 logs, eight records),
+the gzipped ones read decompressed: the replaced counts named `<game dir>` 23 times in each
+`debug.log` (the game's own folders, `Mounted Data: <game dir>/game/dlc/...`) and `<mod 0>` once in
+each mod's `debug.log`, nothing else; **the search found no path of the machine, no e-mail and no
+Steam ID, and neither the user name the game ran under nor the machine's name**, both read from the
+run's own record on the machine that made the check. The Steam name is not in that record; no log
+holds the word Steam, a Steam ID, or a line of the game's account code but its start
+(`Starting up PDX SDK`). The words a wider search also found are the game's and the mods' own
+(`window_personal_beliefs.gui`, `ducal_chase_01`, `pdx_account.cpp`). Nothing was left out. Two
+things the check does not ask about, both the game's own text: `debug.log` names the machine's
+graphics adapters, as the game lists them at start, and `error.log` the game rules of other mods
+the user's own settings hold (`base-game/logs/error.log:10`); both are committed, and the owner is
+asked about the first ([decisions.md](decisions.md), Asked).
 
 ## What the captures answer
 
@@ -188,8 +220,10 @@ shape rests on a real run ("Done when" 3 of step 11).
 `tools/src/game-log/capture.test.ts` runs the whole procedure on a stand-in for the game
 (`stand-in-game.ts`: a script that reads the mod list it was given and writes logs from catalogue
 templates), in a temporary user folder: the guard refusing before anything is touched, a capture
-ending on quiet logs and one ending by itself, the mod list put back byte for byte with its time,
-no descriptor left, a descriptor of the same name refused, the logs kept naming no folder of the
+ending on quiet logs and one ending by itself, the mod list put back byte for byte with its time
+to the nanosecond (a time with a part under the millisecond, as a real file's has), nothing left
+beside it, no descriptor left, a descriptor of the same name and a mod list held by an earlier
+capture refused, the logs kept naming no folder of the
 machine and each log's count of what was replaced, and the in-game load failing a result whose log
 names its file and passing one whose log does not. Both commands are refused through the tools' own
 command line without the owner's word for them, the guard accepts decision 200, the one row of the

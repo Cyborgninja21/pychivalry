@@ -169,14 +169,15 @@ are](../game-log.md#where-the-logs-are)). It only reads the log. `--vanilla`, `-
 | Option | What it does |
 | --- | --- |
 | `--mod <mod>` | A mod folder, read over the base game, whose files the messages are tied to. Without it and without the base game, the lines are matched and nothing is tied |
-| `--prefix <pattern>` | What the game writes before each message on a line, as a regular expression matched at the line's start and taken off first. None is assumed: no real log has been read yet, and without it each message is found wherever it starts on its line |
-| `--location <pattern>` | How a message writes a place in a script file, as a regular expression naming `(?<file>...)` and optionally `(?<line>...)` and `(?<column>...)`. None is assumed: without it a message's file is found by its path, and its line only where the message itself says `line` |
+| `--prefix <pattern>` | What the game writes before each entry, as a regular expression matched at the line's start and taken off first. By default the game's own, as its real logs write it (`[16:33:51][E][pdx_persistent_reader.cpp:216]: `; [The line prefix](../game-log.md#the-line-prefix)): a line that starts with it opens an entry, and the lines after it that do not are that entry's own |
+| `--location <pattern>` | How a message writes a place in a script file, as a regular expression naming `(?<file>...)` and optionally `(?<line>...)` and `(?<column>...)`. By default the game's own, `file: <path> line: <n>` ([How a place is written](../game-log.md#how-a-place-is-written)) |
 | `--catalogue` | Read no log: what the matcher makes of the catalogue itself, the messages it matches and cannot, the ambiguous ones, and per family what their values can be tied to ([The matcher on the catalogue](../game-log.md#the-matcher-on-the-catalogue)) |
 
 The text output gives the totals, then each message: its catalogue entry (or the entries that
 match its lines equally well), its family and the pychivalry codes whose evidence it is, its text
 with each value written `<value>`, and each of its lines with their values and places
-(`<layer> <file>:<line>:<column>`, or `(line not known)`); then the lines no message matches. With
+(`<layer> <file>:<line>:<column>`, or `(line not known)`), an entry's further lines under it, each
+after `| `; then the entries no message matches, as written. With
 `--json`, one object: the log read and the core's whole report. `log` exits `1` when a message is
 tied to the mod's files, `0` when none is.
 

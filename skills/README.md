@@ -65,7 +65,7 @@ field one of them does not know is left out
   what the change affects; the second, after its draft and before the checker's rounds, reads
   back every call it wrote (`direction: "callees"`), each call it meant there and each callee
   defined, and its report lists them;
-- the fix-error skill uses `analyze_log` (tool schema version 7, decision 203), and only when there
+- the fix-error skill uses `analyze_log` (since tool schema version 7, decision 203), and only when there
   is a log: when the person gives a game log, or a log folder is known, it runs the tool once, at
   the start, and for each file it fixes uses the messages tied to that file, never calls it again
   to see a fix, and reports each such message fixed or left; with no log it makes no call, which
