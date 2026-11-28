@@ -48,7 +48,7 @@ harvest_open_granaries_decision = {
 	}
 
 	effect = {
-		add_gold = -25
+		remove_short_term_gold = 25
 		harvest_alms_giving_effect = yes
 		trigger_event = {
 			id = harvest_market.0002

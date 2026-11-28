@@ -56,6 +56,8 @@ test('the hand-made log over the planted-defect mod: every line a message, tied 
         tied_to_mod: 14,
         tied_to_game: 1,
         not_tied: 2,
+        unmatched_tied_to_mod: 0,
+        unmatched_tied_to_game: 0,
     });
     const s = summary(report);
     // An unknown name: where the mod writes it.
@@ -84,7 +86,7 @@ test('the hand-made log over the planted-defect mod: every line a message, tied 
     // A name defined twice: both definitions.
     assert.deepEqual(s.get(15)?.ties, [
         'definition:mod:events/harvest_court_events.txt:36 harvest.0002',
-        'definition:mod:events/harvest_events.txt:51 harvest.0002',
+        'definition:mod:events/harvest_events.txt:56 harvest.0002',
     ]);
     // A file of the base game: its layer is the game's.
     assert.deepEqual(s.get(16)?.ties, [
@@ -156,6 +158,46 @@ test('lines no message matches are listed as they are, never guessed at', () => 
     assert.equal(long.lines.empty, 1);
 });
 
+test("an entry no message matches is tied by the place it writes in the game's form, its message still unmatched", () => {
+    // Decision 215: the place is the game's own; the message is no catalogue message, and stays
+    // unmatched. `unmatched-placed.log`: the catalogue's `ERROR: %s`, which has too little fixed
+    // text to be matched, filled with a place in the mod, a place in the game stub, and no place.
+    const report = analyzeLog({ spec, index: workspace.index, log: log('unmatched-placed.log') });
+    assert.equal(report.totals.matched, 0);
+    assert.equal(report.totals.unmatched, 3);
+    assert.deepEqual(
+        report.unmatched.map((u) => [
+            u.line,
+            u.ties.map(
+                (t) =>
+                    `${t.kind}:${t.from}:${t.layer}:${t.file}:${String(t.range.start.line + 1)}(${String(t.line)}) value ${String(t.value)}`,
+            ),
+        ]),
+        [
+            [1, ['file:entry:mod:common/decisions/harvest_decisions.txt:9(location) value 0']],
+            [
+                2,
+                [
+                    'file:entry:game:common/scripted_effects/00_feast_effects.txt:1(location) value 0',
+                ],
+            ],
+            [3, []],
+        ],
+    );
+    assert.equal(report.totals.unmatched_tied_to_mod, 1);
+    assert.equal(report.totals.unmatched_tied_to_game, 1);
+    // With no index there is nothing to tie to, and nothing else changes.
+    const bare = analyzeLog({ spec, index: null, log: log('unmatched-placed.log') });
+    assert.deepEqual(
+        bare.unmatched.map((u) => u.ties.length),
+        [0, 0, 0],
+    );
+    assert.deepEqual(
+        bare.unmatched.map((u) => u.text),
+        report.unmatched.map((u) => u.text),
+    );
+});
+
 test('every line of the hand-made logs is made from the catalogue', () => {
     const matcher = logMatcher(spec);
     for (const name of ['planted-defects.log', 'planted-defects-stand-in-prefix.log']) {
@@ -168,6 +210,12 @@ test('every line of the hand-made logs is made from the catalogue', () => {
     const byText = (pred: (text: string) => boolean): string[] =>
         matcher.templates.filter((t) => pred(t.text)).map((t) => t.id);
     assert.ok(byText((t) => t === 'ERROR: %s').length > 0 && a === 'ERROR: harvest');
+    // `unmatched-placed.log`: the same template, filled with places in the game's form.
+    for (const line of readFileSync(path.join(HAND_MADE, 'unmatched-placed.log'), 'utf8')
+        .split('\n')
+        .filter((l) => l !== '')) {
+        assert.ok(line.startsWith('ERROR: '), line);
+    }
     assert.equal(matcher.templates.find((t) => t.text === b)?.notMatched, 'not-a-message');
     const namespace = matcher.templates.find(
         (t) => t.id === 'namespace_X_used_in_event_X_file_X_is_not_defined_in_this_fi',

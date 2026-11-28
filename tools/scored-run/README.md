@@ -1992,10 +1992,10 @@ the third preview was published the same day on the owner's word, also before hi
 and his checklist (decision 180;
 [docs/preview-release-0.3.0.md](../../docs/preview-release-0.3.0.md)).
 
-## What the next run is given: tool schema version 7 and new skills (decisions 193 and 203)
+## What the next run is given: tool schema version 9, new skills and a corrected planted mod (decisions 193, 203, 207, 214 and 215)
 
-Since the release run, what a session is given changed four times, and the next scored run is
-the first made on all four:
+Since the release run, what a session is given changed six times, and the next scored run is
+the first made on all six:
 
 1. **Tool schema version 6** (decision 188, #171): the agent server's tenth tool, `call_graph`,
    which says for each name where it is defined, what calls it and what it calls, answered by
@@ -2028,8 +2028,20 @@ the first made on all four:
    sessions still start the server with `--no-log-folders`, the trial's mod holds no log, and no
    task gives one, so the skill's condition does not hold in a scored session and it asks for no
    call there: what the authoring test measures does not change, but the skills it records do.
+5. **Tool schema versions 8 and 9** (decisions 207 and 215): `analyze_log` reads the game's real
+   log by entries, with an entry's further lines (`more`) and the places written in them (8), and
+   ties an entry no message matches by the place its own lines write (`from: "entry"`, 9); every
+   other tool is unchanged, and every record a run makes states `server.schema_version` 9. A scored
+   session still has no log to read.
+6. **The planted-defect mod is corrected** (decision 214): no negative `add_gold` (a look-alike of
+   it is now `add_prestige = -10`), `change_fervor` written as the block the game takes (two
+   look-alikes and one planted defect), and a theme for each shown event, so that the game's own
+   load reports none of the look-alikes as an error. Its 37 defects and 30 look-alikes are the same
+   in kind, but lines of four files moved, and the manifest with them; the agent-use test's record
+   (`records/scored/agent-use.json`) was made on the mod before.
 
-So **the next scored run is measured on these skills and tool schema version 7**, and is not
+So **the next scored run is measured on these skills, tool schema version 9 and, for the
+agent-use test, the corrected planted mod**, and is not
 compared with `authoring.json`, or any committed record, without saying so: `SCORED_CONTINUE=true`
 refuses a record of another server version or of other skills, so no record holds sessions given
 both. What a trial is graded by does not change: the authoring grade, the requests' expectations

@@ -120,7 +120,21 @@ interface CoreReport {
         readonly line: number;
         readonly text: string;
         readonly why: string;
+        readonly ties: readonly CoreTie[];
     }[];
+}
+
+/** A tie of the core's, as the agent server writes it. */
+function agentTie(t: CoreTie): Out {
+    return {
+        kind: t.kind,
+        ...placeOf(t.layer, t.file, t.range),
+        ...(t.kind === 'file' ? { line_from: t.line ?? 'not-known' } : {}),
+        ...(t.name === null ? {} : { name: t.name }),
+        ...(t.database === null ? {} : { database: t.database }),
+        value: t.value + 1,
+        from: t.from,
+    };
 }
 
 /** What the command line answered, as the agent server writes it: totals, messages, places. */
@@ -137,18 +151,15 @@ function asAgent(report: CoreReport): Out {
             occurrences: m.occurrences.map((o) => ({
                 line: o.line,
                 values: o.values,
-                ties: o.ties.map((t) => ({
-                    kind: t.kind,
-                    ...placeOf(t.layer, t.file, t.range),
-                    ...(t.kind === 'file' ? { line_from: t.line ?? 'not-known' } : {}),
-                    ...(t.name === null ? {} : { name: t.name }),
-                    ...(t.database === null ? {} : { database: t.database }),
-                    value: t.value + 1,
-                    from: t.from,
-                })),
+                ties: o.ties.map(agentTie),
             })),
         })),
-        unmatched: report.unmatched.map((u) => ({ line: u.line, text: u.text, why: u.why })),
+        unmatched: report.unmatched.map((u) => ({
+            line: u.line,
+            text: u.text,
+            why: u.why,
+            ties: u.ties.map(agentTie),
+        })),
     };
 }
 
@@ -185,6 +196,7 @@ for (const [log, prefix] of [
     ['planted-defects-stand-in-prefix.log', null],
     ['planted-defects-stand-in-prefix.log', '^hand-made line \\d+ \\| '],
     ['unmatched.log', null],
+    ['unmatched-placed.log', null],
 ] as const) {
     test(`log --json and analyze_log give the same answers: ${log}${prefix === null ? '' : ', a prefix given'}`, async (t) => {
         const root = scratch(t);

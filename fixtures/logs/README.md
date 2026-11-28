@@ -6,6 +6,7 @@ the game's real logs, captured, and logs written by hand.
 | Folder | What it holds |
 | --- | --- |
 | [captured/](captured/) | **The game's real logs**: the eight captures of item 11.1, made on the analysis machine on 2026-11-28 on the owner's word (docs/decisions.md, decision 200), each with its capture record; committed after the check of each file for names and paths (decision 202; [docs/game-log-capture.md](../../docs/game-log-capture.md#before-the-logs-are-committed)), which found nothing but the game's own text |
+| [loaded/](loaded/) | The repository's own mod a capture loaded, **as it was when the capture loaded it**: the planted-defect mod and its manifest at the first planted capture's commit, since the mod was corrected (decision 214) and its lines moved |
 | [hand-made/](hand-made/) | Logs written by hand from the spec package's catalogue messages, before any capture: each line a catalogue template filled with names and files of the planted-defect mod (`fixtures/defects/mod/`, over the game stub `fixtures/game/planted-defects/`), or a catalogue text the matcher does not use |
 
 ## The captured logs
@@ -37,6 +38,16 @@ line, is [docs/game-log.md](../../docs/game-log.md).
 log): the bytes against each record, the line prefix and the line breaks of every entry, what debug
 mode adds, each capture's figures, and the planted defects the game reported at load, tied to
 their files and lines.
+
+## The mods as loaded
+
+A captured log names lines of the mod it loaded, as the mod was then. `loaded/planted-defects/`
+holds the planted-defect mod (`mod/`) and its manifest (`manifest.json`) exactly as
+`fixtures/defects/` held them at pychivalry commit `57c48aa`, the commit the eight captures ran at
+(decision 206): the mod was unchanged from that commit until the correction of decision 214, which
+moved lines of four of its files. `captured.test.ts` ties the planted capture's log over this copy
+and checks the defects it names against this manifest, and holds the copy's descriptor to the name
+the capture record gives the mod. It is never handed to an agent, and nothing else reads it.
 
 ## The hand-made logs
 

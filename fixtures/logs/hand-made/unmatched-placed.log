@@ -1,0 +1,3 @@
+ERROR: Inconsistent trigger scopes (character vs. landed_title) in file: common/decisions/harvest_decisions.txt line: 9 (harvest_festival_decision:is_shown)
+ERROR: file: common/scripted_effects/00_feast_effects.txt line: 1
+ERROR: harvest

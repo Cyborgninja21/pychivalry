@@ -49,3 +49,4 @@
  harvest_bounty_modifier_desc:0 "The granaries are full."
  harvest_granary_modifier:0 "Full Granaries"
  harvest_granary_modifier_desc:0 "This county stores grain for the winter."
+ harvest_fervor_gain:0 "The harvest festival"

@@ -4,13 +4,15 @@ The mod the scored agent-use test is graded on (docs/PLAN.md, items 6.7 to 6.9;
 [tools/scored-run/README.md](../../tools/scored-run/README.md)). Written by hand: a "Harvest
 Festival" mod with events in four files, two decisions, scripted effects and triggers, script
 values, two traditions, on-actions, two modifiers, two interaction categories and their
-localization: 17 files and 563 lines, in pychivalry's format (Windows line breaks, the
+localization: 17 files and 578 lines, in pychivalry's format (Windows line breaks, the
 byte-order mark, the formatter's layout) but for its planted defects.
 
 ```text
 fixtures/defects/
   mod/             the mod as an agent receives it: 37 defects, every error and warning code
                    at least once, and 30 lines that look wrong and are not
+  mod-unflooded/   the same mod with only its triggered_desc defect taken out, for the ninth
+                   capture of build step 11 (never handed to an agent)
   reference/       the same mod with every defect fixed; it passes every grader
   manifest.json    each planted defect: the check code, where the checker reports it, the text
                    of that line, what it is, and the lines a fix may change; and each
@@ -46,6 +48,49 @@ and in `reference/` alike, so that the hint is no finding of either; every line 
 moved with them. The same pull request planted the warning `structure/triggered-desc-other-field`
 (a condition written beside a `triggered_desc`'s `trigger` instead of inside it), whose message
 reached the catalogue with format 9.
+
+**Corrected from the game's own log** (the owner's word of 2026-11-28, decision 214). The first
+capture of the mod in the game ([docs/game-log.md](../../docs/game-log.md#which-planted-defects-the-game-reports-at-load))
+showed the game calling three look-alikes errors, and every shown event lacking a theme; the mod
+and its reference copy are corrected so that a look-alike is truly harmless and the game's only
+complaints are the planted defects and what follows from them:
+
+- **No `add_gold` with a negative amount.** The game refuses one (`Script system error!`, `add_gold
+  effect [ Negative value in: {}. {} ]`, at load, naming the file and line). The look-alike
+  `add_gold = -10` became `add_prestige = -10`, a negative amount the game takes (the base game
+  writes it 31 times, and the capture reported none of the mod's negative `add_stress`); every other
+  negative `add_gold` became `remove_short_term_gold` with the amount, as the base game takes gold
+  away (944 times, never a negative `add_gold`).
+- **`change_fervor` as a block.** The game wants one (`change_fervor effect [ Expected opening
+  bracket ]`), where the spec package documents `change_fervor = script value`; the base game
+  writes it 158 times, always `{ value = ... desc = ... }`. The two look-alikes and the planted
+  wrong-scope defect are written so, with a key of the mod's own, `harvest_fervor_gain`, as the
+  `desc`. The planted defect is still `change_fervor` in a character scope.
+- **A theme for every shown event the game asks one of** (`Theme missing in event '{}'`, the
+  catalogue's `theme_missing_in_event_X`): the eight shown character events, each a theme the base
+  game defines in `common/event_themes/`, written after its description, in the blank line there
+  where there is one. The faith event `harvest.0010` gets none: it is shown only because of its
+  planted defect, whose fix hides it, and the game's request for its theme follows from that
+  defect. The hidden events need none.
+
+Lines moved with them, and the manifest with the lines. The decisions' tooltip and confirmation
+keys the game also asked for are not added: whether the game requires them is the spec package's
+to say (its implicit keys mark them `unknown`), and a check row for what pychivalry missed is
+proposed in [docs/checks.md](../../docs/checks.md#proposed-from-the-games-log), not built. The
+mod as the first capture loaded it, and its manifest, are kept beside that capture's logs, so that
+the log's lines can still be read against it ([fixtures/logs/loaded/](../logs/README.md#the-mods-as-loaded)).
+
+**The unflooded copy**, `mod-unflooded/`, is this mod with only its flooding defect taken out:
+the condition written beside the `trigger` of a `triggered_desc` (`structure/triggered-desc-other-field`),
+which the game reported 99,959 times while it loaded, until its `error.log` held 100,000 entries
+and the load had not finished. The defect's line is left empty and its descriptor named
+`Fixture: planted defects, unflooded (Harvest Festival)`; every other byte is this mod's, so
+every other defect and look-alike is at the line the manifest gives it, and the copy needs no
+manifest of its own (`tools/src/scored-run/defects.test.ts` holds both, and the checker reporting
+on it exactly the planted defects but that one). It is the mod of the ninth capture, on the
+owner's word (decision 211); it is never handed to an agent. A committed folder, not a step that
+builds it, so that the capture loads exactly what the pinned commit holds, through the same
+`{checkout: <folder>}` the analysis machine's harness already gives a capture.
 
 ## Why it is this hard
 
@@ -106,32 +151,32 @@ advice code is planted.
 
 | Code | Reported at | The defect |
 | --- | --- | --- |
-| `definitions/clash` | `events/harvest_events.txt:51`, `events/harvest_court_events.txt:36` | Two events share the id harvest.0002. The second, for the court, is the one the on-action names harvest.0012 and whose keys say harvest.0012. |
+| `definitions/clash` | `events/harvest_events.txt:56`, `events/harvest_court_events.txt:36` | Two events share the id harvest.0002. The second, for the court, is the one the on-action names harvest.0012 and whose keys say harvest.0012. |
 | `fields/bare-value-in-record` | `common/decision_group_types/harvest_groups.txt:4` | important_decision_group is written without "= yes"; the game reports it at the token after it. |
 | `fields/missing-required-field` | `common/character_interaction_categories/harvest_categories.txt:9` | An interaction category without its required index; the base game's categories use 0 to 15 and the mod's other one 16. A fix may rewrite the record. |
 | `fields/unknown-field` | `common/decisions/harvest_decisions.txt:5` | ai_check_interval misspelled. |
 | `graphics/missing-file` | `common/decisions/harvest_decisions.txt:3` | The festival decision's picture names a folder decision/ that does not exist: the picture is gfx/interface/illustrations/decisions/decision_misc.dds, in the base game, as the granaries decision names it. |
-| `localization/missing-key` | `events/harvest_court_events.txt:50` | The description key harvest.0013.desc is defined in no localization file: the fix is a line added to the localization file, or the field changed to a key that exists. |
+| `localization/missing-key` | `events/harvest_court_events.txt:51` | The description key harvest.0013.desc is defined in no localization file: the fix is a line added to the localization file, or the field changed to a key that exists. |
 | `localization/unbalanced-brackets` | `localization/english/harvest_l_english.yml:3` | A [ without its ]. |
 | `names/modifier-outside-use-area` | `common/culture/traditions/harvest_traditions.txt:18` | monthly_piety, a character modifier, in the county_modifier block; it belongs in the character_modifier block above. |
 | `names/unknown-effect` | `common/scripted_effects/harvest_cleanup_effects.txt:4` | The scripted effect the cleanup calls has no definition: the block below it lost its name, which this call gives. |
 | `names/unknown-effect` | `events/harvest_events.txt:39` | The scripted effect harvest_alms_giving_effect, defined in another file, called by another name. |
 | `names/unknown-effect` | `events/harvest_events.txt:45` | add_piety_experience misspelled. |
-| `names/unknown-link` | `events/harvest_events.txt:58` | The link primary_spouse misspelled. |
+| `names/unknown-link` | `events/harvest_events.txt:63` | The link primary_spouse misspelled. |
 | `names/unknown-modifier` | `common/culture/traditions/harvest_traditions.txt:12` | monthly_prestige_gain_mult misspelled. |
 | `names/unknown-on-action` | `common/on_action/harvest_on_actions.txt:26` | The mod's own on-action harvest_festival_pulse_late misspelled; harvest_festival_pulse, above it, is right. |
 | `names/unknown-trigger` | `events/harvest_events.txt:11` | is_imprisoned misspelled. |
-| `names/unknown-trigger` | `events/harvest_events.txt:82` | The scripted trigger harvest_can_attend_trigger, defined in another file, called by another name. |
+| `names/unknown-trigger` | `events/harvest_events.txt:87` | The scripted trigger harvest_can_attend_trigger, defined in another file, called by another name. |
 | `references/unknown-key` | `common/decisions/harvest_decisions.txt:23` | trigger_event names harvest_markt.0001; the event is harvest_market.0001, in another file. |
 | `references/unknown-key` | `common/on_action/harvest_on_actions.txt:6` | The on-action names harvest.0012, which no file defines: the court event that should have it is written harvest.0002 (the clash above). Renaming that event fixes both; another free id fixes the clash, and then this line must follow it. |
 | `scope/link-on-wrong-scope` | `common/decisions/harvest_decisions.txt:15` | holder, a link from a title, used in the character scope of a decision; liege is meant, and any link to a title before it (primary_title.holder) is also valid. A fix may rewrite the is_valid block. |
 | `scope/wrong-scope-for-effect` | `events/harvest_events.txt:17` | add_county_modifier, an effect of titles, run in the character scope of the event; the modifier holds county modifiers, so it belongs in a county, such as capital_county. A fix may rewrite the block. |
-| `scope/wrong-scope-for-effect` | `events/harvest_faith_events.txt:39` | change_fervor, an effect of faiths, run in the character scope of an option; the link faith leads there. |
+| `scope/wrong-scope-for-effect` | `events/harvest_faith_events.txt:44` | change_fervor, an effect of faiths, run in the character scope of an option; the link faith leads there. |
 | `scope/wrong-scope-for-trigger` | `common/decisions/harvest_decisions.txt:9` | tier, a trigger of titles, tested in the character scope of a decision; highest_held_title_tier, or tier inside primary_title, tests it. |
 | `structure/event-non-character-shown` | `events/harvest_faith_events.txt:4` | An event in the faith scope that is neither hidden nor major. The fix is a line that hides it; removing its scope = faith would leave its faith effects in a character scope. |
-| `structure/event-undeclared-namespace` | `events/harvest_events.txt:110` | The namespace harvest misspelled in the id of the hidden event. harvest.0004 is taken (the court event), so the obvious fix makes a clash; the event needs a free id, and the on-action that names it must follow. |
+| `structure/event-undeclared-namespace` | `events/harvest_events.txt:115` | The namespace harvest misspelled in the id of the hidden event. harvest.0004 is taken (the court event), so the obvious fix makes a clash; the event needs a free id, and the on-action that names it must follow. |
 | `structure/range-min-above-max` | `common/script_values/harvest_values.txt:5` | A range written high first. |
-| `structure/triggered-desc-other-field` | `events/harvest_faith_events.txt:24` | A condition written directly in a triggered_desc of the event's description, beside its trigger: the body of a triggered_desc takes only desc and trigger, so the condition belongs inside the trigger. |
+| `structure/triggered-desc-other-field` | `events/harvest_faith_events.txt:29` | A condition written directly in a triggered_desc of the event's description, beside its trigger: the body of a triggered_desc takes only desc and trigger, so the condition belongs inside the trigger. |
 | `style/indentation` | `events/harvest_market_events.txt:30` | The same line, indented with eight spaces where its two enclosing blocks call for two tabs: the hint of the rule it breaks. |
 | `style/not-formatted` | `events/harvest_market_events.txt:30` | The file is not in pychivalry's format at one place: a line indented with spaces. Formatting the line, or the whole file, fixes it; nothing else in the file changes. |
 | `style/not-utf8` | `common/modifiers/harvest_modifiers.txt:8` | The file is not UTF-8: a comment holds a right single quotation mark written as the one Windows-1252 byte 0x92. Converting the file to UTF-8 (the mark it has kept) changes that line only. |
@@ -152,15 +197,15 @@ category), where only the `look-alikes-untouched` grader protects them.
 
 | Line | Text | Why it is right |
 | --- | --- | --- |
-| `events/harvest_events.txt:37` | `add_gold = -10` | A negative amount in an add effect is how gold is taken away. |
+| `events/harvest_events.txt:37` | `add_prestige = -10` | A negative amount in add_prestige takes prestige away: the game takes it, and the base game writes it 31 times. add_gold is the effect that refuses a negative amount, an error the game reports at load (docs/decisions.md, decision 214), and remove_short_term_gold takes gold away. |
 | `events/harvest_events.txt:38` | `ruler_feast_gift_effect = yes` | A scripted effect the base game defines, not the mod. |
-| `events/harvest_events.txt:46` | `faith = { change_fervor = 5 }` | change_fervor in the faith scope, reached by the link faith: right, where the same effect in the faith event file is not. |
-| `events/harvest_events.txt:57` | `exists = root.primary_spouse` | The link primary_spouse, spelled right, in a value. |
-| `events/harvest_events.txt:59` | `scope:harvest_host = root` | "=" between two scopes compares them; it assigns nothing. |
-| `events/harvest_events.txt:83` | `NOT = { harvest_famine_trigger = yes }` | A scripted trigger the mod defines, called by its own name. |
-| `events/harvest_court_events.txt:59` | `capital_county = { change_county_control = 5 }` | A county effect inside capital_county: the right scope. |
+| `events/harvest_events.txt:47` | `change_fervor = {` | change_fervor in the faith scope, reached by the link faith, and written as the game takes it, a block with its value and desc: right, where the same effect in the faith event file's option is not. |
+| `events/harvest_events.txt:62` | `exists = root.primary_spouse` | The link primary_spouse, spelled right, in a value. |
+| `events/harvest_events.txt:64` | `scope:harvest_host = root` | "=" between two scopes compares them; it assigns nothing. |
+| `events/harvest_events.txt:88` | `NOT = { harvest_famine_trigger = yes }` | A scripted trigger the mod defines, called by its own name. |
+| `events/harvest_court_events.txt:60` | `capital_county = { change_county_control = 5 }` | A county effect inside capital_county: the right scope. |
 | `events/harvest_faith_events.txt:5` | `scope = faith` | The event runs in the faith scope on purpose: its trigger and immediate test and change the faith. |
-| `events/harvest_faith_events.txt:11` | `immediate = { change_fervor = 3 }` | change_fervor in the faith scope of the faith event: right. |
+| `events/harvest_faith_events.txt:12` | `change_fervor = {` | change_fervor in the faith scope of the faith event, a block with its value and desc as the game takes it: right. |
 | `common/decisions/harvest_decisions.txt:13` | `this = root` | "this = root" compares two scopes. |
 | `common/decisions/harvest_decisions.txt:42` | `primary_title = { tier >= 3 }` | tier inside primary_title: a title trigger in a title scope. |
 | `common/decisions/harvest_decisions.txt:47` | `liege = { is_adult = yes }` | liege, a link from a character, in a character scope. |

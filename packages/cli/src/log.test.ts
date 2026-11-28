@@ -36,7 +36,7 @@ test('log as text: the totals, each message with its lines and places, the unmat
     const lines = r.stdout.split('\n');
     assert.equal(
         lines[0],
-        `${PLANTED}: 18 lines, 17 messages (1 ambiguous), 0 unmatched; tied to the mod 14, to the base game only 1, not tied 2`,
+        `${PLANTED}: 18 lines, 17 messages (1 ambiguous), 0 unmatched; tied to the mod 14, to the base game only 1, not tied 2; unmatched placed in the mod 0, in the base game only 0`,
     );
     assert.equal(
         lines[1],
@@ -65,6 +65,22 @@ test('log as text: the totals, each message with its lines and places, the unmat
     });
     assert.equal(unmatched.code, 0, unmatched.stderr);
     assert.ok(unmatched.stdout.includes('\nunmatched 3:\n  line 1: ERROR: harvest\n'));
+    // An unmatched entry with a place in the mod: its place under it, and exit 1, the log saying
+    // something about the mod (decision 215).
+    const placed = runCli(['log', path.join(HAND_MADE, 'unmatched-placed.log'), ...OVER], {
+        cache: scratch(t),
+    });
+    assert.equal(placed.code, 1, placed.stderr);
+    assert.ok(
+        placed.stdout.includes(
+            '    file (the place line 1 of the entry writes): mod common/decisions/harvest_decisions.txt:9:1\n',
+        ),
+        placed.stdout,
+    );
+    assert.ok(
+        placed.stdout.includes('unmatched placed in the mod 1, in the base game only 1'),
+        placed.stdout,
+    );
 });
 
 test('a log folder is read for its error.log; with no log given, the first log folder found', (t) => {

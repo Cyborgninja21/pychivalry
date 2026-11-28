@@ -6,7 +6,7 @@ harvest_feast_effect = {
 	}
 	else_if = {
 		limit = { is_ai = yes }
-		add_gold = -5
+		remove_short_term_gold = 5
 	}
 	random_list = {
 		60 = { add_gold = 25 }
@@ -22,7 +22,7 @@ harvest_tithe_effect = {
 
 # Gives alms to the poor of the capital.
 harvest_alms_giving_effect = {
-	add_gold = -15
+	remove_short_term_gold = 15
 	add_piety = 15
 	capital_county = {
 		add_county_modifier = {
