@@ -28,7 +28,10 @@ capture once: what holds for every capture is written so; what one capture showe
 Each record (`capture.json`) names decision 200, the build and the executable's SHA-256; every
 capture kept the same 16 logs, ten of them empty in all eight. The waits are the capture's
 own (30 s of quiet logs, 480 s at most); "what the game reached" is read from the last lines of its
-`debug.log`.
+`debug.log`, which a capture records itself since decision 216 (`reached`: the last entry and the
+last `Loaded ...` entry, held on these eight by `tools/src/game-log/capture.test.ts`). A ninth
+capture, the planted-defect mod without its flooding defect, is on the owner's word and not yet
+made (decision 211, [game-log-capture.md](game-log-capture.md#the-captures-of-item-111)).
 
 ## What the captures show
 
@@ -183,8 +186,8 @@ The list that was here before any capture, item by item:
    the planted-defect mod as far as its load went (below). Still open: the four defects whose files
    the game had not read when its logs stopped, and whether the fifteen it read without reporting
    are reported when its database's load ends; a capture of the planted mod without its
-   `triggered_desc` defect would show both, and is a launch beyond decision 200
-   ([decisions.md](decisions.md), Asked).
+   `triggered_desc` defect will show both: the owner gave his word for it (decision 211,
+   `fixtures/defects/mod-unflooded/`), and it is not yet made.
 8. **The log's encoding**: settled for these logs. ASCII.
 9. **Once or each time, and in what order**: settled. Each time; time order within a log, thread
    order within a second.
@@ -192,20 +195,26 @@ The list that was here before any capture, item by item:
 What the captures raised:
 
 - **Quiet logs are not always the main menu.** The planted-defect capture went quiet at 100,000
-  entries without the main menu. A capture's record says how its wait ended, not what the game
-  reached; this page reads that from `debug.log`.
+  entries without the main menu. These eight records say how the wait ended, not what the game
+  reached; this page reads that from `debug.log`, and since decision 216 a capture's record says
+  it (`reached`).
 - **The catalogue lacks messages the game writes.** 2,853 entries of the eight `error.log`s match no
   template: every one is a message whose text the spec package's catalogue does not hold (none of
   their 56 distinct openings is in its texts)
   (`Inconsistent trigger scopes (%s vs. %s) in file: ...`, `Failed to find a valid event target
   link '%s' at ...`, `'%s' does not have a valid namespace`, `Persistent portrait info missing gene
-  %s! at '%s'`, `Unlocalized text '%s' at ...` and others), listed as unmatched, never guessed at.
+  %s! at '%s'`, `Unlocalized text '%s' at ...` and others), listed as unmatched, never guessed at;
+  since decision 215 an unmatched entry that writes a place in the game's form is tied to it
+  ([below](#the-matcher-on-the-captures)).
 - **Why rice's game ended** is not in its logs (below).
 
 ## Which planted defects the game reports at load
 
 MVP.md's open question 2, from the planted-defect capture (`planted-defects/logs/error.log.gz`),
-each of the 37 defects of `fixtures/defects/manifest.json` against what the game wrote. None of the
+each of the 37 defects of `fixtures/defects/manifest.json` against what the game wrote. **The files
+and lines below are the mod's as that capture loaded it**, kept with its manifest in
+`fixtures/logs/loaded/planted-defects/`: the mod was corrected after it (decision 214, below), and
+lines of four of its files moved. None of the
 mod's content ran: the game never left its loading, and a defect it reported was found by reading
 the mod's files. "Read" below means the capture shows the game read the defect's file before its
 logs stopped: a message about another line of it, the event manager's "Loaded [n] events from" it
@@ -236,7 +245,8 @@ them.
 | `syntax/unexpected-closing-brace` | `common/scripted_triggers/harvest_triggers.txt:19` | `Missing closing bracket in ... starting at line 20`: the file's 19th and last line closes a block that was not open, and the game reports a block left open at the line after | `:12` |
 
 Two of the 18 (`Inconsistent effect scopes`, `Inconsistent trigger scopes`) are in messages the
-catalogue lacks: they are listed as unmatched, with their file and line in the game's place form.
+catalogue lacks: they are listed as unmatched, and since decision 215 tied by the place they write
+in the game's form to the defect's file and line.
 The matcher ties the other sixteen to the defect's file and line (`captured.test.ts`), the last at
 line 20, where the game puts it.
 
@@ -287,6 +297,15 @@ categories).
   after the unclosed `harvest_reward_effect`, lost with it; the decision's AI interval unset (`:19`),
   after its misspelled field.
 
+**The mod is corrected since** (decision 214, [fixtures/defects/](../fixtures/defects/README.md)):
+it writes no negative `add_gold` (the look-alike is `add_prestige = -10`, a negative amount the
+game takes, and the rest `remove_short_term_gold`), `change_fervor` as the block the game takes
+(`{ value = <n> desc = <key> }`, as the base game writes it all 158 times), and a theme for each
+shown event but `harvest.0010`, whose planted defect is that it is shown. The decisions' tooltip
+and confirmation keys are left, the spec package marking those keys neither required nor optional.
+No pychivalry check finds the first three; a check row for each is proposed, not built
+([checks.md](checks.md#proposed-from-the-games-log)). The ninth capture loads the corrected mod.
+
 So **the game does report, at load, defects in content that never runs**: 18 of the 37, among them
 every kind of unknown name, wrong scope and bad syntax the capture reached, and the planted mod's
 reader-level errors at their exact lines. It did not report, in files it read, a duplicate event,
@@ -311,8 +330,12 @@ logs do show is a mod written for another build: rice declares `supported_versio
 (`change_development_level`, `change_development_progress_with_overflow`, `development_level`,
 `has_special_building`), 25 a field 1.21.0.3 does not take in its doctrine groups
 (`doctrine_types`), 23 duplicate localization keys (`error.log:1` to `:132`). A crash report, if
-the game wrote one, would be outside the logs folder, which is all a capture keeps: whether it
-wrote one is not known.
+the game wrote one, would be outside the logs folder, which is all these captures kept: in
+`crashes/` of the user's game folder, a folder starting `ck3_` with `exception.txt`, `meta.yml` and
+a minidump (Paradox's support asks players for that folder; the 1.21.0.3 executable's own strings
+name its parts). Whether rice's launch wrote one is not known. **Since decision 216 a capture keeps
+any crash report the game writes during it** and records how far loading got; for rice that is the
+last line above, its last `Loaded` entry ([game-log-capture.md](game-log-capture.md#one-capture)).
 
 ## How a log is read
 
@@ -351,6 +374,9 @@ wrote one is not known.
   message's line still ties the entry ([below](#what-a-message-is-tied-to)).
 - **What no template matches is listed**, entry by entry, as written, never guessed at; a line
   longer than 8,000 characters, or an entry longer than 65,536, is listed as too long to match.
+  An entry listed so is read for the places its own lines write in the place format (the game's,
+  `file: <path> line: <n>`, unless another is given), and tied to each (decision 215): the place is
+  the game's own, its message still no catalogue message.
 - **Lines**: `\n` ends a line, a `\r` before it is part of the break, a byte-order mark at the start
   is no text, a line not valid UTF-8 is read as Windows-1252 and counted (no captured log holds one).
 
@@ -362,25 +388,49 @@ capture, the mod (the corpus's pinned copy, or `fixtures/defects/mod/`): `pychiv
 columns to every capture with no index (`captured.test.ts`, which public CI runs); the ties need
 the base game and the corpus, which CI has not.
 
-| Capture | Lines | Entries | Matched | Ambiguous | Unmatched | Tied to the mod | To the base game only | Matched, not tied |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `base-game-no-debug` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
-| `base-game` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
-| `planted-defects` | 100,029 | 100,000 | 99,995 | 0 | 5 | 99,994 | 1 | 0 |
-| `corpus-balance-of-power-ui` | 303 | 27 | 3 | 0 | 24 | 0 | 1 | 2 |
-| `corpus-divine-intervention` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
-| `corpus-elf-destiny` | 3,515 | 3,242 | 431 | 10 | 2,811 | 378 | 9 | 44 |
-| `corpus-rice` | 132 | 124 | 112 | 0 | 12 | 110 | 1 | 1 |
-| `corpus-viet-events` | 271 | 8 | 7 | 0 | 1 | 4 | 1 | 2 |
-| **All eight** | 105,075 | 103,410 | 100,557 | 10 | **2,853** | 100,486 | 16 | 55 |
+| Capture | Lines | Entries | Matched | Ambiguous | Unmatched | Tied to the mod | To the base game only | Matched, not tied | Unmatched, placed in the mod | Placed in the base game only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `base-game-no-debug` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 | 0 |
+| `base-game` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 | 0 |
+| `planted-defects` | 100,029 | 100,000 | 99,995 | 0 | 5 | 99,994 | 1 | 0 | 3 | 0 |
+| `corpus-balance-of-power-ui` | 303 | 27 | 3 | 0 | 24 | 0 | 1 | 2 | 0 | 0 |
+| `corpus-divine-intervention` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 | 0 |
+| `corpus-elf-destiny` | 3,515 | 3,242 | 431 | 10 | 2,811 | 378 | 9 | 44 | 407 | 2,325 |
+| `corpus-rice` | 132 | 124 | 112 | 0 | 12 | 110 | 1 | 1 | 11 | 0 |
+| `corpus-viet-events` | 271 | 8 | 7 | 0 | 1 | 4 | 1 | 2 | 1 | 0 |
+| **All eight** | 105,075 | 103,410 | 100,557 | 10 | **2,853** | 100,486 | 16 | 55 | 422 | 2,325 |
 
 Every tie is to a file and a line. **The unmatched count is 2,853**, every one a message the
-catalogue does not hold (above). The 55 matched and not tied name nothing a file holds: the game's
-own settings read against its game rules, `in file: ""` (two in each of the six captures that
-loaded that far, 12); names a mod sets and never uses, which the index places nowhere (`Flag 'dark_valar' is set
-but is never used`, 24 in Elf Destiny); localization keys and script values no file defines; one
-message with no value. The 10 ambiguous are Elf Destiny's `Failed to read key reference %s from
-database %s`, which the catalogue holds twice (once with `%s`, once with `{}`).
+catalogue does not hold (above). **Of them, 422 are tied by the place they write to a file and line
+of the mod** (decision 215; the planted mod's 3: the two scope defects of
+[above](#which-planted-defects-the-game-reports-at-load) and its unknown link, also reported in a
+message the catalogue lacks; Elf Destiny's 407, most of them portrait genes and portrait modifiers
+its own files name; RICE's 11; VIET Events' 1), 2,325 to the base game only (all Elf Destiny's,
+portrait genes its characters lack, at the base game's files), and 106 write no place the index
+holds. Their messages stay unmatched. The 10 ambiguous are Elf Destiny's `Failed to read key
+reference %s from database %s`, which the catalogue holds twice (once with `%s`, once with `{}`).
+
+**"Done when" 1 of step 11 is met** (decision 213): every entry is tied to a file and line,
+listed as unmatched, or one of **the 55 recognised entries that name no place**, matched to their
+message with values that name nothing a file holds. They are, by capture (`captured.test.ts` holds
+each to its message at its line, and, with the game and the corpus, that these are exactly the
+entries tied to nothing):
+
+| Capture | Message (catalogue entry) | Lines of `error.log` | Why it names no place |
+| --- | --- | --- | --- |
+| `base-game-no-debug`, `base-game`, `corpus-divine-intervention` | `error_X_in_file_X_near_line_X` | `:10`, `:143` | The game's own settings read against its game rules: `in file: ""` |
+| `corpus-balance-of-power-ui` | `error_X_in_file_X_near_line_X` | `:38`, `:171` | The same |
+| `corpus-elf-destiny` | `error_X_in_file_X_near_line_X` | `:2990`, `:3123` | The same |
+| `corpus-viet-events` | `error_X_in_file_X_near_line_X` | `:10`, `:137` | The same |
+| `corpus-elf-destiny` | `X_X_is_set_but_is_never_used_note_that_use_in_localization_d` | `:3293` to `:3508`, 24 entries | A flag (22) or a variable (2) the mod sets and never uses, which the index places nowhere |
+| `corpus-elf-destiny` | `key_is_missing_localization_X` | `:81` to `:89`, 9 entries | A game concept's key no localization file defines |
+| `corpus-elf-destiny` | `unrecognized_loc_key_X_X` | `:3256` to `:3260`, 5 entries | A key no file defines; its place an activity's name at line 0, no file |
+| `corpus-elf-destiny` | `attempting_to_register_a_trigger_with_an_already_used_token` | `:3277`, `:3437` | A token the base game's own trigger already took, which no file of the index defines |
+| `corpus-elf-destiny` | `cannot_read_X_as_a_script_value` | `:2983`, `:2986` | A scope chain read as a script value: no name, no file |
+| `corpus-rice` | `expected_more_data_in_the_texture_mipmaps_than_was_actually` | `:34` | A texture's path written without its extension, which names no file |
+
+12 + 24 + 9 + 5 + 2 + 2 + 1 = 55; with the 100,502 tied and the 2,853 listed as unmatched, the
+103,410 entries of the eight.
 
 Before the captures the matcher matched none of the base game's three entries: it read each line
 alone, and no line of a quoted message of several lines is a message.
@@ -482,7 +532,10 @@ Each matched message's values are read three ways, in this order (`tie.ts`):
 
 **An entry's further lines** that its message does not account for (`more`) tie it by the places
 written in them in the place format: `Script system error!` is tied to its `Script location: file:
-<path> line: <n>` (`from: "more"`).
+<path> line: <n>` (`from: "more"`). **An entry no message matches** is tied the same way by the
+places its own lines write (`from: "entry"`, decision 215): `Inconsistent trigger scopes (character
+vs. landed_title) in file: common/decisions/harvest_decisions.txt line: 9` is at that file and line,
+its message still unmatched.
 
 A message that names its file says where its names are: they are looked for in that file, at its
 line when the message gives one. A scope type's name (`character`, and part O2's `none`) and a
@@ -517,12 +570,15 @@ and the language server's test holds the editor's diagnostics to the same report
   ([guide/commands.md](guide/commands.md#options-of-log)). An entry's further lines are printed
   under it, each after `| `.
 - **Agent server**: the tool `analyze_log`, tool schema version 8 since the captures (an
-  occurrence's `more`, a place `from: "more"`, an unmatched entry's `end_line`), answered whole by
-  message as `lookup` is by name; it reads a log only in the game's log folders, a folder it was
+  occurrence's `more`, a place `from: "more"`, an unmatched entry's `end_line`) and 9 since an
+  unmatched entry is tied by the place it writes (its `ties`, `from: "entry"`, and the totals
+  `unmatched_tied_to_mod` and `unmatched_tied_to_game`), answered whole by message as `lookup` is
+  by name; it reads a log only in the game's log folders, a folder it was
   given (`--logs`), or the mod's own folder ([guide/agent-server.md](guide/agent-server.md#the-games-log)).
 - **Editor**: "Show the game's log against the mod", "Watch the game's log" and "Clear the game's
   log findings", in a diagnostics collection of their own (source `CK3 game log`), apart from
-  pychivalry's own findings, an entry's further lines after its message; the settings
+  pychivalry's own findings, an entry's further lines after its message, and an unmatched entry
+  at each place in the mod it writes (code `unmatched`); the settings
   `pychivalry.log.file`, `pychivalry.log.linePrefix` and `pychivalry.log.location`
   ([guide/settings.md](guide/settings.md)).
 
@@ -530,9 +586,11 @@ and the language server's test holds the editor's diagnostics to the same report
 
 The procedure, its guard and the check before the logs are committed are in
 [game-log-capture.md](game-log-capture.md). The eight captures of decision 200 were made on
-2026-11-28 and are committed (decision 206); every launch decision 200 covers is used. The in-game
-load of item 11.8 waits on a word of its own, as does a further capture of the planted-defect mod
-([decisions.md](decisions.md), Asked). The spec work is asked for the source file of the
+2026-11-28 and are committed (decision 206); every launch decision 200 covers is used. The owner has
+given his word for a ninth capture of the planted-defect mod without its flooding defect (decision
+211) and for the in-game load of item 11.8 on one authored result (decision 212); neither is made
+yet, and what the analysis machine's harness runs for them is in
+[game-log-capture.md](game-log-capture.md#what-the-harness-runs). The spec work is asked for the source file of the
 executable each catalogue message is written from (decision 204): every captured entry names the
 source file and line it was written from in its prefix, so with that data the 17 ambiguous groups
 could be told apart by it.

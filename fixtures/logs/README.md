@@ -36,8 +36,10 @@ line, is [docs/game-log.md](../../docs/game-log.md).
 
 **Which tests read them**: `packages/core/src/log/captured.test.ts` (every test in it reads a real
 log): the bytes against each record, the line prefix and the line breaks of every entry, what debug
-mode adds, each capture's figures, and the planted defects the game reported at load, tied to
-their files and lines.
+mode adds, each capture's figures, the 55 entries that name no place, the planted defects the game
+reported at load, tied to their files and lines (the two in messages the catalogue lacks by the
+place they write), and, where the game and the corpus are, every capture's ties;
+`tools/src/game-log/capture.test.ts` reads each `debug.log` for how far its load got.
 
 ## The mods as loaded
 
@@ -62,7 +64,8 @@ the bare path of the file, with no line.
 | `planted-defects.log` | 18, Windows line breaks | Seventeen catalogue messages about the planted-defect mod and its game stub, one of them over two lines (a template whose text holds a newline). No line prefix. `packages/core/src/log/analyze.test.ts` holds each line to its message and to the places it ties to: 14 to the mod, 1 to the base game, 2 to nothing |
 | `planted-defects-stand-in-prefix.log` | 18, Unix line breaks | The same lines, the first line of each message after a stand-in prefix, `hand-made line NN \| `, which no game writes. The same messages and places come out with that prefix not given (read line by line) and given as a pattern (read by entries) |
 | `unmatched.log` | 3 | Lines the matcher must list as unmatched: a template with too little fixed text, filled (`ERROR: %s`); a text the package marks as no message (a line of the game's own documentation); and a catalogue message cut short |
+| `unmatched-placed.log` | 3 | Lines the matcher lists as unmatched that write a place in the game's form (decision 215): the same template with too little fixed text, `ERROR: %s`, filled with a place in the mod (`common/decisions/harvest_decisions.txt line: 9`), a place in the game stub, and no place. The core, the command line, the agent server (the same answers) and the language server tie the first two to their places, the message still unmatched |
 
 The test `every line of the hand-made logs is made from the catalogue` checks that the first two
-match with no line left over, and what each line of the third comes from. Their bytes are kept
+match with no line left over, and what each line of the third and the fourth comes from. Their bytes are kept
 exact on every platform (`.gitattributes`).

@@ -701,6 +701,23 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   over several lines, ASCII, every log written anew at each start, debug mode adding nothing to
   `error.log`, how a place is written, lines counted from 1, which planted defects the game reports
   at load (18 of 37; MVP.md's open question 2), why rice's game ended (not in its logs).
+- **Three more launches on the owner's word** (decisions 211 and 212), not yet made, each a
+  `Game launch` row the guard accepts for its own command alone: a ninth capture of the planted
+  mod with only its flooding `triggered_desc` defect taken out, `fixtures/defects/mod-unflooded/`
+  (byte for byte the planted mod but for its name and that one line, so its manifest is the planted
+  mod's but for that defect, a test holding both); and the in-game load of item 11.8, two launches,
+  on trial 1 of the expert request `event-envoy-chain` of the release run, committed with its base
+  and its provenance in `fixtures/requests/in-game-load/`.
+- **Crash reports and how far loading got** (decision 216): a capture copies any crash report the
+  game writes into `crashes/` of the user's game folder during it, its text files scrubbed and
+  counted, its minidump kept as it is and marked never to be committed, and records the last entry
+  of `debug.log` and its last `Loaded ...` entry (capture record format 4); rice's capture, which
+  ended by itself, shows its last events file loaded. The in-game load's grade also asks that the
+  result's launch loaded, and writes `grade.json`. `docs/game-log-capture.md` states what the
+  analysis machine's harness must run and bring home for these launches.
+- **Three check rows proposed, not built** (decision 214; `docs/checks.md`, "Proposed from the
+  game's log"): `fields/missing-event-theme`, `fields/negative-amount` and
+  `fields/value-where-block-expected`, each with the captured lines it rests on.
 
 ### Changed
 
@@ -1169,6 +1186,22 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   agent server's tool schema version is 8 (`more`, a place `from: "more"`, an unmatched entry's
   `end_line`), so the next scored run is measured on it. On the eight captured `error.log`s 100,557
   entries matched, 100,502 tied to a file and line, 2,853 listed as unmatched.
+- **An entry no catalogue message matches is tied by the place it writes** in the game's form
+  (decision 215): its message stays unmatched, its places (`from: "entry"`) are counted in the
+  totals (`unmatched_tied_to_mod`, `unmatched_tied_to_game`), printed by `log` (which exits 1 when
+  one is in the mod), given by `analyze_log` (tool schema version 9, so the next scored run is
+  measured on it) and shown by the editor (code `unmatched`). On the eight captures 422 of the 2,853
+  unmatched entries are now at a place in the mod, 2,325 in the base game only.
+- **Build step 11's "Done when" 1 is met** (decision 213): the 55 recognised entries that name no
+  place are listed as such in `docs/game-log.md` and `captured.test.ts`, held to their messages in
+  CI and, with the game and the corpus, to being the only entries tied to nothing.
+- **The planted-defect mod is corrected from the game's own log** (decision 214): no negative
+  `add_gold` (the look-alike is now `add_prestige = -10`, the rest `remove_short_term_gold`),
+  `change_fervor` written as the block the game takes, and a theme for every shown event but the
+  one shown only by its planted defect; its reference copy and manifest with it, lines of four files
+  moved. The checker still reports exactly its 37 defects, and nothing on the reference. The mod as
+  the first capture loaded it is kept in `fixtures/logs/loaded/` for that capture's tests. The
+  committed captured logs stay exactly as committed (decision 210).
 
 ### Fixed
 
@@ -1219,11 +1252,12 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   keywords' letter case; and a ninth (decision 191), the GUI grammar's structural words as data,
   which the parser then reads from the package. Questions for the owner are in
   `docs/decisions.md`.
-- Build step 11 waits on the owner for the in-game load of item 11.8 ("Done when" 3, two
-  launches), a ninth capture of the planted-defect mod without the defect that stopped its load,
-  whether "Done when" 1 holds with 55 matched messages that name no place, three look-alikes of the
-  planted mod the game reports as errors, a request to the spec work for the messages the catalogue
-  lacks, and the graphics adapters `debug.log` names (`docs/decisions.md`, Asked).
+- Build step 11's three launches of decisions 211 and 212 (the ninth capture and the in-game load,
+  "Done when" 3) are to be made on the analysis machine, through its harness, which must first run
+  and bring home what `docs/game-log-capture.md` ("What the harness runs") states. Waiting on the
+  owner: a request to the spec work for the messages the catalogue lacks, and for the three points
+  the planted capture showed the package lacks; the three proposed check rows; and the content
+  requests whose text leads to a negative `add_gold` (`docs/decisions.md`, Asked).
 - Build step 11's matcher goes back to the spec work in one point (decision 204): the source file
   of the executable each catalogue message is written from, as data, so that the 17 groups of
   entries that match one another's lines equally well can be told apart and the log's line prefix
