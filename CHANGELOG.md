@@ -690,6 +690,18 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   name, the Steam name and Steam ID, an e-mail address; a file with a hit that is not the game's
   own text is left out, never edited.
 
+- **The game's real logs** (build step 11, item 11.1; decisions 206 and 209): the eight captures
+  of decision 200, made on the analysis machine on 2026-11-28, committed in
+  `fixtures/logs/captured/` with their records after the check of each file for names and paths,
+  which found nothing but the game's own text; a log over 64 KiB is committed gzipped (1.39 MB in
+  all). `packages/core/src/log/captured.test.ts` reads them: each log against its record, the line
+  prefix and line breaks of every entry, what debug mode adds, each capture's figures, and the
+  sixteen planted defects the game reported at load, each tied to its file and line.
+  `docs/game-log.md` is rewritten from them, every claim with its line: the line prefix, entries
+  over several lines, ASCII, every log written anew at each start, debug mode adding nothing to
+  `error.log`, how a place is written, lines counted from 1, which planted defects the game reports
+  at load (18 of 37; MVP.md's open question 2), why rice's game ended (not in its logs).
+
 ### Changed
 
 - The planted-defect mod plants `graphics/missing-file` (37 defects, 30 look-alikes); its game stub holds the texture the decisions show. The language server checks the mod again when a texture is added or removed.
@@ -1148,8 +1160,24 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   200, decisions 194 and 199 are refused for both commands, and each capture record names the
   command it ran for (`owners_word.command`). Launches are not counted against a row: no count
   would be sound (decision 205 says why).
+- **The log matcher reads the game's real format** (decision 207): an entry is the line the
+  game's prefix opens (`[16:33:51][E][pdx_persistent_reader.cpp:216]: `) and the lines after it,
+  matched whole, or on its first line with its further lines kept (`more`) and the places in them
+  tying it; the game's prefix and its place format (`file: <path> line: <n>`) are the defaults of
+  the command line, the agent server and the editor; a message quoting the reader's own is tied to
+  the quoted line, the defect's. A log with no prefixed line is read line by line as before. The
+  agent server's tool schema version is 8 (`more`, a place `from: "more"`, an unmatched entry's
+  `end_line`), so the next scored run is measured on it. On the eight captured `error.log`s 100,557
+  entries matched, 100,502 tied to a file and line, 2,853 listed as unmatched.
 
 ### Fixed
+
+- **The capture put the mod list's time back only to about a millisecond** (decision 208): it
+  wrote `dlc_load.json` back and set its time from Node's millisecond time, and the analysis
+  machine's harness, comparing the time in 100 ns, found it changed after each of the eight
+  captures, the bytes identical. The capture now moves the original aside and back, the same
+  file, and records whether its time is the original's to the nanosecond (`time_identical`,
+  capture record format 3); a capture whose time changed fails.
 
 - The shared index's test "a lender that dies in the middle of a request takes nothing with it"
   failed once on Windows in #156 and #157: the program that starts lending right after the first
@@ -1191,10 +1219,11 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   keywords' letter case; and a ninth (decision 191), the GUI grammar's structural words as data,
   which the parser then reads from the package. Questions for the owner are in
   `docs/decisions.md`.
-- Build step 11's captures on the analysis machine (item 11.1) have the owner's word (decision
-  200) and are not made yet; items 11.2 and 11.5 rest on them. Whether Node is installed on the
-  analysis machine is not known; if it is not, the owner is asked before any capture (decision
-  201). The in-game load of item 11.8 waits on a word of its own.
+- Build step 11 waits on the owner for the in-game load of item 11.8 ("Done when" 3, two
+  launches), a ninth capture of the planted-defect mod without the defect that stopped its load,
+  whether "Done when" 1 holds with 55 matched messages that name no place, three look-alikes of the
+  planted mod the game reports as errors, a request to the spec work for the messages the catalogue
+  lacks, and the graphics adapters `debug.log` names (`docs/decisions.md`, Asked).
 - Build step 11's matcher goes back to the spec work in one point (decision 204): the source file
   of the executable each catalogue message is written from, as data, so that the 17 groups of
   entries that match one another's lines equally well can be told apart and the log's line prefix

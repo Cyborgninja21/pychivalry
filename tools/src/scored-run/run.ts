@@ -131,14 +131,16 @@ export const SERVER_TOOLS: readonly string[] = [
  * `source` (the owner's decision of 2026-11-25); version 5, `lookup`'s `evidence`, one name's
  * spec package evidence on request (his second decision of that day); version 6, `call_graph`,
  * the call graph of a name (build step 10), every other tool unchanged; version 7, `analyze_log`,
- * the game's log read against the error catalogue (build step 11), every other tool unchanged. A
+ * the game's log read against the error catalogue (build step 11), every other tool unchanged;
+ * version 8, `analyze_log` reading the game's real log by entries, with an entry's further lines
+ * (`more`) and the places written in them (item 11.2), every other tool unchanged. A
  * record made before version 4 names no version, and was given version 3 or earlier; no record
- * was made on version 4, and none yet on version 6 or 7: the committed records were made on
- * version 5, and the next scored run is made on version 7. Records of different versions are never read as one: a run continuing a record refuses
+ * was made on version 4, and none yet on version 6, 7 or 8: the committed records were made on
+ * version 5, and the next scored run is made on version 8. Records of different versions are never read as one: a run continuing a record refuses
  * another (the server is compared), and `task scored:targets` says which version a record's
  * sessions were given.
  */
-export const SERVER_SCHEMA_VERSION = 7;
+export const SERVER_SCHEMA_VERSION = 8;
 /** The built-in tools a trial may use. */
 export const BUILT_IN_TOOLS: readonly string[] = ['Read', 'Edit'];
 

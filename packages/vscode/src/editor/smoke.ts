@@ -8,7 +8,7 @@
  * and the agent server give the same findings, and go to the same definitions of a GUI file's
  * names (item 10.4); VS Code lists the three skills it holds (item 9.1); and the game's log is
  * shown against the mod, apart from pychivalry's own findings, and read again when it changes
- * (item 11.7, on a hand-made log: no real log has been read).
+ * (item 11.7, on a hand-made log).
  */
 
 import { openSpec } from '@pychivalry/core';

@@ -9,8 +9,9 @@
  *   whether it holds an `error.log`, so the editor can offer them; nothing is read but the
  *   folders' listing.
  * - **`pychivalry/log`**: one log read (only read) and analysed; a diagnostic for every place in
- *   the mod a message ties to, with the log's line and the game's own text; the totals, and the
- *   count of lines no message matches and of places in the base game, which are not shown.
+ *   the mod a message ties to, with the log's line and the game's own text (an entry's further
+ *   lines after it); the totals, and the count of entries no message matches and of places in
+ *   the base game, which are not shown.
  */
 
 import {
@@ -103,7 +104,9 @@ function why(t: LogTie): string {
         case 'file':
             return t.line === null
                 ? 'the file it names; the line is not known'
-                : 'the place it names';
+                : t.from === 'more'
+                  ? 'the place its further lines name'
+                  : 'the place it names';
         case 'definition':
             return `the definition of ${t.name ?? ''}`;
         case 'use':
@@ -158,7 +161,10 @@ export function logAnswer(
     const name = path.basename(file);
     for (const m of report.messages) {
         for (const o of m.occurrences) {
-            const text = fillPlaceholders(m.text.trim(), o.values);
+            // The entry's further lines, the game's own detail, follow the message's text.
+            const text = [fillPlaceholders(m.text.trim(), o.values), ...o.more.map((l) => l.trim())]
+                .filter((l) => l !== '')
+                .join(' ');
             for (const t of o.ties) {
                 if (t.layer !== 'mod') {
                     inGame++;

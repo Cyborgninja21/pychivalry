@@ -1,8 +1,10 @@
 /**
  * A log analysed and tied to the mod's files (docs/PLAN.md items 11.3 and 11.4), on the hand-made
  * logs of `fixtures/logs/hand-made/` over the planted-defect mod and its game stub. Every line of
- * those logs is a catalogue message with values the mod gives it; they show what the matcher and
- * the ties do, not what the game writes, which no real log has shown yet (fixtures/logs/README.md).
+ * those logs is a catalogue message with values the mod gives it and no line prefix: they hold the
+ * matcher's reading of a log the game's prefix opens no entry of (each line on its own), and the
+ * templates of several lines, which no real log has shown. What the game writes is tested on the
+ * real logs of `fixtures/logs/captured/` (`captured.test.ts`; fixtures/logs/README.md).
  */
 
 import assert from 'node:assert/strict';
@@ -12,7 +14,7 @@ import { test } from 'node:test';
 import { openWorkspace } from '../check/workspace.js';
 import { committedSpec, REPO_ROOT } from '../spec/testing.js';
 import { analyzeLog, LONGEST_LINE, logShape, LogShapeError, type LogReport } from './analyze.js';
-import { logMatcher } from './matcher.js';
+import { GAME_SHAPE, logMatcher } from './matcher.js';
 
 const spec = committedSpec();
 const HAND_MADE = path.join(REPO_ROOT, 'fixtures', 'logs', 'hand-made');
@@ -203,5 +205,5 @@ test('a shape that cannot be used is refused with why', () => {
     assert.throws(() => logShape({ prefix: '(' }), LogShapeError);
     assert.throws(() => logShape({ location: '(?<path>.+)' }), /group file/);
     assert.throws(() => logShape({ prefix: 'x'.repeat(201) }), /longer than/);
-    assert.deepEqual(logShape({}), { prefix: null, location: null });
+    assert.deepEqual(logShape({}), GAME_SHAPE);
 });

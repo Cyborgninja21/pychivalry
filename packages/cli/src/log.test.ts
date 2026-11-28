@@ -38,7 +38,10 @@ test('log as text: the totals, each message with its lines and places, the unmat
         lines[0],
         `${PLANTED}: 18 lines, 17 messages (1 ambiguous), 0 unmatched; tied to the mod 14, to the base game only 1, not tied 2`,
     );
-    assert.equal(lines[1], 'spec 1.21.0.3; line prefix: none given; place format: none given');
+    assert.equal(
+        lines[1],
+        "spec 1.21.0.3; line prefix: the game's own; place format: the game's own",
+    );
     const at = lines.indexOf(
         "unknown_trigger_X (trigger; names/unknown-trigger): Unknown trigger '<value>' (1 line)",
     );

@@ -1,5 +1,5 @@
 /**
- * `analyze_log` (docs/PLAN.md item 11.6, tool schema version 7), over a real round trip, on the
+ * `analyze_log` (docs/PLAN.md item 11.6, tool schema version 8), over a real round trip, on the
  * hand-made logs of `fixtures/logs/hand-made/` and the planted-defect mod over its game stub:
  * the core's report, every place written as every place is (a game place with `read_with:
  * "source"`); the log read only from the game's log folders, a folder given, or the mod's own;
@@ -9,7 +9,14 @@
  */
 
 import assert from 'node:assert/strict';
-import { analyzeLog, logShape, openSpec, openWorkspace, type LogTie } from '@pychivalry/core';
+import {
+    analyzeLog,
+    GAME_PLACE,
+    logShape,
+    openSpec,
+    openWorkspace,
+    type LogTie,
+} from '@pychivalry/core';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -213,7 +220,7 @@ test('line_prefix and location are used as the core uses them; one that cannot b
         log: stand,
         shape: logShape({ prefix }),
     });
-    assert.deepEqual(out['shape'], { prefix, location: null });
+    assert.deepEqual(out['shape'], { prefix, location: GAME_PLACE.source });
     assert.deepEqual(out['totals'], { ...core.totals, messages: core.messages.length });
     assert.match(
         await s.error('analyze_log', { log: logDir, line_prefix: '(' }),

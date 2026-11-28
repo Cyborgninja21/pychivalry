@@ -16,8 +16,10 @@
  *   written smaller (`detail: "cut"`): its count whole, as many lines as fit, the rest counted.
  * - **Lines no message matches** are listed as they are, as many as fit, the rest counted;
  *   never guessed at.
- * - **No line prefix or place format is assumed** (no real log has been read): `line_prefix` and
- *   `location` give them, as regular expressions.
+ * - **The game's own line prefix and place format** (read from the captures of item 11.1,
+ *   docs/game-log.md) unless `line_prefix` and `location` give others, as regular expressions:
+ *   an entry is a line that starts with the prefix and the lines after it that do not, and the
+ *   lines of an entry its message does not account for come with it (`more`).
  */
 
 import {
@@ -107,6 +109,9 @@ function occurrenceOf(o: LogOccurrence): Record<string, unknown> {
             values: o.inner.values.map(cut),
         };
     }
+    if (o.more.length > 0) {
+        out['more'] = o.more.map(cut);
+    }
     out['ties'] = o.ties.map(tieOf);
     if (o.ties_not_listed > 0) {
         out['ties_not_listed'] = o.ties_not_listed;
@@ -167,19 +172,21 @@ const TIE: Schema = {
             type: 'string',
             enum: ['message', 'location', 'not-known'],
             description:
-                "file only: where its line came from, the message's own text (line N, file:N) or the location pattern given; not-known when neither gives one, and the place is then the file's first line",
+                "file only: where its line came from, the message's own text (line N, file:N) or the place format (the game's own, file: <path> line: <n>, unless location gives another); not-known when neither gives one, and the place is then the file's first line",
         },
         name: { type: 'string', description: 'definition and use: the name' },
         database: { type: 'string', description: 'definition: its folder, or a language' },
         value: {
             type: 'integer',
             minimum: 1,
-            description: "The message's value it was read from, counted from 1",
+            description:
+                "The message's value it was read from, counted from 1; for from more, the line of more it was read from",
         },
         from: {
             type: 'string',
-            enum: ['message', 'inner'],
-            description: 'inner when the value is one of the message inside this one',
+            enum: ['message', 'inner', 'more'],
+            description:
+                "inner when the value is one of the message inside this one; more when it is a place written in one of the entry's further lines (more)",
         },
     },
     required: ['kind', ...(PLACE.required ?? []), 'value', 'from'],
@@ -191,17 +198,17 @@ const OCCURRENCE: Schema = {
         line: {
             type: 'integer',
             minimum: 1,
-            description: "The log's line it is on, counted from 1",
+            description: "The log's line its entry starts on, counted from 1",
         },
         end_line: {
             type: 'integer',
             minimum: 1,
-            description: 'For a message of several lines, its last',
+            description: 'For an entry of several lines, its last',
         },
         before: {
             type: 'string',
             description:
-                "What precedes the message on its line: the game's line prefix, not known in advance, or the prefix line_prefix took off",
+                "What precedes the message on its first line: the game's line prefix (or the one line_prefix gave), and any text between it and the message",
         },
         values: {
             type: 'array',
@@ -216,7 +223,7 @@ const OCCURRENCE: Schema = {
         starts_with_value: {
             type: 'boolean',
             description:
-                'Present when the message starts with a text value and no line_prefix was given: that first value holds the line prefix too',
+                'Present when the message starts with a text value and its start on the line was not known: that first value holds what came before it too',
         },
         inner: {
             type: 'object',
@@ -228,6 +235,12 @@ const OCCURRENCE: Schema = {
             required: ['value', 'ids', 'values'],
             description:
                 'A catalogue message that is one of the values: the message the game wrapped',
+        },
+        more: {
+            type: 'array',
+            items: { type: 'string' },
+            description:
+                "Present when the message was matched on its entry's first line alone: the entry's further lines, as written (the game's detail, as Script location: file: <path> line: <n>)",
         },
         ties: { type: 'array', items: TIE, description: 'The places it is about, the mod first' },
         ties_not_listed: COUNT,
@@ -341,10 +354,10 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
     name: 'analyze_log',
     title: "Read the game's error log against the mod",
     description: [
-        "The game's own log (error.log) read against the game's error catalogue: every line that is one of its messages, grouped by message, each tied to the places it is about (a file and line the message names, the definition of a name it names, or where the mod writes a name nothing defines), the messages about the mod first; and every line that is no message of the catalogue, listed as it is.",
+        "The game's own log (error.log) read against the game's error catalogue: every entry that is one of its messages, grouped by message, each tied to the places it is about (a file and line the message names, the definition of a name it names, or where the mod writes a name nothing defines), the messages about the mod first; and every entry that is no message of the catalogue, listed as it is.",
         "With no log given it reads error.log in the game's log folder. Each message comes with the pychivalry codes whose evidence it is (explain_code says what they find) and its catalogue family.",
         'Every message is answered whole: those that do not fit one result are listed in not_answered, to ask for with messages; there is no cursor.',
-        'No line prefix or place format is assumed, since how the game writes them is not yet known: line_prefix and location give them as regular expressions when you know them.',
+        "The game's own line prefix ([16:33:51][E][pdx_persistent_reader.cpp:216]: ) and place format (file: <path> line: <n>) are read from real logs: line_prefix and location give others as regular expressions, for a log written another way.",
     ].join(' '),
     input: {
         type: 'object',
@@ -365,17 +378,17 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                 type: 'boolean',
                 default: true,
                 description:
-                    'List the lines that are no message of the catalogue (counted whatever this says)',
+                    'List the entries that are no message of the catalogue (counted whatever this says)',
             },
             line_prefix: {
                 type: 'string',
                 minLength: 1,
-                description: `What the game writes before each message on a line, as a regular expression matched at the line start, at most ${String(LONGEST_SHAPE)} characters; by default none is assumed`,
+                description: `What the game writes before each entry, as a regular expression matched at the line start, at most ${String(LONGEST_SHAPE)} characters; by default the game's own`,
             },
             location: {
                 type: 'string',
                 minLength: 1,
-                description: `How a message writes a place in a script file, as a regular expression with the group (?<file>...) and optionally (?<line>...) and (?<column>...), at most ${String(LONGEST_SHAPE)} characters; by default none is assumed`,
+                description: `How a message writes a place in a script file, as a regular expression with the group (?<file>...) and optionally (?<line>...) and (?<column>...), at most ${String(LONGEST_SHAPE)} characters; by default the game's own (file: <path> line: <n>)`,
             },
         },
         additionalProperties: false,
@@ -401,7 +414,8 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                     location: { type: ['string', 'null'] },
                 },
                 required: ['prefix', 'location'],
-                description: 'The line prefix and place format used; null for none',
+                description:
+                    "The line prefix and place format used: the game's own unless others were given",
             },
             totals: {
                 type: 'object',
@@ -453,7 +467,15 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                             type: 'object',
                             properties: {
                                 line: { type: 'integer', minimum: 1 },
-                                text: { type: 'string' },
+                                end_line: {
+                                    type: 'integer',
+                                    minimum: 1,
+                                    description: 'For an entry of several lines, its last',
+                                },
+                                text: {
+                                    type: 'string',
+                                    description: 'As written, its lines joined by a line break',
+                                },
                                 why: { type: 'string', enum: ['no-message', 'too-long'] },
                             },
                             required: ['line', 'text', 'why'],
@@ -463,7 +485,7 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                 },
                 required: ['count', 'lines', 'not_listed'],
                 description:
-                    'The lines that are no message of the catalogue, as many as fit (none when unmatched is false), the rest counted',
+                    'The entries that are no message of the catalogue, as many as fit (none when unmatched is false), the rest counted',
             },
             notes: NOTES,
         },
@@ -541,7 +563,11 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                 count: report.unmatched.length,
                 lines: report.unmatched
                     .slice(0, unmatchedShown)
-                    .map((u) => ({ line: u.line, text: cut(u.text), why: u.why })),
+                    .map((u) =>
+                        u.end_line === u.line
+                            ? { line: u.line, text: cut(u.text), why: u.why }
+                            : { line: u.line, end_line: u.end_line, text: cut(u.text), why: u.why },
+                    ),
                 not_listed: report.unmatched.length - unmatchedShown,
             },
             notes,

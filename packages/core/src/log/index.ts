@@ -14,21 +14,25 @@ export {
     type ValueRole,
 } from './templates.js';
 export {
+    GAME_LINE_PREFIX,
+    GAME_PLACE,
+    GAME_QUOTED_LINE,
+    GAME_SHAPE,
     LogMatcher,
     logMatcher,
-    UNKNOWN_SHAPE,
     type InnerMessage,
     type LineMatch,
     type LogShape,
     type TemplateMatch,
 } from './matcher.js';
 export { logLines, type LogLine } from './read.js';
-export { tiesOf, type LogTie, type TieContext, type Ties } from './tie.js';
+export { placeTies, tiesOf, type LogTie, type TieContext, type Ties } from './tie.js';
 export {
     analyzeLog,
     codesOfEntry,
     logShape,
     LogShapeError,
+    LONGEST_ENTRY,
     LONGEST_LINE,
     LONGEST_SHAPE,
     TIES_PER_LINE,

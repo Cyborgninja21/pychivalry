@@ -155,12 +155,12 @@
                 "pychivalry.log.linePrefix": {
                     "type": "string",
                     "default": "",
-                    "markdownDescription": "What the game writes before each message on a line of its log, as a regular expression matched at the line's start, taken off before the message is read. Empty by default: no real log has been read yet, so no prefix is assumed, and the matcher finds each message wherever it starts on its line."
+                    "markdownDescription": "What the game writes before each entry of its log, as a regular expression matched at the line's start, taken off before the message is read. Empty by default: the game's own prefix, as its real logs write it (`[16:33:51][E][pdx_persistent_reader.cpp:216]: `); a line that starts with it opens an entry, and the lines after it that do not are that entry's own."
                 },
                 "pychivalry.log.location": {
                     "type": "string",
                     "default": "",
-                    "markdownDescription": "How a message of the game's log writes a place in a script file (the `at ...` of many messages), as a regular expression naming the group `(?<file>...)` and optionally `(?<line>...)` and `(?<column>...)`. Empty by default: how the game writes a place is not yet known, so a message's file is found by its path and its line only where the message itself says `line`."
+                    "markdownDescription": "How a message of the game's log writes a place in a script file (the `at ...` of many messages), as a regular expression naming the group `(?<file>...)` and optionally `(?<line>...)` and `(?<column>...)`. Empty by default: the game's own form, `file: <path> line: <n>`."
                 }
             }
         },

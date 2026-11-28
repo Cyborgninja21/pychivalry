@@ -1,93 +1,389 @@
 # The game's log
 
 How pychivalry reads the game's own error log and ties its messages to a mod's files (build
-step 11 of [PLAN.md](PLAN.md)), what is known about the log without having captured one, and what
-only a real capture can settle.
+step 11 of [PLAN.md](PLAN.md)), and what the game's real logs show: the eight captures of item
+11.1, made on the analysis machine on 2026-11-28 on the owner's word (decision 200) and committed
+as fixtures after the check of each file for names and paths (decision 202;
+[fixtures/logs/](../fixtures/logs/README.md)).
 
-**No real log has been read.** Step 11 started on the owner's word without launching the game
-([decisions.md](decisions.md), decision 194): no capture has been made on the analysis machine.
-His word for the eight captures of item 11.1 was given on 2026-11-27 (decision 200), and none is
-made yet. Everything below that is about the log itself rests on the
-evidence named beside it; what rests on none is in [What only a capture can settle](#what-only-a-capture-can-settle).
-**The matcher has not seen a real log.** It was built on the spec package's catalogue of the
-game's messages and tested on hand-made logs written from that catalogue
-([fixtures/logs/](../fixtures/logs/README.md)).
+**Every claim about the log below names a line of a committed capture**, written
+`<capture>/logs/<log>:<line>`, inside `fixtures/logs/captured/`. A log larger than 64 KiB is
+committed gzipped (`<log>.gz`, read with `gzip -dc`); its line numbers are those of the log as the
+capture kept it. One build of the game was captured, 1.21.0.3, on one Windows machine, each
+capture once: what holds for every capture is written so; what one capture showed says which.
 
-## What is known without a capture
+## The captures
 
-| What | Known from | How sure |
+| Capture | Options | Mods | How the wait ended | `error.log` | What the game reached |
+| --- | --- | --- | --- | --- | --- |
+| `base-game-no-debug` | none | none | Quiet logs, 49 s | 275 lines, 3 entries | The main menu (`debug.log:4503`, "Held the main menu") |
+| `base-game` | `-debug_mode` | none | Quiet logs, 107 s | 275 lines, 3 entries | The main menu (`debug.log:4506`) |
+| `planted-defects` | `-debug_mode` | the planted-defect mod, `fixtures/defects/mod/` | Quiet logs, 40 s | 100,029 lines, 100,000 entries | **Not the main menu**: every log stops at 16:38:10 while the game loads its events (`error.log:100029`, `debug.log:103421`), and nothing more is written for 30 s |
+| `corpus-balance-of-power-ui` | `-debug_mode` | Balance of Power UI | Quiet logs, 47 s | 303 lines, 27 entries | The main menu (`debug.log:4528`) |
+| `corpus-divine-intervention` | `-debug_mode` | Divine Intervention Cheat Menu | Quiet logs, 48 s | 275 lines, 3 entries | The main menu (`debug.log:4692`) |
+| `corpus-elf-destiny` | `-debug_mode` | Elf Destiny | Quiet logs, 54 s | 3,515 lines, 3,242 entries | The end of start-up (`debug.log:7870`, "Total startup duration"), not yet the main menu's line |
+| `corpus-rice` | `-debug_mode` | Regional Immersion and Cultural Enrichment (RICE) | **The game ended by itself**, after 9 s, exit code 1 | 132 lines, 124 entries | Its events, part loaded ([Why rice's game ended](#why-rices-game-ended)) |
+| `corpus-viet-events` | `-debug_mode` | VIET Events | Quiet logs, 48 s | 271 lines, 8 entries | The main menu (`debug.log:4523`) |
+
+Each record (`capture.json`) names decision 200, the build and the executable's SHA-256; every
+capture kept the same 16 logs, ten of them empty in all eight. The waits are the capture's
+own (30 s of quiet logs, 480 s at most); "what the game reached" is read from the last lines of its
+`debug.log`.
+
+## What the captures show
+
+### The logs, and when they are cleared
+
+The game writes 16 logs into its logs folder at every launch (each record's `logs`):
+`error.log`, `debug.log`, `game.log` and `setup.log` in every capture; `database_conflicts.log` and
+`gui_warnings.log` when a mod gives them something; the other ten were empty in all eight.
+
+**Every log is written anew at each start.** Each capture's logs begin at that launch
+(`base-game-no-debug/logs/debug.log:1`, "Log system initialized.", at 16:36:07, after the
+`base-game` capture's last line at 16:34:32), and a log the previous launch filled is empty when a
+launch does not write it: `gui_warnings.log` held 768 bytes after `corpus-balance-of-power-ui`
+and none after `corpus-divine-intervention`, the next; `database_conflicts.log` 770,048 bytes
+after `corpus-divine-intervention`, 32,768 after `corpus-elf-destiny`, none after `corpus-rice`.
+
+**Which log holds what**, on every capture: `error.log` holds every entry of level `E`, in time
+order. `debug.log` holds every entry of every level (`D`, `I`, `W`, `E`) but the errors of the GUI
+reader, which go to `gui_warnings.log` as well (`corpus-balance-of-power-ui/logs/error.log:13` is in
+`gui_warnings.log:1`, not in `debug.log`). `game.log` holds most of the errors, each with a
+category, and the game's own information lines (`[Game]`). `database_conflicts.log` holds the
+definitions a mod replaces ("Overriding entry ... in 'file: ... line: 2008'",
+`corpus-divine-intervention/logs/database_conflicts.log.gz:183`), and `setup.log` the base game's
+own map warnings ("Province 8840 has no pixels!", `base-game/logs/setup.log:1`). **`error.log` is
+the log to read**, and the one every surface reads by default.
+
+**Two logs lose their end when the game is stopped.** `setup.log` is 36,864 bytes, nine blocks of
+4 KiB, in all eight captures, its last line cut short (`base-game/logs/setup.log:513`, `[16:33:34][W`);
+`database_conflicts.log` is a whole number of 4 KiB blocks too, its last line cut. Both are
+written by blocks. `error.log`, `debug.log` and `game.log` end on a whole line in every capture.
+
+### The line prefix
+
+**Every entry starts with a time, a level and the executable's source file and line**:
+
+```text
+[16:33:51][E][pdx_persistent_reader.cpp:216]: Error: "Reading Generated Map Objects Error: ...
+```
+
+(`base-game/logs/error.log:1`). The time is the time of day on the machine's clock, with no date
+(the capture of that line started at 21:33 UTC on a machine five hours behind it); the level is one
+of `E`, `W`, `D` and `I`; the source file is the executable's own (`pdx_persistent_reader.cpp`,
+`jomini_eventmanager.cpp`, 68 of them across the captures); then `: ` and the message. `game.log`
+writes a category before the level, `Clausewitz Error`, `Game` or `Error`
+(`base-game/logs/game.log:1`, `[16:33:51][Clausewitz Error][E][pdx_persistent_reader.cpp:216]: `).
+The matcher takes this form as the game's line prefix (`GAME_LINE_PREFIX`,
+`packages/core/src/log/matcher.ts`), a test holding it to every entry of every capture's
+`error.log`, `debug.log` and `game.log` (`captured.test.ts`).
+
+### One entry, one line or several
+
+**An entry is the line its prefix opens and the lines after it that have none.** The line breaks
+mark the same boundaries: **the game ends each entry with a Windows line break (CRLF), and a
+message's own line breaks are bare (LF)**, on every entry of `error.log`, `debug.log` and
+`game.log` of all eight captures (the same test). Three kinds of entry take more than one line:
+
+1. **The script reader's message, quoted whole**, when it holds line breaks: `Error: "<message>"
+   in file: "<file>" near line: <n>`, the quoted message over as many lines as it has. The base
+   game's map-object message takes nine lines (`base-game/logs/error.log:1` to `:9`), the game's
+   settings read against its game rules two lists of 133 lines (`:10` to `:142`, `:143` to `:275`).
+2. **`Script system error!`**, then two lines indented by two spaces, what failed and where, then
+   an empty line (`planted-defects/logs/error.log.gz:20` to `:23`):
+
+   ```text
+   [16:38:08][E][jomini_script_system.cpp:307]: Script system error!
+     Error: add_gold effect [ Negative value in: {}. {} ]
+     Script location: file: common/decisions/harvest_decisions.txt line: 51 (harvest_open_granaries_decision:effect)
+   ```
+
+   The `{}` are the game's own, written so.
+3. **A GUI error, then an empty line** (`corpus-balance-of-power-ui/logs/gui_warnings.log:1` and
+   `:2`; in `error.log` too, `:13` and `:14`).
+
+No other entry takes more than one line in the eight captures.
+
+### The encoding
+
+**Every log is ASCII**: no byte-order mark, no byte above 127, in all 128 logs kept (the same
+test holds it for `error.log`, `debug.log` and `game.log`). The reader's handling of a line that is
+not UTF-8 (read as Windows-1252, counted) stays, though no captured log has one.
+
+### What debug mode adds
+
+At load, **nothing to `error.log` or `game.log`, and two lines to `debug.log`**. With the times
+taken out, `base-game/logs/error.log` and `base-game-no-debug/logs/error.log` are the same 275 lines;
+`game.log` and `debug.log` differ only in numbers (times taken) and in two lines that only the debug
+launch writes: `Feeding into checksum: BLOCK_MP_AND_IRONMAN` and `Feeding game version into
+checksum: 1.21.0.3` (`base-game/logs/debug.log.gz:4477` and `:4478`), debug mode blocking
+multiplayer and ironman. (`Received text for legal document` came in the debug launch only: a
+download that finished in time, `:4503`; the main menu's portraits were ready in one launch and not
+the other.) The other captures all ran with `-debug_mode`. What debug mode changes once a game
+runs, no capture shows.
+
+### Ordering and repetition
+
+Within each log, **entries are in time order** in every capture. The game loads on several threads
+(`base-game/logs/debug.log.gz:4`, "Spawning 13 worker threads"), so entries of one second come in
+the order the threads wrote them, not by file. **A message is written each time it happens**, not
+once: the planted mod's `triggered_desc` error 99,959 times in under three seconds
+(`planted-defects/logs/error.log.gz:71` to `:100029`), Balance of Power UI's GUI error four times
+(`corpus-balance-of-power-ui/logs/gui_warnings.log:1`, `:3`, `:5`, `:7`), the base game's
+game-rule list twice (`base-game/logs/error.log:10`, `:143`).
+
+**The planted-defect capture's `error.log` holds exactly 100,000 entries**, and every log stops at
+the same moment (16:38:10). The game was still running 30 s later, when the capture stopped it, and
+had not reached the main menu: no on-actions loaded (the base game writes them after its events,
+`base-game/logs/debug.log.gz:3395`), no start-up time. Whether the game stops writing its logs at
+100,000 errors, or stopped loading at the description it reported 99,959 times, the logs do not
+say.
+
+### How a place is written
+
+| Form | Example | Seen at |
 | --- | --- | --- |
-| **Where the logs are on Windows**: `Paradox Interactive/Crusader Kings III/logs` in the user's Documents folder, holding `error.log`, `debug.log`, `game.log`, `system.log`, `setup.log` and about twenty more | The spec work's launch record on the analysis machine (`pdx-parser-re`, `research/oracle/1.21.0.3/run-record.txt`), which lists that folder and its 25 files before and after a launch | Seen, on one machine |
-| **Where they are elsewhere**: Linux `~/.local/share/Paradox Interactive/Crusader Kings III/logs`; the Windows folder inside the game's Proton prefix; Documents moved to OneDrive | [PLAN.md](PLAN.md) item 11.7 for Linux; Valve's Proton FAQ for the prefix (`steamapps/compatdata/<app id>/pfx/`, in the game's own Steam library), the prefix's Windows user `steamuser`; Windows' own shell-folder setting for OneDrive | Documented conventions, not seen with the game ([Where the logs are](#where-the-logs-are)) |
-| **What writes `error.log`**: the game's log set-up registers `error.log` for its log categories 1, `0x10000` and `0x1000a`, and `debug.log` for category 2 | The spec work's reading of the Windows executable (`pdx-parser-re`, `research/overrides/1.21.0.3/windows/FINDINGS.md`, the function that sets up the log categories) | Read in the executable. The "Overriding entry" line of the override rules goes to a category no file is registered for: whether it reaches `error.log` is not shown |
-| **The messages**: 2,671 message texts taken from the executable, each a format string whose placeholders are printf conversions (`%s`, `%d`, `%.*s`, `%I64d`) and the `{}` of the game's newer formatting; each marked script-facing or not, with a finer subject (35 values) and the rule that decided | The spec package's error catalogue, part A4 ([references/spec-package.md](references/spec-package.md)) | As the package says; 971 entries' script-facing mark is `unknown`, and nothing says which source file of the executable writes which message |
-| **How much the base game alone writes**: 42,365 and 29,701 bytes of `error.log` after two launches of the base game | The same launch record | Two launches, no mod |
-| **The shape of a line**, from one line of each log: a time in brackets, a one-letter level in brackets, the executable's source file and line in brackets, a colon and a space, then the message, `[<time>][<level>][<source file>:<line>]: <message>`; `game.log` has one bracket more, a category, before the level | The same launch record, which notes the first line of each log a launch changed, cut short | One line of each log, from one launch of the base game, cut by the record: the form of those lines, not of every line. **No prefix is built into the matcher** for it |
-| **When the log is cleared**: after the second launch `error.log` had a new time and the same 29,701 bytes as after the first, and the first launch had left it smaller than it was before | The same launch record | It suggests the log is written anew at each start; a capture settles it |
+| After the reader's quoted message: `in file: "<path>" near line: <n>` | `in file: "events/harvest_events.txt" near line: 12` | `planted-defects/logs/error.log.gz:35` |
+| Inside the quoted message: `<message>, near line: <n>` | `Unknown trigger: is_imprisonned, near line: 11` | the same line |
+| `file: <path> line: <n>`, often followed by the object and block in brackets, after `at`, `in`, `Script location:` or a `{}` | `at file: common/decisions/harvest_decisions.txt line: 15 (harvest_festival_decision:is_valid)` | `:16`, `:22`, `:33`, `:71` |
+| The same, run together with the word before it | `infile: events/harvest_events.txt line: 17 (harvest.0001:immediate)` | `:36` |
+| The same inside quotes | `in 'file: common/buildings/zz_di_duchy_office_buildings_248295281b.txt line: 2008'` | `corpus-divine-intervention/logs/database_conflicts.log.gz:183` |
+| A file with no line | `(file: events/harvest_events.txt)`, `` file `localization/english/harvest_l_english.yml` ``, `Missing closing bracket in <file> starting at line <n>` | `planted-defects/logs/error.log.gz:58`, `:1`, `:13` |
+| The GUI reader: `<file>:<line> - <message>`, and `'<file>'(<n>)` | `gui/frontend_bookmarks.gui:4450 - Type 'dlc_button' already registered at 'gui/OVERRIDES_types.gui'(3)` | `corpus-elf-destiny/logs/gui_warnings.log:1` |
 
-## What only a capture can settle
+Every path is inside the game's or the mod's folder, written with `/`. **The quoted message's line
+is the defect's; the outer line is where the reader stood when it reported, the same or later**:
+the planted unknown trigger at line 11 is reported `near line: 11` inside, `near line: 12` outside
+(`:35`), the planted missing operator at line 2 `near line: 2` inside, `near line: 15` outside
+(`:11`). The matcher reads `file: <path> line: <n>` as the game's place format (`GAME_PLACE`) and the
+quoted line before the outer one (`GAME_QUOTED_LINE`, `matcher.ts`).
 
-Each of these is an open question until a real log is read (MVP.md, open question 3). The matcher
-assumes none of them: where it would need one, it takes it from the user or says what it could
-not do.
+### What a line number counts from
 
-1. **The line prefix.** Whether every line has the bracketed form, what each level letter means,
-   and whether a line that continues a message has a prefix too. Until then the matcher finds
-   each message wherever it starts on its line; a prefix can be given as a pattern (`--prefix`,
-   `line_prefix`, `pychivalry.log.linePrefix`).
-2. **One line or several per message.** Three templates of the catalogue hold a newline and are
-   matched over as many lines; whether other messages are followed by lines of their own (a
-   stack, a piece of script) is not known. Such lines are listed as unmatched, never folded into
-   the message before them.
-3. **When the log is cleared**: at each start, or only sometimes (see above).
-4. **What debug mode adds.** Both of the spec work's launches ran with `-debug_mode`; no log of a
-   launch without it has been read.
-5. **How a place in a script file is written** in the messages that give one (`at {}`, 278 of
-   the catalogue's entries, by the package's reason `script_position`): which separator, which
-   folder the path starts from, whether a line and a column follow, and how. Until then such a
-   message is tied to the file whose path it holds, the line not known; a place format can be
-   given as a pattern (`--location`, `location`, `pychivalry.log.location`).
-6. **What a line number counts from.** A message whose own text says `line %d` gives a line,
-   taken as counted from 1, the usual; a capture of a planted defect at a known line settles it.
-7. **Which message the game writes for which defect, and which defects it reports at load at
-   all** (MVP.md, open question 2; PLAN.md item 11.5). This is what the planted-defect capture is
-   for.
-8. **The log's encoding.** A line that is not valid UTF-8 is read as Windows-1252 and counted (the
-   game's own documentation logs were found to hold a byte of it); whether `error.log` holds any
-   is not known.
-9. **Whether a message is written once or each time**, and in what order the game writes them.
+**From 1.** The planted `triggered_desc` defect at line 24 of `events/harvest_faith_events.txt` is
+reported `line: 24` (`planted-defects/logs/error.log.gz:71`), the planted unknown trigger at line 11
+of `events/harvest_events.txt` `near line: 11` (`:35`): every one of the sixteen planted defects the
+matcher ties is at the line the game names ([below](#which-planted-defects-the-game-reports-at-load)).
+
+## What the captures settled, and what needs more
+
+The list that was here before any capture, item by item:
+
+1. **The line prefix**: settled, above. Every entry has it; a line that continues an entry has
+   none.
+2. **One line or several per message**: settled. Three kinds of entry span lines, told apart by
+   the prefix and by the line breaks.
+3. **When the log is cleared**: settled. At every start, every log.
+4. **What debug mode adds**: settled for the load. Nothing to `error.log`; two lines to
+   `debug.log`. What it changes in a running game is not shown.
+5. **How a place in a script file is written**: settled for the forms the captures hold, above.
+   An `at {}` place is written `file: <path> line: <n> (<object>:<block>)`.
+6. **What a line number counts from**: settled. From 1.
+7. **Which message the game writes for which defect, and which it reports at load**: answered for
+   the planted-defect mod as far as its load went (below). Still open: the four defects whose files
+   the game had not read when its logs stopped, and whether the fifteen it read without reporting
+   are reported when its database's load ends; a capture of the planted mod without its
+   `triggered_desc` defect would show both, and is a launch beyond decision 200
+   ([decisions.md](decisions.md), Asked).
+8. **The log's encoding**: settled for these logs. ASCII.
+9. **Once or each time, and in what order**: settled. Each time; time order within a log, thread
+   order within a second.
+
+What the captures raised:
+
+- **Quiet logs are not always the main menu.** The planted-defect capture went quiet at 100,000
+  entries without the main menu. A capture's record says how its wait ended, not what the game
+  reached; this page reads that from `debug.log`.
+- **The catalogue lacks messages the game writes.** 2,853 entries of the eight `error.log`s match no
+  template: every one is a message whose text the spec package's catalogue does not hold (none of
+  their 56 distinct openings is in its texts)
+  (`Inconsistent trigger scopes (%s vs. %s) in file: ...`, `Failed to find a valid event target
+  link '%s' at ...`, `'%s' does not have a valid namespace`, `Persistent portrait info missing gene
+  %s! at '%s'`, `Unlocalized text '%s' at ...` and others), listed as unmatched, never guessed at.
+- **Why rice's game ended** is not in its logs (below).
+
+## Which planted defects the game reports at load
+
+MVP.md's open question 2, from the planted-defect capture (`planted-defects/logs/error.log.gz`),
+each of the 37 defects of `fixtures/defects/manifest.json` against what the game wrote. None of the
+mod's content ran: the game never left its loading, and a defect it reported was found by reading
+the mod's files. "Read" below means the capture shows the game read the defect's file before its
+logs stopped: a message about another line of it, the event manager's "Loaded [n] events from" it
+(`debug.log.gz:2737`, `:2767`, `:2811`), or the names it defines known to the content that uses
+them.
+
+**Reported at load: 18 defects**, each in its own file, 17 at its own line:
+
+| Defect | Where | The game's message | Line of `error.log` |
+| --- | --- | --- | --- |
+| `structure/event-undeclared-namespace` | `events/harvest_events.txt:110` | `Namespace 'harvst' used in event 'harvst.0004' (file: ...) is not defined in this file`, and `'harvst.0004' does not have a valid namespace` | `:58`, `:59` |
+| `localization/missing-key` | `events/harvest_court_events.txt:50` | `Unrecognized loc key harvest.0013.desc. file: ... line: 50 (harvest.0013)` | `:33` |
+| `localization/unbalanced-brackets` | `localization/english/harvest_l_english.yml:3` | ``Loc key `harvest.0001.desc`: Unexpected extra `[` at position 51 - file `...` `` | `:1` |
+| `names/modifier-outside-use-area` | `common/culture/traditions/harvest_traditions.txt:18` | `Modifier type 'monthly_piety' cannot be used in a 'county' modifier: 0.1, near line: 18` | `:26` |
+| `names/unknown-effect` | `events/harvest_events.txt:45` | `Unknown effect: add_piety_experiance, near line: 45` | `:43` |
+| `names/unknown-effect` | `events/harvest_events.txt:39` | `Unknown effect: harvest_give_alms_effect, near line: 39` | `:42` |
+| `names/unknown-link` | `events/harvest_events.txt:58` | `Failed to find a valid event target link 'primary_spose' at file: ... line: 58`, and `Unknown trigger: root.primary_spose, near line: 58` | `:49`, `:50` |
+| `names/unknown-trigger` | `events/harvest_events.txt:11` | `Unknown trigger: is_imprisonned, near line: 11` | `:35` |
+| `names/unknown-trigger` | `events/harvest_events.txt:82` | `Unknown trigger: harvest_can_attend, near line: 82` | `:52` |
+| `scope/link-on-wrong-scope` | `common/decisions/harvest_decisions.txt:15` | `Invalid scope types for event target link, link: holder at file: ... line: 15` | `:16` |
+| `scope/wrong-scope-for-effect` | `events/harvest_events.txt:17` | `Inconsistent effect scopes (character vs. landed_title) infile: ... line: 17` | `:36` |
+| `scope/wrong-scope-for-trigger` | `common/decisions/harvest_decisions.txt:9` | `Inconsistent trigger scopes (character vs. landed_title) in file: ... line: 9` | `:15` |
+| `structure/event-non-character-shown` | `events/harvest_faith_events.txt:4` | `Error in event 'harvest.0010'. Non-character events must be hidden, or be narrative events` | `:69` |
+| `structure/triggered-desc-other-field` | `events/harvest_faith_events.txt:24` | `The body of triggered_desc can only take desc and/or trigger. file: ... line: 24 (harvest.0011)`, 99,959 times | `:71` to `:100029` |
+| `syntax/missing-closing-brace` | `common/scripted_effects/harvest_reward_effects.txt:7` | `Missing closing bracket in ... starting at line 7` | `:13` |
+| `syntax/missing-operator` | `common/script_values/harvest_values.txt:2` | `No equals following variable name: , near line: 2` | `:11` |
+| `fields/unknown-field` | `common/decisions/harvest_decisions.txt:5` | `Unexpected token: ai_check_inteval, near line: 5`, and the decision's interval then unset | `:14`, `:19` |
+| `syntax/unexpected-closing-brace` | `common/scripted_triggers/harvest_triggers.txt:19` | `Missing closing bracket in ... starting at line 20`: the file's 19th and last line closes a block that was not open, and the game reports a block left open at the line after | `:12` |
+
+Two of the 18 (`Inconsistent effect scopes`, `Inconsistent trigger scopes`) are in messages the
+catalogue lacks: they are listed as unmatched, with their file and line in the game's place form.
+The matcher ties the other sixteen to the defect's file and line (`captured.test.ts`), the last at
+line 20, where the game puts it.
+
+**Not reported, though the game read the file: 15 defects.** Whether a check at the end of a
+database's load would report them, the capture does not show, since the load never ended.
+
+| Defect | Where | Why the file is known to have been read |
+| --- | --- | --- |
+| `definitions/clash` | `events/harvest_events.txt:51`, `events/harvest_court_events.txt:36` | Both files loaded (`debug.log.gz:2737`, `:2767`); both events reported for their theme (`error.log:32`, `:51`), not as a clash |
+| `names/unknown-modifier` | `common/culture/traditions/harvest_traditions.txt:12` | The same file reported at line 18 (`:26`) |
+| `references/unknown-key` | `common/decisions/harvest_decisions.txt:23` | The same file reported at lines 5, 9, 15 and 51 |
+| `graphics/missing-file` | `common/decisions/harvest_decisions.txt:3` | The same; a decision's picture is read when it is shown |
+| `structure/range-min-above-max` | `common/script_values/harvest_values.txt:5` | The same file reported at line 2 (`:11`) |
+| `syntax/null-safe-operator-after-value` | `common/scripted_triggers/harvest_triggers.txt:5` | The same file reported (`:12`) |
+| `syntax/missing-equals-before-block` | `common/scripted_effects/harvest_effects.txt:4` | Its effects known to the decisions and events that call them: no unknown-effect message for `harvest_feast_effect` or `harvest_tithe_effect` |
+| `syntax/operator-without-key` | `common/scripted_effects/harvest_effects.txt:13` | The same |
+| `syntax/missing-value` | `common/scripted_effects/harvest_effects.txt:16` | The same |
+| `names/unknown-effect` | `common/scripted_effects/harvest_cleanup_effects.txt:4` | Its folder read (the two files beside it, above); its effect is called only from the event whose namespace the game refused |
+| `syntax/block-without-key` | `common/scripted_effects/harvest_cleanup_effects.txt:8` | The same |
+| `fields/bare-value-in-record` | `common/decision_group_types/harvest_groups.txt:4` | Its group known to the decisions that name it: no message |
+| `style/not-formatted`, `style/indentation` | `events/harvest_market_events.txt:30` | Loaded (`debug.log.gz:2811`); the game does not judge layout |
+| `style/not-utf8` | `common/modifiers/harvest_modifiers.txt:8` | Its modifiers known to the events that add them: no message (the byte is in a comment) |
+
+**Not shown: 4 defects**, in files the game had not read when its logs stopped:
+`references/unknown-key` and `names/unknown-on-action` (`common/on_action/harvest_on_actions.txt:6`
+and `:26`: no on-action was loaded), `scope/wrong-scope-for-effect`
+(`events/harvest_faith_events.txt:39`, in the event after line 24, where the logs stopped; that
+file's "Loaded" line never came), `fields/missing-required-field`
+(`common/character_interaction_categories/harvest_categories.txt:9`: nothing loaded names its
+categories).
+
+**The game's errors at load about the mod that no planted defect accounts for**, all in
+`error.log.gz`:
+
+- **Three look-alikes of the manifest are errors to the game.** `add_gold = -10`
+  (`events/harvest_events.txt:37`, "a negative amount in an add effect is how gold is taken away"):
+  `Script system error! Error: add_gold effect [ Negative value in: {}. {} ]` (`:37` to `:39`), as
+  for every negative `add_gold` of the mod (`:20`, `:27`, `:53`, `:60`). `faith = { change_fervor =
+  5 }` (`events/harvest_events.txt:46`) and `immediate = { change_fervor = 3 }`
+  (`events/harvest_faith_events.txt:11`): `change_fervor effect [ Expected opening bracket ]`
+  (`:44` to `:46`, `:65` to `:67`): the game takes `change_fervor` only with a block.
+- **Every shown event has no theme**: `Theme missing in event '<id>'`, for each of the eight
+  shown events the game loaded, two of them `harvest.0002` (`:31`, `:32`, `:34`, `:48`, `:51`,
+  `:57`, `:64`, `:70`).
+- **The decisions' tooltip and confirm keys**: `Unrecognized loc key harvest_festival_decision_tooltip`
+  and its `_confirm`, and the same for the granaries decision (`:17`, `:18`, `:24`, `:25`).
+- **Follow-ons of planted defects**: `Unknown effect: ruler_feast_gift_effect` (`:41`), the effect
+  after the unclosed `harvest_reward_effect`, lost with it; the decision's AI interval unset (`:19`),
+  after its misspelled field.
+
+So **the game does report, at load, defects in content that never runs**: 18 of the 37, among them
+every kind of unknown name, wrong scope and bad syntax the capture reached, and the planted mod's
+reader-level errors at their exact lines. It did not report, in files it read, a duplicate event,
+an unknown modifier, an unknown event in a trigger, an inverted range, five syntax forms the
+checker raises (`limit { }` with no `=`, a block with no key, an operator with no key, a value
+missing, `?=` after a value), a bare value in a record, a missing picture, and anything of layout or
+encoding. Which of those it reports when the content runs, or at the end of its load, no capture
+shows. What pychivalry's in-game load can prove is named for that ([game-log-capture.md](game-log-capture.md#the-in-game-load)).
+
+## Why rice's game ended
+
+The game ended by itself with exit code 1, eight seconds after its log began
+(`corpus-rice/logs/debug.log.gz:1`, 16:45:11, to `:4096`, 16:45:19), while it loaded the events
+folder: its last line is the event manager's `Loaded [133] events from
+'events/RICE_north_atlantic_events.txt'` (`debug.log.gz:4096`), and the last entry of its
+`error.log` is an unknown effect in that file (`corpus-rice/logs/error.log:132`). The base game, at
+that point, goes on to its on-actions (`base-game/logs/debug.log.gz:3395`). **No line of any of its
+16 logs says why**: no crash, no fatal error, nothing written after that event file. What the
+logs do show is a mod written for another build: rice declares `supported_version` `1.19.*`
+([records/corpus/MANIFEST.tsv](../records/corpus/MANIFEST.tsv)), the game is 1.21.0.3: 68 of its
+124 errors name effects, triggers and script values 1.21.0.3 does not have
+(`change_development_level`, `change_development_progress_with_overflow`, `development_level`,
+`has_special_building`), 25 a field 1.21.0.3 does not take in its doctrine groups
+(`doctrine_types`), 23 duplicate localization keys (`error.log:1` to `:132`). A crash report, if
+the game wrote one, would be outside the logs folder, which is all a capture keeps: whether it
+wrote one is not known.
 
 ## How a log is read
 
 `packages/core/src/log/`, one reading for every surface:
 
+- **Entries.** A line that starts with the game's line prefix (`GAME_LINE_PREFIX`, read from the
+  captures) opens an entry, and the lines after it that do not start with it are that entry's own;
+  empty lines at its end are counted as empty. A prefix of the user's (`--prefix`, `line_prefix`,
+  `pychivalry.log.linePrefix`) stands for the game's. A line before the first that has the prefix,
+  or every line of a log with none (the hand-made logs), is read on its own: a template then
+  matches the end of the line, its message starting anywhere in it.
 - **The templates.** Each catalogue entry is a template: its fixed text, and a value for each
   placeholder. What a printf placeholder may print is fixed by the C standard (`%d` a whole number,
   `%x` hexadecimal digits, `%f` a decimal number, `%c` one character, `%s` any text); `{}` may print
   any text. A template's leading and trailing whitespace is not matched.
+- **An entry's message.** Its prefix taken off, the entry is matched whole against every template,
+  its lines joined; a template of one line takes the entry's further lines inside a text value (the
+  reader's message quoted whole). Failing a template that accounts for the whole entry, or when one
+  accounts for its first line with more fixed text, the first line alone is the message and the
+  further lines are kept with it as they are (`more`: `Script system error!`'s detail). Failing that
+  too, the message may start later on the first line, and what comes before it is kept (`before`).
 - **What a value stands for**, read from the message's own words: a whole number after `line` is a
   line, after `column` or `col` a column; a whole number after `<value>:` is the line of the file
   that value names. Every other value is text.
 - **Which templates are matched.** Not the 520 the package marks as no message at all, and not the
   43 whose fixed text holds fewer than two words of three letters or more (`ERROR: %s`, ` errors`):
   both kinds are listed below.
-- **No prefix assumed.** A template matches the end of a line, its message starting anywhere in
-  it; what comes before is kept as it is (`before`). A template that starts with a text value
-  then takes in the line's prefix too, and the match says so (`starts_with_value`). With a prefix
-  given, it is taken off first and the template must match the whole rest.
-- **The best match.** Of the templates that match a line, the one that accounts for most of it
-  (the most fixed characters) is the message; templates as good as it are all named, and the line
+- **The best match.** Of the templates that match, the one that accounts for most of the entry
+  (the most fixed characters) is the message; templates as good as it are all named, and the entry
   is **ambiguous**: none is picked.
 - **A line that splits two ways.** Where a text value could end at more than one place, or two
-  values sit side by side, the line's values are marked **unsure**.
-- **A message inside a message.** A text value that is itself a whole message of the catalogue
-  (`Error: "<message>" in file: "<file>" near line: <n>`) is matched too, and named.
-- **Messages of several lines**: the three templates whose text holds a newline are matched over
-  as many lines.
-- **What no template matches is listed**, line by line, never guessed at; a line longer than 8,000
-  characters is listed as too long to match.
+  values sit side by side, the values are marked **unsure**.
+- **A message inside a message.** A text value that is itself a whole message of the catalogue is
+  matched too, and named. The reader's own composition of a message, a catalogue text and `: <token>`
+  (`Unknown trigger: is_imprisonned`), is not a whole catalogue message and is not named; the quoted
+  message's line still ties the entry ([below](#what-a-message-is-tied-to)).
+- **What no template matches is listed**, entry by entry, as written, never guessed at; a line
+  longer than 8,000 characters, or an entry longer than 65,536, is listed as too long to match.
 - **Lines**: `\n` ends a line, a `\r` before it is part of the break, a byte-order mark at the start
-  is no text, a line not valid UTF-8 is read as Windows-1252 and counted.
+  is no text, a line not valid UTF-8 is read as Windows-1252 and counted (no captured log holds one).
+
+## The matcher on the captures
+
+Each capture's `error.log`, its messages tied over the real base game (1.21.0.3) and, for a mod's
+capture, the mod (the corpus's pinned copy, or `fixtures/defects/mod/`): `pychivalry log <log>
+--vanilla <game dir> [--mod <mod>] --json`, measured on 2026-11-28. A test holds the first five
+columns to every capture with no index (`captured.test.ts`, which public CI runs); the ties need
+the base game and the corpus, which CI has not.
+
+| Capture | Lines | Entries | Matched | Ambiguous | Unmatched | Tied to the mod | To the base game only | Matched, not tied |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `base-game-no-debug` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
+| `base-game` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
+| `planted-defects` | 100,029 | 100,000 | 99,995 | 0 | 5 | 99,994 | 1 | 0 |
+| `corpus-balance-of-power-ui` | 303 | 27 | 3 | 0 | 24 | 0 | 1 | 2 |
+| `corpus-divine-intervention` | 275 | 3 | 3 | 0 | 0 | 0 | 1 | 2 |
+| `corpus-elf-destiny` | 3,515 | 3,242 | 431 | 10 | 2,811 | 378 | 9 | 44 |
+| `corpus-rice` | 132 | 124 | 112 | 0 | 12 | 110 | 1 | 1 |
+| `corpus-viet-events` | 271 | 8 | 7 | 0 | 1 | 4 | 1 | 2 |
+| **All eight** | 105,075 | 103,410 | 100,557 | 10 | **2,853** | 100,486 | 16 | 55 |
+
+Every tie is to a file and a line. **The unmatched count is 2,853**, every one a message the
+catalogue does not hold (above). The 55 matched and not tied name nothing a file holds: the game's
+own settings read against its game rules, `in file: ""` (two in each of the six captures that
+loaded that far, 12); names a mod sets and never uses, which the index places nowhere (`Flag 'dark_valar' is set
+but is never used`, 24 in Elf Destiny); localization keys and script values no file defines; one
+message with no value. The 10 ambiguous are Elf Destiny's `Failed to read key reference %s from
+database %s`, which the catalogue holds twice (once with `%s`, once with `{}`).
+
+Before the captures the matcher matched none of the base game's three entries: it read each line
+alone, and no line of a quoted message of several lines is a message.
 
 ## The matcher on the catalogue
 
@@ -104,34 +400,34 @@ The catalogue of the committed spec package (game 1.21.0.3) holds 2,671 messages
 | `unknown` | 606 | 568 | 0 | 274 | 0 | 276 | 274 a value that may name a file, a definition, or a name the mod writes; 276 no value: nothing to tie |
 | `not_a_message` | 520 | 0 | 0 | 0 | 0 | 0 | Not matched: the package marks every entry as no message |
 | `game_object` | 233 | 233 | 0 | 149 | 0 | 79 | 149 a value that may name a file, a definition, or a name the mod writes; 79 no value: nothing to tie |
-| `script_file` | 181 | 180 | 19 | 180 | 180 | 0 | 19 a file and line their own text names (`line %d`, `<file>:%d`); 180 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 180 a value that may name a file, a definition, or a name the mod writes |
+| `script_file` | 181 | 180 | 19 | 180 | 180 | 0 | 19 a file and line their own text names (`line %d`, `<file>:%d`); 180 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 180 a value that may name a file, a definition, or a name the mod writes |
 | `graphics` | 138 | 135 | 0 | 15 | 0 | 99 | 15 a value that may name a file, a definition, or a name the mod writes; 99 no value: nothing to tie |
 | `file_io` | 97 | 97 | 1 | 38 | 0 | 55 | 1 a file and line their own text names (`line %d`, `<file>:%d`); 38 a value that may name a file, a definition, or a name the mod writes; 55 no value: nothing to tie |
-| `modifier` | 81 | 81 | 0 | 77 | 23 | 4 | 23 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 77 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
-| `history` | 77 | 77 | 0 | 74 | 23 | 3 | 23 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 74 a value that may name a file, a definition, or a name the mod writes; 3 no value: nothing to tie |
-| `scope` | 71 | 71 | 0 | 70 | 16 | 1 | 16 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 70 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
-| `effect` | 64 | 64 | 0 | 56 | 2 | 8 | 2 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 56 a value that may name a file, a definition, or a name the mod writes; 8 no value: nothing to tie |
-| `trigger` | 58 | 58 | 0 | 53 | 5 | 4 | 5 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 53 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
+| `modifier` | 81 | 81 | 0 | 77 | 23 | 4 | 23 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 77 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
+| `history` | 77 | 77 | 0 | 74 | 23 | 3 | 23 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 74 a value that may name a file, a definition, or a name the mod writes; 3 no value: nothing to tie |
+| `scope` | 71 | 71 | 0 | 70 | 16 | 1 | 16 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 70 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
+| `effect` | 64 | 64 | 0 | 56 | 2 | 8 | 2 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 56 a value that may name a file, a definition, or a name the mod writes; 8 no value: nothing to tie |
+| `trigger` | 58 | 58 | 0 | 53 | 5 | 4 | 5 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 53 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
 | `gui` | 57 | 57 | 0 | 55 | 0 | 1 | 55 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
-| `event` | 53 | 53 | 0 | 49 | 12 | 4 | 12 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 49 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
-| `localization` | 53 | 53 | 4 | 53 | 6 | 0 | 4 a file and line their own text names (`line %d`, `<file>:%d`); 6 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 53 a value that may name a file, a definition, or a name the mod writes |
+| `event` | 53 | 53 | 0 | 49 | 12 | 4 | 12 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 49 a value that may name a file, a definition, or a name the mod writes; 4 no value: nothing to tie |
+| `localization` | 53 | 53 | 4 | 53 | 6 | 0 | 4 a file and line their own text names (`line %d`, `<file>:%d`); 6 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 53 a value that may name a file, a definition, or a name the mod writes |
 | `audio` | 47 | 47 | 0 | 11 | 0 | 30 | 11 a value that may name a file, a definition, or a name the mod writes; 30 no value: nothing to tie |
 | `os_runtime` | 44 | 43 | 0 | 2 | 0 | 34 | 2 a value that may name a file, a definition, or a name the mod writes; 34 no value: nothing to tie |
 | `asset` | 40 | 40 | 0 | 23 | 0 | 17 | 23 a value that may name a file, a definition, or a name the mod writes; 17 no value: nothing to tie |
 | `online_platform` | 34 | 34 | 0 | 5 | 0 | 26 | 5 a value that may name a file, a definition, or a name the mod writes; 26 no value: nothing to tie |
 | `dev_tools` | 32 | 32 | 0 | 21 | 0 | 10 | 21 a value that may name a file, a definition, or a name the mod writes; 10 no value: nothing to tie |
 | `input_display` | 31 | 31 | 0 | 3 | 0 | 22 | 3 a value that may name a file, a definition, or a name the mod writes; 22 no value: nothing to tie |
-| `database` | 22 | 22 | 0 | 20 | 4 | 2 | 4 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 20 a value that may name a file, a definition, or a name the mod writes; 2 no value: nothing to tie |
+| `database` | 22 | 22 | 0 | 20 | 4 | 2 | 4 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 20 a value that may name a file, a definition, or a name the mod writes; 2 no value: nothing to tie |
 | `compression` | 17 | 17 | 0 | 0 | 0 | 16 | 16 no value: nothing to tie |
 | `variable` | 17 | 17 | 0 | 16 | 0 | 1 | 16 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
 | `data_system` | 13 | 13 | 0 | 13 | 0 | 0 | 13 a value that may name a file, a definition, or a name the mod writes |
-| `casus_belli` | 12 | 12 | 0 | 12 | 1 | 0 | 1 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 12 a value that may name a file, a definition, or a name the mod writes |
+| `casus_belli` | 12 | 12 | 0 | 12 | 1 | 0 | 1 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 12 a value that may name a file, a definition, or a name the mod writes |
 | `character_interaction` | 12 | 12 | 0 | 10 | 0 | 2 | 10 a value that may name a file, a definition, or a name the mod writes; 2 no value: nothing to tie |
-| `on_action` | 11 | 11 | 0 | 10 | 4 | 1 | 4 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 10 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
+| `on_action` | 11 | 11 | 0 | 10 | 4 | 1 | 4 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 10 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
 | `settings_file` | 10 | 10 | 1 | 3 | 0 | 6 | 1 a file and line their own text names (`line %d`, `<file>:%d`); 3 a value that may name a file, a definition, or a name the mod writes; 6 no value: nothing to tie |
 | `console` | 8 | 8 | 0 | 0 | 0 | 8 | 8 no value: nothing to tie |
 | `link` | 8 | 8 | 0 | 7 | 0 | 1 | 7 a value that may name a file, a definition, or a name the mod writes; 1 no value: nothing to tie |
-| `script_value` | 8 | 8 | 0 | 8 | 1 | 0 | 1 a place as the script reader prints it (`at {}`): the file found in it, the line not known before a capture; 8 a value that may name a file, a definition, or a name the mod writes |
+| `script_value` | 8 | 8 | 0 | 8 | 1 | 0 | 1 a place as the script reader prints it (`at {}`): the file and line read from it in the game's place form (`file: <path> line: <n>`), else the file found in it; 8 a value that may name a file, a definition, or a name the mod writes |
 | `saved_game` | 5 | 5 | 0 | 3 | 0 | 2 | 3 a value that may name a file, a definition, or a name the mod writes; 2 no value: nothing to tie |
 | `trigger_cache` | 5 | 5 | 0 | 2 | 0 | 3 | 2 a value that may name a file, a definition, or a name the mod writes; 3 no value: nothing to tie |
 | `json` | 3 | 3 | 1 | 2 | 0 | 0 | 1 a file and line their own text names (`line %d`, `<file>:%d`); 2 a value that may name a file, a definition, or a name the mod writes |
@@ -173,12 +469,20 @@ Each matched message's values are read three ways, in this order (`tie.ts`):
 
 1. **A file it names.** A text value that holds the path of a file the index read (with `/` or `\`,
    on its own or inside a longer path: the longest end of it the index knows). Its line is the
-   message's own (`line %d`, `<file>:%d`), or the one the place format given reads; otherwise the
-   line is not known, and the file's first line stands for the file.
+   message's own (`line %d`, `<file>:%d`, `near line: %d`), or the one the place format reads in a
+   value (`file: <path> line: <n>`, the game's own unless another is given). **A message that quotes
+   the script reader's gives the quoted line** (`Error: "Unknown trigger: is_imprisonned, near
+   line: 11" in file: "events/harvest_events.txt" near line: 12` is at line 11), since the outer
+   line is where the reader stood. Otherwise the line is not known, and the file's first line
+   stands for the file.
 2. **A definition it names.** A value that is one name and that the mod or the base game defines:
    each definition, the mod's first.
 3. **Where the mod writes it.** The same, for a name nothing defines: each place in the mod that
    writes it. An unknown trigger is where the mod wrote it.
+
+**An entry's further lines** that its message does not account for (`more`) tie it by the places
+written in them in the place format: `Script system error!` is tied to its `Script location: file:
+<path> line: <n>` (`from: "more"`).
 
 A message that names its file says where its names are: they are looked for in that file, at its
 line when the message gives one. A scope type's name (`character`, and part O2's `none`) and a
@@ -194,7 +498,7 @@ nothing there is ever written.
 
 | System | Folder | Basis |
 | --- | --- | --- |
-| Windows | `Paradox Interactive/Crusader Kings III/logs` in the Documents folder Windows names (the `Personal` shell folder of the user's registry, which follows a move to OneDrive) | Seen on the analysis machine (Documents in the home folder) |
+| Windows | `Paradox Interactive/Crusader Kings III/logs` in the Documents folder Windows names (the `Personal` shell folder of the user's registry, which follows a move to OneDrive) | Seen on the analysis machine (Documents in the home folder): the eight captures were read from there |
 | Windows | The same in `Documents` of the home folder | Seen |
 | Windows | The same in `Documents` of each OneDrive folder the environment names (`OneDrive`, `OneDriveConsumer`, `OneDriveCommercial`), and of `OneDrive` in the home folder | Windows' and OneDrive's convention, not seen with the game |
 | Linux | `$XDG_DATA_HOME/Paradox Interactive/Crusader Kings III/logs`, when the variable is set | Convention; whether the game reads the variable is not known |
@@ -205,28 +509,30 @@ nothing there is ever written.
 ## On every surface
 
 The command line, the agent server and the editor give the same report, the core's `LogReport`;
-a test holds the first two to one answer on every hand-made log, with and without a prefix, and
-the language server's test holds the editor's diagnostics to the same report.
+a test holds the first two to one answer on every hand-made log, with and without a prefix given,
+and the language server's test holds the editor's diagnostics to the same report.
 
 - **Command line**: `pychivalry log [<log>] [--mod <mod>] [--vanilla <game> | --no-vanilla]
   [--prefix <pattern>] [--location <pattern>] [--json]`, and `pychivalry log --catalogue`
-  ([guide/commands.md](guide/commands.md#options-of-log)).
-- **Agent server**: the tool `analyze_log`, tool schema version 7, answered whole by message as
-  `lookup` is by name; it reads a log only in the game's log folders, a folder it was given
-  (`--logs`), or the mod's own folder ([guide/agent-server.md](guide/agent-server.md#the-games-log)).
+  ([guide/commands.md](guide/commands.md#options-of-log)). An entry's further lines are printed
+  under it, each after `| `.
+- **Agent server**: the tool `analyze_log`, tool schema version 8 since the captures (an
+  occurrence's `more`, a place `from: "more"`, an unmatched entry's `end_line`), answered whole by
+  message as `lookup` is by name; it reads a log only in the game's log folders, a folder it was
+  given (`--logs`), or the mod's own folder ([guide/agent-server.md](guide/agent-server.md#the-games-log)).
 - **Editor**: "Show the game's log against the mod", "Watch the game's log" and "Clear the game's
   log findings", in a diagnostics collection of their own (source `CK3 game log`), apart from
-  pychivalry's own findings; the settings `pychivalry.log.file`, `pychivalry.log.linePrefix` and
-  `pychivalry.log.location` ([guide/settings.md](guide/settings.md)).
+  pychivalry's own findings, an entry's further lines after its message; the settings
+  `pychivalry.log.file`, `pychivalry.log.linePrefix` and `pychivalry.log.location`
+  ([guide/settings.md](guide/settings.md)).
 
 ## The captures and the in-game load
 
-The captures of item 11.1 and the in-game load of item 11.8 are prepared: the procedure, its
-guard and the grade are in [game-log-capture.md](game-log-capture.md). The eight captures have the
-owner's word (decision 200) and are not made yet; the in-game load waits on a word of its own. The
-spec work is asked for the source file of the executable each catalogue message is written from
-(decision 204): with it the 17 ambiguous groups could be told apart by the file a line's prefix
-names, and the prefix read as data.
-When the first capture is read, this page is written again from it, the format questions above
-answered one by one, and the matcher's line prefix and place format, if the log shows them, set
-from it.
+The procedure, its guard and the check before the logs are committed are in
+[game-log-capture.md](game-log-capture.md). The eight captures of decision 200 were made on
+2026-11-28 and are committed (decision 206); every launch decision 200 covers is used. The in-game
+load of item 11.8 waits on a word of its own, as does a further capture of the planted-defect mod
+([decisions.md](decisions.md), Asked). The spec work is asked for the source file of the
+executable each catalogue message is written from (decision 204): every captured entry names the
+source file and line it was written from in its prefix, so with that data the 17 ambiguous groups
+could be told apart by it.

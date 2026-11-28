@@ -1,0 +1,26 @@
+[16:43:22][W][pdx_gui_factory.cpp:1319]: gui/frontend_bookmarks.gui:4450 - Type 'dlc_button' already registered at 'gui/OVERRIDES_types.gui'(3)
+
+[16:43:22][W][pdx_gui_factory.cpp:1319]: gui/hud_notification_templates.gui:554 - Type 'notifications_toasts' already registered at 'gui/OVERRIDES_types.gui'(668)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/window_menatarms_type_view.gui:706 - Type 'vbox_maa_stats_numbers_base' already registered at 'gui/OVERRIDES_types.gui'(89)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/window_menatarms_type_view.gui:860 - Type 'vbox_maa_stats_numbers' already registered at 'gui/OVERRIDES_types.gui'(83)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/window_menatarms_type_view.gui:881 - Type 'vbox_maa_stats' already registered at 'gui/OVERRIDES_types.gui'(20)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/window_military.gui:3360 - Type 'widget_event_troop_item' already registered at 'gui/OVERRIDES_types.gui'(472)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/zzz_barber_compatch.gui:11 - Type 'ccp_clothes_color_picker' already registered at 'gui/ccp_clothes_color_picker.gui'(6)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/zzz_barber_compatch.gui:14 - Type 'no_color_picker_tip' already registered at 'gui/ccp_clothes_color_picker.gui'(1371)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/shared/icons.gui:337 - Type 'icon_trait' already registered at 'gui/OVERRIDES_types_2.gui'(10)
+
+[16:43:23][W][pdx_gui_factory.cpp:1371]: gui/shared/lists.gui:15 - Template 'character_age_or_death_text' already registered at 'gui/shared/00lib_lists.gui'(1)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/shared/lists.gui:2690 - Type 'hbox_traits_list' already registered at 'gui/shared/00lib_lists.gui'(49)
+
+[16:43:23][W][pdx_gui_factory.cpp:1319]: gui/shared/lists.gui:2963 - Type 'hbox_traits_list_small' already registered at 'gui/shared/00lib_lists.gui'(508)
+
+[16:43:27][E][pdx_gui_data_context.cpp:152]: gui/aeluran_order_window.gui:90 - datacontext statement '[Character.MakeScope.Var( 'religious_advisor' ).GetCharacter]' is reading and writing the same context (Character) this is not allowed
+

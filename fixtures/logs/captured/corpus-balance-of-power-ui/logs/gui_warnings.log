@@ -1,0 +1,8 @@
+[16:39:43][E][pdx_gui_factory.cpp:942]: gui/window_factions.gui:447 - Failed parsing data statement 'And( Faction.GetShowSpecialTitle, Faction.HasSpecialTitle )' for property 'visible'(774)
+
+[16:39:45][E][pdx_gui_factory.cpp:942]: gui/window_factions.gui:447 - Failed parsing data statement 'And( Faction.GetShowSpecialTitle, Faction.HasSpecialTitle )' for property 'visible'(774)
+
+[16:39:45][E][pdx_gui_factory.cpp:942]: gui/window_factions.gui:447 - Failed parsing data statement 'And( Faction.GetShowSpecialTitle, Faction.HasSpecialTitle )' for property 'visible'(774)
+
+[16:39:45][E][pdx_gui_factory.cpp:942]: gui/window_factions.gui:447 - Failed parsing data statement 'And( Faction.GetShowSpecialTitle, Faction.HasSpecialTitle )' for property 'visible'(774)
+

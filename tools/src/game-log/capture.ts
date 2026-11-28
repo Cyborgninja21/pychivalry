@@ -7,8 +7,10 @@
  * 1. The guard: no owner's word recorded for a launch by the command that starts it
  *    (`game:capture-log`, or `scored:in-game-load` for its two captures), no launch, and nothing is
  *    touched.
- * 2. The mod list: `dlc_load.json` in the user's game folder is backed up byte for byte, with its
- *    time; each mod of the capture gets a descriptor of its own in the user's `mod/` folder
+ * 2. The mod list: `dlc_load.json` in the user's game folder is moved aside, untouched, as
+ *    `dlc_load.json.pychivalry-capture` beside it (a byte copy kept in the capture folder too), and
+ *    a list of the capture's own written in its place; each mod of the capture gets a descriptor
+ *    of its own in the user's `mod/` folder
  *    (`pychivalry_capture_<n>.mod`, its `path` the mod's folder), refused when one of that name
  *    is already there; `enabled_mods` is set to those descriptors, its other keys kept.
  * 3. The launch: the game's executable started directly, with the options given (no launcher).
@@ -19,8 +21,12 @@
  * 5. The game is stopped, and every log it wrote or changed since the launch is copied out,
  *    each folder of this machine in it written as a placeholder (`scrub`), so that what is
  *    kept may be committed, with the count of each placeholder written.
- * 6. Always, whatever happened: the descriptors written are removed, `dlc_load.json` is written
- *    back byte for byte with its time, and its SHA-256 compared with the original's.
+ * 6. Always, whatever happened: the descriptors written are removed, and the original
+ *    `dlc_load.json` is moved back over the capture's list: the same file, so its bytes and its
+ *    time are the original's to the file system's own precision (writing it back and setting its
+ *    time, as the first captures did, put the time back only to about a millisecond, through
+ *    Node's numbers of seconds: the analysis machine's harness found it changed, decision 208).
+ *    Its SHA-256 and its time are compared with the original's.
  * 7. A record of the capture: the game build, the executable's SHA-256, the options, the mods,
  *    how the wait ended, each log's size, SHA-256, lines and what was replaced in it, and the mod
  *    list restored. It holds no absolute path: the folders are written `<user dir>`, `<game dir>`
@@ -38,7 +44,7 @@ import {
     readFileSync,
     rmSync,
     statSync,
-    utimesSync,
+    renameSync,
     writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -46,9 +52,13 @@ import { ownersWord, type LaunchCommand, type OwnersWord } from './guard.js';
 
 /**
  * The record's format: 2 since each log kept lists what the scrubber replaced in it (decision
- * 202). No capture was made in format 1.
+ * 202); 3 since the mod list's time is compared too (`dlc_load.time_identical`, decision 208).
+ * No capture was made in format 1; the eight of decision 200 are format 2.
  */
-export const CAPTURE_FORMAT = 2;
+export const CAPTURE_FORMAT = 3;
+
+/** The name the user's own `dlc_load.json` is kept under, beside it, while a capture runs. */
+export const HELD_MOD_LIST = 'dlc_load.json.pychivalry-capture';
 
 /** The descriptor name of the capture's `n`-th mod in the user's `mod/` folder. */
 export function descriptorName(n: number): string {
@@ -121,6 +131,8 @@ export interface CaptureRecord {
     readonly dlc_load: {
         readonly restored: boolean;
         readonly identical: boolean;
+        /** True when its modified time is the original's to the nanosecond the system gives. */
+        readonly time_identical: boolean;
         readonly sha256: string;
     };
     readonly descriptors_removed: boolean;
@@ -232,6 +244,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     const pollMs = options.pollMs ?? 1000;
     const watched = options.watched ?? ['error.log', 'debug.log', 'game.log'];
     const dlcLoad = path.join(options.userDir, 'dlc_load.json');
+    const held = path.join(options.userDir, HELD_MOD_LIST);
     const modFolder = path.join(options.userDir, 'mod');
     const logs = path.join(options.userDir, 'logs');
     if (!existsSync(options.start.command)) {
@@ -240,6 +253,11 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     if (!existsSync(dlcLoad)) {
         throw new Error(
             `no dlc_load.json in the user's game folder: nothing to restore, so no launch`,
+        );
+    }
+    if (existsSync(held)) {
+        throw new Error(
+            `the user's game folder already holds ${HELD_MOD_LIST}, an earlier capture's: put it back by hand; nothing is touched`,
         );
     }
     if (existsSync(options.outDir) && readdirSync(options.outDir).length > 0) {
@@ -257,7 +275,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     }
     mkdirSync(options.outDir, { recursive: true });
     const original = readFileSync(dlcLoad);
-    const originalTime = statSync(dlcLoad);
+    const originalTime = statSync(dlcLoad, { bigint: true }).mtimeNs;
     writeFileSync(path.join(options.outDir, 'dlc_load.json.backup'), original);
     const written: string[] = [];
     const running: { child: ChildProcess | null } = { child: null };
@@ -267,7 +285,13 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
     const startedAt = new Date();
     const copied: CapturedLog[] = [];
     // What the capture did so far, kept in one place the callbacks and the clean-up share.
-    const state = { exited: false, restored: false, identical: false, removed: false };
+    const state = {
+        exited: false,
+        restored: false,
+        identical: false,
+        timeIdentical: false,
+        removed: false,
+    };
     try {
         mkdirSync(modFolder, { recursive: true });
         const descriptors = options.mods.map((dir, n) => {
@@ -284,6 +308,8 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
             string,
             unknown
         >;
+        // The original moved aside, untouched; the capture's list written in its place.
+        renameSync(dlcLoad, held);
         writeFileSync(
             dlcLoad,
             JSON.stringify({ ...list, enabled_mods: descriptors.map((d) => d.descriptor) }),
@@ -381,12 +407,16 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
             rmSync(file, { force: true });
         }
         state.removed = written.every((f) => !existsSync(f));
-        writeFileSync(dlcLoad, original);
-        utimesSync(dlcLoad, originalTime.atime, originalTime.mtime);
-        state.restored = true;
-        state.identical = sha256(readFileSync(dlcLoad)) === sha256(original);
+        // The original itself, moved back over the capture's list; never moved yet, it is there.
+        if (existsSync(held)) {
+            renameSync(held, dlcLoad);
+        }
+        state.restored = existsSync(dlcLoad);
+        state.identical = state.restored && sha256(readFileSync(dlcLoad)) === sha256(original);
+        state.timeIdentical =
+            state.restored && statSync(dlcLoad, { bigint: true }).mtimeNs === originalTime;
         say(
-            `dlc_load.json restored: ${state.identical ? 'byte-identical to the original' : 'NOT identical'}`,
+            `dlc_load.json restored: ${state.identical ? 'byte-identical to the original' : 'NOT identical'}, its time ${state.timeIdentical ? "the original's" : 'NOT the original'}`,
         );
     }
 
@@ -412,6 +442,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureRecord> {
             dlc_load: {
                 restored: state.restored,
                 identical: state.identical,
+                time_identical: state.timeIdentical,
                 sha256: sha256(original),
             },
             descriptors_removed: state.removed,

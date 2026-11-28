@@ -1,0 +1,132 @@
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'name_list_yi' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/culture/culture_name_lists_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'mustaarabi' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/culture/cultures_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'mustaarabi_prefix' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/culture/cultures_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'mustaarabi_collective_noun' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/culture/cultures_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'icelandic' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/culture/cultures_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'dynn_Marinelli' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/dynasties/dynasty_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Amatus' is defined in both 'localization/english/rice_sicily_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Gregori' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Wulfad' is defined in both 'localization/english/rice_mayo_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Steinunn' is defined in both 'localization/english/rice_north_atlantic_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Maksymilian' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Bulbul' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Shabur' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Zahrun' is defined in both 'localization/english/rice_harran_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Zakia' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Aymin' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Basili' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Teodore' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Marini' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Najah' is defined in both 'localization/english/rice_red_sea_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Jayyash' is defined in both 'localization/english/rice_red_sea_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Simplicius' is defined in both 'localization/english/rice_harran_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][pdx_localize.cpp:279]: Duplicate localization key. Key 'Hugu' is defined in both 'localization/english/rice_cultures_l_english.yml' and 'localization/english/names/character_names_l_english.yml'.
+[16:45:12][E][virtualfilesystem.cpp:495]: Could not find texture due to 'VFSOpen Error: gfx/interface/icons/modifiers/county_modifier_development_positive.dds not found'
+[16:45:17][E][pdx_persistent_reader.cpp:216]: Error: "Reading Generated Map Objects Error: Expected 11 instances, but found 8 in file: 6337.863770 0.000000 2697.582764 0.000000 -0.889999 0.000000 -0.455963 1.000000 1.000000 1.000000
+6367.402832 0.000000 2861.276367 0.000000 0.719258 0.000000 0.694743 1.000000 1.000000 1.000000
+6428.056641 0.000000 2939.153809 0.000000 -0.995631 0.000000 -0.093374 1.000000 1.000000 1.000000
+6307.837891 0.000000 2602.131592 0.000000 0.999597 0.000000 0.028373 1.000000 1.000000 1.000000
+6427.649902 0.000000 2680.736084 0.000000 0.908257 0.000000 0.418413 1.000000 1.000000 1.000000
+6546.896484 0.000000 2840.080811 0.000000 -0.774070 0.000000 -0.633100 1.000000 1.000000 1.000000
+6696.914062 0.000000 2977.509766 0.000000 -0.912371 0.000000 -0.409364 1.000000 1.000000 1.000000
+6776.745605 0.000000 3035.063232 0.000000 -0.998742 0.000000 0.050145 1.000000 1.000000 1.000000
+, near line: 17" in file: "gfx/map/map_object_data/great_wall_china_gate.txt" near line: 17
+[16:45:17][E][gfx_dds_loader.cpp:537]: Expected more data in the texture mipmaps than was actually present in file: gfx/interface/icons/dynasty/RICE_socotra_indian_ocean_legacy_track.dds
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 18" in file: "common/religion/doctrine_group_types/RICE_doctrines_group__misc.txt" near line: 20
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 9" in file: "common/religion/doctrine_group_types/RICE_doctrines_group__misc_NE_african_tattoo_doctrine.txt" near line: 11
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 14" in file: "common/religion/doctrine_group_types/RICE_doctrines_group__misc_oceania.txt" near line: 18
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 11" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_austroasiatic.txt" near line: 13
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 50" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_austroasiatic.txt" near line: 56
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 11" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_bon.txt" near line: 14
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 8" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism.txt" near line: 13
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 9" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 11
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 21" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 23
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 33" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 35
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 45" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 47
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 57" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 59
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 69" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 71
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 81" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 83
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 93" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_buddhism_sri_lanka.txt" near line: 95
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 12" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_dualism.txt" near line: 18
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 9" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_manicheism_special.txt" near line: 11
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 21" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_manicheism_special.txt" near line: 23
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 33" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_manicheism_special.txt" near line: 35
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 12" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_west_papuan.txt" near line: 17
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 9" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_yazidism.txt" near line: 13
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 24" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_yazidism.txt" near line: 26
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 8" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_zoroastrianism.txt" near line: 14
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 9" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_zunism.txt" near line: 11
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: doctrine_types, near line: 21" in file: "common/religion/doctrine_group_types/RICE_doctrines_group_zunism.txt" near line: 23
+[16:45:18][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link 'destroy_building_development_multiplier_value' at file: common/casus_belli_types/RICE_normandy_border_raid_cb.txt line: 234 (RICE_normandy_border_raid:on_victory)
+[16:45:18][E][jomini_scriptvalue.h:657]: Cannot read [destroy_building_development_multiplier_value] as a script value
+[16:45:18][E][jomini_scriptvalue.h:403]: Badly read script value destroy_building_development_multiplier_value at file: common/casus_belli_types/RICE_normandy_border_raid_cb.txt line: 234 (RICE_normandy_border_raid:on_victory:add)
+[16:45:18][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link 'development_level' at file: common/casus_belli_types/RICE_normandy_norman_adventurer_conquest.txt line: 764 (RICE_norman_adventure_cb:on_victory:order_by)
+[16:45:18][E][jomini_scriptvalue.h:657]: Cannot read [development_level] as a script value
+[16:45:18][E][jomini_scriptvalue.h:403]: Badly read script value development_level at file: common/casus_belli_types/RICE_normandy_norman_adventurer_conquest.txt line: 764 (RICE_norman_adventure_cb:on_victory:order_by:add)
+[16:45:18][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link 'destroy_building_development_multiplier_value' at file: common/casus_belli_types/RICE_sicily_struggle_wars.txt line: 564 (RICE_sicily_frontier_raid_cb:on_victory)
+[16:45:18][E][jomini_scriptvalue.h:657]: Cannot read [destroy_building_development_multiplier_value] as a script value
+[16:45:18][E][jomini_scriptvalue.h:403]: Badly read script value destroy_building_development_multiplier_value at file: common/casus_belli_types/RICE_sicily_struggle_wars.txt line: 564 (RICE_sicily_frontier_raid_cb:on_victory:add)
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: has_special_building, near line: 49" in file: "common/decisions/RICE_lesbos_decisions.txt" near line: 50
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 67" in file: "common/decisions/RICE_niger_delta_decisions.txt" near line: 68
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 334" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 334
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 335" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 335
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 336" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 336
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 337" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 337
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 338" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 338
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 339" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 339
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 340" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 340
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 346" in file: "common/decisions/RICE_normandy_decisions.txt" near line: 347
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 52" in file: "common/decisions/RICE_north_atlantic_decisions.txt" near line: 53
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 460" in file: "common/decisions/RICE_north_atlantic_decisions.txt" near line: 461
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 673" in file: "common/decisions/RICE_north_atlantic_decisions.txt" near line: 674
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 1216" in file: "common/decisions/RICE_north_atlantic_decisions.txt" near line: 1217
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: development_level, near line: 1367" in file: "common/decisions/RICE_north_atlantic_decisions.txt" near line: 1370
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3199" in file: "events/RICE_sri_lanka_events.txt" near line: 3200
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3286" in file: "events/RICE_sri_lanka_events.txt" near line: 3287
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3373" in file: "events/RICE_sri_lanka_events.txt" near line: 3374
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3460" in file: "events/RICE_sri_lanka_events.txt" near line: 3461
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3548" in file: "events/RICE_sri_lanka_events.txt" near line: 3549
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress, near line: 890" in file: "events/RICE_sicily_events.txt" near line: 891
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress, near line: 902" in file: "events/RICE_sicily_events.txt" near line: 903
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress, near line: 2325" in file: "events/RICE_sicily_events.txt" near line: 2326
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 6344" in file: "events/RICE_socotra_events.txt" near line: 6345
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 2956" in file: "events/RICE_sicily_events.txt" near line: 2957
+[16:45:18][E][jomini_effect.cpp:781]: Inconsistent effect scopes (province vs. district) infile: events/RICE_khwarezm_events.txt line: 40 (khwarezm.0010:immediate)
+[16:45:18][E][jomini_effect.cpp:781]: Inconsistent effect scopes (province vs. district) infile: events/RICE_khwarezm_events.txt line: 72 (khwarezm.0011:immediate)
+[16:45:18][E][jomini_effect.cpp:781]: Inconsistent effect scopes (province vs. district) infile: events/RICE_harran_events.txt line: 1377 (harran.0024:immediate)
+[16:45:18][E][jomini_effect.cpp:781]: Inconsistent effect scopes (province vs. district) infile: events/RICE_khwarezm_events.txt line: 124 (khwarezm.0013:immediate)
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: add_special_building, near line: 127" in file: "events/RICE_khwarezm_events.txt" near line: 128
+[16:45:18][E][jomini_effect.cpp:781]: Inconsistent effect scopes (province vs. district) infile: events/RICE_khwarezm_events.txt line: 159 (khwarezm.0014:immediate)
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: add_special_building, near line: 162" in file: "events/RICE_khwarezm_events.txt" near line: 163
+[16:45:18][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 944" in file: "events/RICE_manichean_events.txt" near line: 945
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 652" in file: "events/RICE_bozo_events.txt" near line: 653
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 655" in file: "events/RICE_bozo_events.txt" near line: 656
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 658" in file: "events/RICE_bozo_events.txt" near line: 659
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 661" in file: "events/RICE_bozo_events.txt" near line: 662
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 698" in file: "events/RICE_bozo_events.txt" near line: 699
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 701" in file: "events/RICE_bozo_events.txt" near line: 702
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 704" in file: "events/RICE_bozo_events.txt" near line: 705
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 707" in file: "events/RICE_bozo_events.txt" near line: 708
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 744" in file: "events/RICE_bozo_events.txt" near line: 745
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 747" in file: "events/RICE_bozo_events.txt" near line: 748
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 750" in file: "events/RICE_bozo_events.txt" near line: 751
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 753" in file: "events/RICE_bozo_events.txt" near line: 754
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 833" in file: "events/RICE_pamir_events.txt" near line: 834
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 2119" in file: "events/RICE_oceania_events.txt" near line: 2124
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 2881" in file: "events/RICE_normandy_events.txt" near line: 2886
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 2202" in file: "events/RICE_oceania_events.txt" near line: 2207
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 2863" in file: "events/RICE_nubia_events.txt" near line: 2864
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 2975" in file: "events/RICE_nubia_events.txt" near line: 2976
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 770" in file: "events/RICE_red_sea_events.txt" near line: 771
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 3335" in file: "events/RICE_normandy_events.txt" near line: 3340
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 4552" in file: "events/RICE_nubia_events.txt" near line: 4553
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 4738" in file: "events/RICE_nubia_events.txt" near line: 4739
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 2110" in file: "events/RICE_red_sea_events.txt" near line: 2111
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 4865" in file: "events/RICE_normandy_events.txt" near line: 4870
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 5337" in file: "events/RICE_normandy_events.txt" near line: 5342
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 8533" in file: "events/RICE_nubia_events.txt" near line: 8534
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 8575" in file: "events/RICE_nubia_events.txt" near line: 8576
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 8770" in file: "events/RICE_nubia_events.txt" near line: 8771
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_progress_with_overflow, near line: 8819" in file: "events/RICE_nubia_events.txt" near line: 8820
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 9634" in file: "events/RICE_normandy_events.txt" near line: 9635
+[16:45:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: change_development_level, near line: 20100" in file: "events/RICE_north_atlantic_events.txt" near line: 20101

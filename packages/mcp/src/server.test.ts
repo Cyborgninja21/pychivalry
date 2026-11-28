@@ -99,8 +99,9 @@ test('the ten tools, each read-only but apply_format, declaring what it takes an
             openWorldHint: false,
         });
     }
-    // `call_graph` came with build step 10 (schema version 6), `analyze_log` with step 11 (7).
-    assert.equal(SCHEMA_VERSION, 7);
+    // `call_graph` came with build step 10 (schema version 6), `analyze_log` with step 11 (7),
+    // reading the game's real log by entries since its captures (8).
+    assert.equal(SCHEMA_VERSION, 8);
 });
 
 /** Every keyword an input shape uses, at any depth. */

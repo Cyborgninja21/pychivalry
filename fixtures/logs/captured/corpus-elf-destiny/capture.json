@@ -1,0 +1,224 @@
+{
+    "capture_format": 2,
+    "owners_word": {
+        "decision": 200,
+        "command": "game:capture-log"
+    },
+    "started": "2026-11-28T21:43:18.659Z",
+    "game": {
+        "build": "1.21.0.3",
+        "executable_sha256": "859f0d380098adcb130eb9d453458222749fcdf6d46126ad0ed99d78f9a0aa28"
+    },
+    "options": [
+        "-debug_mode"
+    ],
+    "mods": [
+        {
+            "name": "Elf Destiny",
+            "descriptor": "mod/pychivalry_capture_0.mod"
+        }
+    ],
+    "ended": "quiet",
+    "seconds": 54,
+    "exit_code": null,
+    "logs": [
+        {
+            "name": "code_revisions.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "custom_automated_stats.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "database_conflicts.log",
+            "bytes": 32768,
+            "sha256": "96436c8d16968421c626a3f76325cfb9e3e50c0de438747aa59c3c482bf2385d",
+            "lines": 163,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "debug.log",
+            "bytes": 1131883,
+            "sha256": "82e97e9c82aee68c68015667123a59e3ed44e7f18e6b90bc227dfb5b8fce8b98",
+            "lines": 7892,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 23,
+                "<mod 0>": 1,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "dedicated_server.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "error.log",
+            "bytes": 624439,
+            "sha256": "8b50eca6c284b5864a572353916a340f239b3b5636fd5f895c12f8d9660cf604",
+            "lines": 3515,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "game.log",
+            "bytes": 652628,
+            "sha256": "b5496937d75e7fcde074019e7c5921415a445c5f8b156db3906fdab36a6b5fad",
+            "lines": 3375,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "gui_warnings.log",
+            "bytes": 2148,
+            "sha256": "9505f9a88519c75b2913a9ff8586fcdcb396a892b879fe58026cac551b22d20b",
+            "lines": 26,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "memory.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "message.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "multiplayer.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "pdxsdk.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "profile.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "setup.log",
+            "bytes": 36864,
+            "sha256": "b5d2f123c67c88aeedba1b0def7e23c63a4e4df88570dcfa9242fe8fe526de20",
+            "lines": 513,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "system.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        },
+        {
+            "name": "text.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0,
+                "<home>": 0
+            }
+        }
+    ],
+    "dlc_load": {
+        "restored": true,
+        "identical": true,
+        "sha256": "2ac747c37930f9dedf481cbfc1b3c9316711b4b9f3417a981311bcf251d385d5"
+    },
+    "descriptors_removed": true
+}

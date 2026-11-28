@@ -69,7 +69,7 @@ export async function captureFromEnv(root: string, env: Env): Promise<number> {
         .map((m) => path.resolve(m));
     const record = await capture({ ...c, command: 'game:capture-log', mods });
     process.stdout.write(
-        `capture: ${record.ended} after ${String(record.seconds)} s; ${String(record.logs.length)} logs; mod list restored ${record.dlc_load.identical ? 'byte for byte' : 'NOT identical'}\n`,
+        `capture: ${record.ended} after ${String(record.seconds)} s; ${String(record.logs.length)} logs; mod list restored ${record.dlc_load.identical ? 'byte for byte' : 'NOT identical'}, ${record.dlc_load.time_identical ? 'with its time' : 'its time NOT the original'}\n`,
     );
     // What the scrubber took out of each log kept, for the check before the logs are committed
     // (docs/game-log-capture.md, "Before the logs are committed").
@@ -81,7 +81,10 @@ export async function captureFromEnv(root: string, env: Env): Promise<number> {
             `  ${log.name}: ${String(log.lines)} lines; replaced: ${replaced === '' ? 'nothing' : replaced}\n`,
         );
     }
-    return record.dlc_load.identical && record.descriptors_removed && record.ended !== 'timeout'
+    return record.dlc_load.identical &&
+        record.dlc_load.time_identical &&
+        record.descriptors_removed &&
+        record.ended !== 'timeout'
         ? EXIT.ok
         : EXIT.failed;
 }
