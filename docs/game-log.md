@@ -214,7 +214,7 @@ MVP.md's open question 2, from the planted-defect capture (`planted-defects/logs
 each of the 37 defects of `fixtures/defects/manifest.json` against what the game wrote. **The files
 and lines below are the mod's as that capture loaded it**, kept with its manifest in
 `fixtures/logs/loaded/planted-defects/`: the mod was corrected after it (decision 214, below), and
-lines of four of its files moved. None of the
+lines of three of its files moved. None of the
 mod's content ran: the game never left its loading, and a defect it reported was found by reading
 the mod's files. "Read" below means the capture shows the game read the defect's file before its
 logs stopped: a message about another line of it, the event manager's "Loaded [n] events from" it

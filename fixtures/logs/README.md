@@ -47,7 +47,7 @@ A captured log names lines of the mod it loaded, as the mod was then. `loaded/pl
 holds the planted-defect mod (`mod/`) and its manifest (`manifest.json`) exactly as
 `fixtures/defects/` held them at pychivalry commit `57c48aa`, the commit the eight captures ran at
 (decision 206): the mod was unchanged from that commit until the correction of decision 214, which
-moved lines of four of its files. `captured.test.ts` ties the planted capture's log over this copy
+moved lines of three of its files. `captured.test.ts` ties the planted capture's log over this copy
 and checks the defects it names against this manifest, and holds the copy's descriptor to the name
 the capture record gives the mod. It is never handed to an agent, and nothing else reads it.
 

@@ -2037,7 +2037,7 @@ the first made on all six:
    it is now `add_prestige = -10`), `change_fervor` written as the block the game takes (two
    look-alikes and one planted defect), and a theme for each shown event, so that the game's own
    load reports none of the look-alikes as an error. Its 37 defects and 30 look-alikes are the same
-   in kind, but lines of four files moved, and the manifest with them; the agent-use test's record
+   in kind, but lines of three files moved, and the manifest with them; the agent-use test's record
    (`records/scored/agent-use.json`) was made on the mod before.
 
 So **the next scored run is measured on these skills, tool schema version 9 and, for the

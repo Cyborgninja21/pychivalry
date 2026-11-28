@@ -1198,7 +1198,7 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
 - **The planted-defect mod is corrected from the game's own log** (decision 214): no negative
   `add_gold` (the look-alike is now `add_prestige = -10`, the rest `remove_short_term_gold`),
   `change_fervor` written as the block the game takes, and a theme for every shown event but the
-  one shown only by its planted defect; its reference copy and manifest with it, lines of four files
+  one shown only by its planted defect; its reference copy and manifest with it, lines of three files
   moved. The checker still reports exactly its 37 defects, and nothing on the reference. The mod as
   the first capture loaded it is kept in `fixtures/logs/loaded/` for that capture's tests. The
   committed captured logs stay exactly as committed (decision 210).
