@@ -1,0 +1,8 @@
+﻿l_english:
+ authoring_envoy.0001.t: "An Envoy Arrives"
+ authoring_envoy.0001.desc: "A weary envoy has arrived at my court, bearing greetings from distant lands. One of my courtiers will see to the guest's needs."
+ authoring_envoy.0001.a: "Make them welcome."
+ authoring_envoy.0002.t: "The Envoy Departs"
+ authoring_envoy.0002.desc: "After days of talks and feasting, the time has come to send the envoy home. How shall I mark the parting?"
+ authoring_envoy.0002.a: "Send them off with a generous gift."
+ authoring_envoy.0002.b: "A prayer for their safe journey will suffice."

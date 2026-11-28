@@ -170,3 +170,71 @@ test('with unused keys on or off, neither mod/ nor reference/ has one: the setti
     }
     assert.equal(checkMod(spec, gameDir, referenceDir, { unusedKeys: false }).length, 0);
 });
+
+/**
+ * The unflooded copy of the planted mod, `fixtures/defects/mod-unflooded/` (docs/decisions.md,
+ * decision 211): the planted mod with only its flooding defect taken out, for the ninth capture of
+ * item 11.1. The first planted capture's `error.log` stopped at 100,000 entries, 99,959 of them the
+ * game's message for the condition written beside the `trigger` of a `triggered_desc`
+ * (`structure/triggered-desc-other-field`, `events/harvest_faith_events.txt:24`). The copy keeps
+ * every other byte of the mod, and that line is left empty, so that every other defect and
+ * look-alike stays at the line the manifest gives it: its manifest is the planted mod's but for
+ * that one defect, and these tests hold it so.
+ */
+const unfloodedDir = path.join(root, DEFECTS_DIR, 'mod-unflooded');
+const FLOODING = {
+    code: 'structure/triggered-desc-other-field',
+    file: 'events/harvest_faith_events.txt',
+};
+
+test('the unflooded copy is the planted mod, byte for byte, but for its name and the flooding defect', () => {
+    assert.deepEqual(filesIn(unfloodedDir), filesIn(modDir));
+    const flooding = manifest.defects.filter(
+        (d) => d.code === FLOODING.code && d.file === FLOODING.file,
+    );
+    assert.equal(flooding.length, 1, 'the flooding defect is planted once');
+    const line = flooding[0]?.line ?? 0;
+    for (const file of filesIn(modDir)) {
+        const planted = readFileSync(path.join(modDir, ...file.split('/')));
+        const copy = readFileSync(path.join(unfloodedDir, ...file.split('/')));
+        if (file === 'descriptor.mod') {
+            // Only its name: the game and the capture record tell the two mods apart by it.
+            const a = planted.toString('utf8').split('\n');
+            const b = copy.toString('utf8').split('\n');
+            assert.deepEqual(
+                a.map((l, i) => (l === b[i] ? null : [l, b[i]])).filter((d) => d !== null),
+                [
+                    [
+                        'name="Fixture: planted defects (Harvest Festival)"',
+                        'name="Fixture: planted defects, unflooded (Harvest Festival)"',
+                    ],
+                ],
+            );
+        } else if (file === FLOODING.file) {
+            // The defect's line left empty, every other line as it is: the condition beside the
+            // trigger dropped, so no line moves.
+            const a = planted.toString('latin1').split('\r\n');
+            const b = copy.toString('latin1').split('\r\n');
+            assert.equal(b.length, a.length, file);
+            assert.deepEqual(
+                a.map((l, i) => (l === b[i] ? null : i + 1)).filter((n) => n !== null),
+                [line],
+            );
+            assert.equal(b[line - 1], '');
+        } else {
+            assert.ok(planted.equals(copy), `${file} is the planted mod's`);
+        }
+    }
+});
+
+test('the checker reports on the unflooded copy exactly the planted defects but the flooding one', () => {
+    const found = checkMod(spec, gameDir, unfloodedDir)
+        .map((f) => `${f.code} ${f.file}:${String(f.line)}`)
+        .sort();
+    const planted = manifest.defects
+        .filter((d) => !(d.code === FLOODING.code && d.file === FLOODING.file))
+        .flatMap((d) => reportedAt(d).map((p) => `${d.code} ${p.file}:${String(p.line)}`))
+        .sort();
+    assert.equal(planted.length, found.length);
+    assert.deepEqual(found, planted);
+});

@@ -27,6 +27,7 @@ const NOT_UTF8 = new Set([
     'fixtures/mods/style-not-utf8-bad/common/scripted_effects/fixture_effects.txt',
     'fixtures/mods/style-not-utf8-bad/localization/english/fixture_l_english.yml',
     'fixtures/defects/mod/common/modifiers/harvest_modifiers.txt',
+    'fixtures/defects/mod-unflooded/common/modifiers/harvest_modifiers.txt',
 ]);
 
 /** Localization files written without the byte-order mark, on purpose: in the format but for it. */
@@ -37,7 +38,11 @@ const NO_MARK = new Set([
 ]);
 
 /** Other files written out of the format, on purpose. */
-const PLANTED = new Set(['fixtures/defects/mod/events/harvest_market_events.txt']);
+const PLANTED = new Set([
+    'fixtures/defects/mod/events/harvest_market_events.txt',
+    // The planted mod's copy for the ninth capture, byte for byte the same file (decision 211).
+    'fixtures/defects/mod-unflooded/events/harvest_market_events.txt',
+]);
 
 function filesUnder(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {

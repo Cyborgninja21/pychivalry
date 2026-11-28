@@ -211,13 +211,15 @@ test("the guard lets the eight captures of item 11.1 run on the owner's word of 
             );
         }
     }
-    // No other row of the page lets a launch run: decision 200 the captures, none the in-game load.
-    const rows = readFileSync(page, 'utf8')
+});
+
+/** The rows of the repository's page that let `command` start. */
+function launchRows(page: string, command: LaunchCommand): string[] {
+    return readFileSync(page, 'utf8')
         .split(/\r?\n/)
         .map((line) => /^\| (\d+) \|/.exec(line)?.[1])
-        .filter((n): n is string => n !== undefined);
-    const launches = (command: LaunchCommand): string[] =>
-        rows.filter((n) => {
+        .filter((n): n is string => n !== undefined)
+        .filter((n) => {
             try {
                 ownersWord(`decision ${n}`, page, command);
                 return true;
@@ -228,8 +230,69 @@ test("the guard lets the eight captures of item 11.1 run on the owner's word of 
                 throw err;
             }
         });
-    assert.deepEqual(launches('game:capture-log'), ['200']);
-    assert.deepEqual(launches('scored:in-game-load'), []);
+}
+
+test("the owner's word of 2026-11-28: decision 211 starts the ninth capture alone, decision 212 the in-game load alone", () => {
+    // Three more launches on the analysis machine: one capture (decision 211) and the two
+    // captures of one in-game load (decision 212), each row written so the guard accepts it for
+    // exactly its own command, with its own number, and refuses it for the other.
+    const page = path.join(repoRoot(), 'docs', 'decisions.md');
+    const ninth = ownersWord('decision 211', page, 'game:capture-log');
+    assert.equal(ninth.decision, 211);
+    assert.match(ninth.row, /^\| 211 \| 2026-11-28 \| Game launch \| On the owner's word, /);
+    assert.ok(ninth.row.includes(LAUNCH_WORDS));
+    assert.ok(ninth.row.includes(launchNaming('game:capture-log', 211)));
+    assert.throws(
+        () => ownersWord('decision 211', page, 'scored:in-game-load'),
+        /records the owner's word for a launch, but not of task scored:in-game-load/,
+    );
+    for (const named of [
+        'for one launch only',
+        '`fixtures/defects/mod-unflooded/`',
+        'with `-debug_mode`',
+        'only its flooding `triggered_desc` defect taken out',
+        'It covers that one launch and nothing else',
+        'not the in-game load of item 11.8',
+    ]) {
+        assert.ok(ninth.row.includes(named), `decision 211 says ${named}`);
+    }
+    const load = ownersWord('decision 212', page, 'scored:in-game-load');
+    assert.equal(load.decision, 212);
+    assert.match(load.row, /^\| 212 \| 2026-11-28 \| Game launch \| On the owner's word, /);
+    assert.ok(load.row.includes(LAUNCH_WORDS));
+    assert.ok(load.row.includes(launchNaming('scored:in-game-load', 212)));
+    assert.throws(
+        () => ownersWord('decision 212', page, 'game:capture-log'),
+        /records the owner's word for a launch, but not of task game:capture-log/,
+    );
+    for (const named of [
+        'for two launches only',
+        '`fixtures/requests/in-game-load/event-envoy-chain-1/base/` (`SCORED_BASE`)',
+        '`fixtures/requests/in-game-load/event-envoy-chain-1/result/` (`SCORED_RESULT`)',
+        'trial 1 of the expert request `event-envoy-chain`',
+        'It covers those two launches and nothing else',
+    ]) {
+        assert.ok(load.row.includes(named), `decision 212 says ${named}`);
+    }
+    // The earlier rows keep their verdicts: decision 200 the eight captures, refused for the
+    // in-game load; decisions 194 and 199 refused for both.
+    assert.equal(ownersWord('decision 200', page, 'game:capture-log').decision, 200);
+    assert.throws(
+        () => ownersWord('decision 200', page, 'scored:in-game-load'),
+        /but not of task scored:in-game-load/,
+    );
+    for (const command of LAUNCH_COMMANDS) {
+        for (const n of [194, 199]) {
+            assert.throws(
+                () => ownersWord(`decision ${String(n)}`, page, command),
+                /does not record/,
+            );
+        }
+    }
+    // No other row of the page lets a launch run: decisions 200 and 211 the captures, decision
+    // 212 the in-game load.
+    assert.deepEqual(launchRows(page, 'game:capture-log'), ['200', '211']);
+    assert.deepEqual(launchRows(page, 'scored:in-game-load'), ['212']);
 });
 
 test('a refused capture touches nothing: no mod list written, no descriptor, no folder', async (t) => {
@@ -452,11 +515,12 @@ test("the tools refuse both launch commands without the owner's word for them, b
         ['game', 'capture-log'],
         ['scored', 'in-game-load'],
     ] as const) {
-        // Decision 200, the repository's word for the captures, does not name the in-game load.
+        // Decisions 200 and 211, the repository's words for captures, do not name the in-game
+        // load; decision 212, its word for the in-game load, does not name the capture.
         const words =
             group === 'scored'
-                ? [undefined, 'decision 194', 'decision 199', 'decision 200']
-                : [undefined, 'decision 194', 'decision 199'];
+                ? [undefined, 'decision 194', 'decision 199', 'decision 200', 'decision 211']
+                : [undefined, 'decision 194', 'decision 199', 'decision 212'];
         for (const word of words) {
             const env: Record<string, string | undefined> = {
                 ...process.env,
@@ -474,9 +538,13 @@ test("the tools refuse both launch commands without the owner's word for them, b
                 r.stderr,
                 word === undefined
                     ? /no launch without the owner's word/
-                    : word === 'decision 200'
-                      ? /decision 200 records the owner's word for a launch, but not of task scored:in-game-load/
-                      : /does not record/,
+                    : word === 'decision 200' || word === 'decision 211'
+                      ? new RegExp(
+                            `${word} records the owner's word for a launch, but not of task scored:in-game-load`,
+                        )
+                      : word === 'decision 212'
+                        ? /decision 212 records the owner's word for a launch, but not of task game:capture-log/
+                        : /does not record/,
             );
         }
     }
