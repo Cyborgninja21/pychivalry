@@ -10,8 +10,10 @@
  * - **What it is tied to.** `--mod` indexes a mod over the base game (`--vanilla`,
  *   `--no-vanilla`, or Steam's libraries) as `calls` does; without either, lines are matched and
  *   nothing is tied.
- * - **The line's shape.** No line prefix and no place format are assumed, since no real log has
- *   been read (docs/game-log.md): `--prefix` and `--location` give them, as regular expressions.
+ * - **The line's shape.** The game's own line prefix and place format, read from the captures of
+ *   item 11.1 (docs/game-log.md), unless `--prefix` and `--location` give others, as regular
+ *   expressions: a line that starts with the prefix opens an entry, and the lines after it that
+ *   do not are that entry's own.
  * - **`--catalogue`** reads no log: it prints what the matcher makes of the catalogue itself,
  *   the templates it matches and cannot, the ambiguous ones, and per family what can be tied.
  *
@@ -24,6 +26,7 @@ import {
     defaultCacheDir,
     drain,
     ERROR_LOG,
+    GAME_SHAPE,
     logFolders,
     logShape,
     LogShapeError,
@@ -57,12 +60,12 @@ const MOD_OPTION: OptionSpec = {
 const PREFIX_OPTION: OptionSpec = {
     name: '--prefix',
     value: '<pattern>',
-    help: 'what the game writes before each message on a line, as a regular expression; by default none is assumed',
+    help: "what the game writes before each entry, as a regular expression; by default the game's own, as the captured logs show it",
 };
 const LOCATION_OPTION: OptionSpec = {
     name: '--location',
     value: '<pattern>',
-    help: 'how a message writes a place in a script file, as a regular expression naming (?<file>...) and optionally (?<line>...) and (?<column>...); by default none is assumed',
+    help: "how a message writes a place in a script file, as a regular expression naming (?<file>...) and optionally (?<line>...) and (?<column>...); by default the game's own (file: <path> line: <n>)",
 };
 const CATALOGUE_OPTION: OptionSpec = {
     name: '--catalogue',
@@ -88,7 +91,7 @@ function tieText(t: LogTie): string {
             : `${t.layer} ${t.file}:${String(t.range.start.line + 1)}:${String(t.range.start.character + 1)}`;
     switch (t.kind) {
         case 'file':
-            return `file${t.line === 'location' ? ' (line from --location)' : ''}: ${where}`;
+            return `file${t.from === 'more' ? ` (from further line ${String(t.value + 1)})` : t.line === 'location' ? ' (line from the place format)' : ''}: ${where}`;
         case 'definition':
             return `definition of ${t.name ?? ''} (${t.database ?? ''}): ${where}`;
         case 'use':
@@ -96,12 +99,20 @@ function tieText(t: LogTie): string {
     }
 }
 
+/** A pattern of the report's shape: the game's own, named so, or the one given. */
+function shapeText(source: string | null, game: RegExp | null): string {
+    if (source === null) {
+        return 'none';
+    }
+    return source === game?.source ? "the game's own" : source;
+}
+
 /** A report as text. */
 export function logText(file: string, report: LogReport): string {
     const t = report.totals;
     const lines = [
         `${file}: ${count(report.lines.total)} lines, ${count(t.matched)} messages (${count(t.ambiguous)} ambiguous), ${count(t.unmatched)} unmatched; tied to the mod ${count(t.tied_to_mod)}, to the base game only ${count(t.tied_to_game)}, not tied ${count(t.not_tied)}`,
-        `spec ${report.spec.version}; line prefix: ${report.shape.prefix ?? 'none given'}; place format: ${report.shape.location ?? 'none given'}`,
+        `spec ${report.spec.version}; line prefix: ${shapeText(report.shape.prefix, GAME_SHAPE.prefix)}; place format: ${shapeText(report.shape.location, GAME_SHAPE.location)}`,
     ];
     if (report.lines.not_utf8 > 0) {
         lines.push(`${count(report.lines.not_utf8)} lines not UTF-8, read as Windows-1252`);
@@ -129,6 +140,9 @@ export function logText(file: string, report: LogReport): string {
                     `    inside value ${String(o.inner.value + 1)}: ${o.inner.ids.join(' or ')}`,
                 );
             }
+            for (const more of o.more) {
+                lines.push(`    | ${more}`);
+            }
             for (const tie of o.ties) {
                 lines.push(`    ${tieText(tie)}`);
             }
@@ -140,8 +154,14 @@ export function logText(file: string, report: LogReport): string {
     if (report.unmatched.length > 0) {
         lines.push('', `unmatched ${count(report.unmatched.length)}:`);
         for (const u of report.unmatched) {
+            const span =
+                u.end_line === u.line
+                    ? `line ${String(u.line)}`
+                    : `lines ${String(u.line)}-${String(u.end_line)}`;
+            const [first, ...rest] = u.text.split('\n');
             lines.push(
-                `  line ${String(u.line)}${u.why === 'too-long' ? ' (too long to match)' : ''}: ${u.text}`,
+                `  ${span}${u.why === 'too-long' ? ' (too long to match)' : ''}: ${first ?? ''}`,
+                ...rest.map((r) => `    | ${r}`),
             );
         }
     }

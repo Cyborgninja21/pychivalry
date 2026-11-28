@@ -36,7 +36,7 @@ export function tieCell(f: FamilyRow): string {
     }
     if (f.give_a_place > 0) {
         parts.push(
-            `${count(f.give_a_place)} a place as the script reader prints it (\`at {}\`): the file found in it, the line not known before a capture`,
+            `${count(f.give_a_place)} a place as the script reader prints it (\`at {}\`): the file and line read from it in the game's place form (\`file: <path> line: <n>\`), else the file found in it`,
         );
     }
     if (f.with_text > 0) {

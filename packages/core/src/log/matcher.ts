@@ -1,14 +1,18 @@
 /**
- * The matcher (docs/PLAN.md item 11.3; docs/game-log.md): a log line's text against every
+ * The matcher (docs/PLAN.md item 11.3; docs/game-log.md): a log entry's text against every
  * template of the spec package's error catalogue (`templates.ts`).
  *
- * - **No line prefix is assumed.** What the game writes before a message on a line (a time, a
- *   level, the source file of the executable) is not known until a real log is read; no shape
- *   of it is written here. A template therefore matches the end of a line, its message starting
- *   anywhere in it, and what comes before is returned as it is (`before`). When the person
- *   running it gives a prefix (`LogShape.prefix`), the line's prefix is taken off first and the
- *   template must match the whole rest.
- * - **Every template that matches is weighed.** The one that accounts for the most of the line,
+ * - **The game's line prefix.** Every entry the game writes starts with a time, a level and the
+ *   executable's source file and line in brackets, `[16:33:51][E][pdx_persistent_reader.cpp:216]: `,
+ *   and `game.log` puts a category before the level (`[Clausewitz Error]`, `[Game]`): read from the
+ *   eight captures of item 11.1 (`fixtures/logs/captured/`; docs/game-log.md, "The line prefix").
+ *   That form is the default (`GAME_SHAPE`); a person may give another (`LogShape.prefix`). With
+ *   the prefix taken off, a template must match the whole rest of the entry; failing that, the
+ *   message may start later in it, and what comes before is kept (`before`).
+ * - **No prefix on a line.** A line that does not start with the prefix, before the first one
+ *   that does (or in a log with none), is matched as it was before any log was read: a template
+ *   matches the end of the line, its message starting anywhere in it.
+ * - **Every template that matches is weighed.** The one that accounts for the most of the entry,
  *   the most fixed characters, is the message; templates that tie with it are all named and the
  *   match is ambiguous: none is picked.
  * - **A value whose bounds the line does not settle** (a text value that could end at more than
@@ -24,23 +28,52 @@
 import type { Spec } from '../spec/reader.js';
 import { messagePattern, templateOf, type LogTemplate } from './templates.js';
 
-/** What a line's text is matched with, beside the catalogue: both are the user's, never guessed. */
+/** What a line's text is matched with, beside the catalogue: the game's own, or the user's. */
 export interface LogShape {
     /**
-     * What the game writes before a message on each line, as a regular expression matched at
-     * the line's start; null when not known (the default: no real log has been read).
+     * What the game writes before a message, as a regular expression matched at the start of a
+     * line: a line that starts with it opens an entry, and the lines after it that do not are
+     * that entry's own. Null: no prefix, every line read on its own.
      */
     readonly prefix: RegExp | null;
     /**
      * How the game writes a place in a script file inside a message (the `at {}` of many
      * messages): a regular expression with the named groups `file` and, optionally, `line` and
-     * `column`; null when not known (the default).
+     * `column`; null for none.
      */
     readonly location: RegExp | null;
 }
 
-/** No prefix and no place format: what is known before a real log is read. */
-export const UNKNOWN_SHAPE: LogShape = { prefix: null, location: null };
+/**
+ * The game's line prefix, as every entry of the eight captures of item 11.1 starts: a time of
+ * day, a category in `game.log` only, a one-letter level, the executable's source file and line,
+ * then `: ` (docs/game-log.md, "The line prefix"; `fixtures/logs/captured/base-game/logs/error.log`
+ * line 1, `.../game.log` line 1, `.../debug.log` line 1). Not a list of the game's words: the
+ * form of a line.
+ */
+export const GAME_LINE_PREFIX = /^\[\d{2}:\d{2}:\d{2}\](?:\[[^[\]]+\])?\[[A-Z]\]\[[^[\]:]+:\d+\]: /;
+
+/**
+ * How the game writes a place in a script file inside a message, as the captures show it: the
+ * file's path inside the game's or the mod's folders, then its line, `file: events/x.txt line: 24`,
+ * often followed by the object and block in brackets (`at file: ... line: 357 (task_x:progress)`,
+ * `Script location: file: ... line: 17 (harvest_market.0001:option)`, `in 'file: ... line: 2008'`,
+ * and run together with the word before it, `infile: ... line: 4`; docs/game-log.md, "How a
+ * place is written"). Counted from 1, as the planted-defect capture shows.
+ */
+export const GAME_PLACE = /file: (?<file>[^\s'"`()[\]{}]+) line: (?<line>\d+)/;
+
+/**
+ * The line the script reader gives inside the message it quotes, `<message>, near line: <n>`,
+ * as in `Error: "Unknown trigger: is_imprisonned, near line: 11" in file: "events/x.txt" near
+ * line: 12`: the line of the defect, where the outer line is where the reader stood when it
+ * reported, the same or later (docs/game-log.md, "How a place is written"; every planted defect
+ * the reader reported is at the quoted line, `fixtures/logs/captured/planted-defects/`).
+ */
+export const GAME_QUOTED_LINE = /, near line: (?<line>\d+)/;
+
+/** The game's own line prefix and place format: the default since the captures of item 11.1. */
+export const GAME_SHAPE: LogShape = { prefix: GAME_LINE_PREFIX, location: GAME_PLACE };
 
 /** A template matched against a text. */
 export interface TemplateMatch {
@@ -239,6 +272,23 @@ export class LogMatcher {
                 continue;
             }
             const m = this.matchOne(c, text, whole);
+            if (m !== null) {
+                found.push(m);
+            }
+        }
+        return this.weigh(found, 0);
+    }
+
+    /**
+     * What one entry of the log is, its prefix taken off: its text, its lines joined by `\n`,
+     * matched whole against every template, of one line or of several. A template of one line
+     * takes in the entry's further lines only inside a text value (the reader's message quoted
+     * whole in `Error: "%s" in file: ...`).
+     */
+    matchEntry(text: string): LineMatch {
+        const found: TemplateMatch[] = [];
+        for (const c of this.candidatesOf(text)) {
+            const m = this.matchOne(c, text, true);
             if (m !== null) {
                 found.push(m);
             }

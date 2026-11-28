@@ -22,6 +22,11 @@ export const VERSION = '0.0.0';
  * `call_graph` (build step 10): for each name, where it is defined, what calls it and what it calls,
  * answered whole by name as `lookup` is, no other tool changed; 7, `analyze_log` (build step
  * 11): the game's log read against the error catalogue, every message answered whole with the
- * places it ties to, the lines no message matches listed, no other tool changed.
+ * places it ties to, the lines no message matches listed, no other tool changed; 8,
+ * `analyze_log` reads the game's real log (item 11.2, from the captures of item 11.1): an entry
+ * is a line the game's prefix opens and the lines after it, an occurrence gives the entry's
+ * further lines its message does not account for (`more`), a place may come from one of them
+ * (`from: "more"`), an unmatched entry gives its last line (`end_line`), and the game's prefix
+ * and place format are the defaults; no other tool changed.
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
