@@ -26,6 +26,9 @@ fixtures/requests/
                   sheet: the third, graded last, before the release run
   judge/          hand-made, labelled cases of what the judge is given, each from a case a run
                   found it getting wrong; for the tests only (judge/README.md)
+  in-game-load/   the authored result the in-game load of build step 11 is run on: trial 1 of
+                  event-envoy-chain of the release run, as the run kept it, with its base mod
+                  and its provenance (in-game-load/README.md); never shown to a session
 ```
 
 Nothing here is copied from the game or from a published mod. The real results of

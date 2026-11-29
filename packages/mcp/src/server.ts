@@ -13,7 +13,8 @@
  * (schema version 5); `call_graph`, the call graph of a name, with build step 10 (schema version
  * 6); `analyze_log`, the game's own log read against the error catalogue and tied to the mod,
  * with build step 11 (schema version 7), reading the game's real log by entries since its
- * captures (schema version 8).
+ * captures (schema version 8), tying an entry no message matches by the place it writes (schema
+ * version 9).
  */
 
 import { fromJsonSchema, McpServer } from '@modelcontextprotocol/server';

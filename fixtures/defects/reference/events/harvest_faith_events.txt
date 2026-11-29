@@ -9,7 +9,12 @@ harvest.0010 = {
 
 	trigger = { fervor <= 90 }
 
-	immediate = { change_fervor = 3 }
+	immediate = {
+		change_fervor = {
+			value = 3
+			desc = harvest_fervor_gain
+		}
+	}
 
 	option = { name = harvest.0010.a }
 }
@@ -30,7 +35,7 @@ harvest.0011 = {
 			desc = harvest.0010.desc
 		}
 	}
-
+	theme = faith
 	trigger = {
 		faith = { fervor >= 30 }
 	}
@@ -39,7 +44,12 @@ harvest.0011 = {
 		name = harvest.0011.a
 		ai_chance = { base = 50 }
 		add_piety = 20
-		faith = { change_fervor = 2 }
+		faith = {
+			change_fervor = {
+				value = 2
+				desc = harvest_fervor_gain
+			}
+		}
 	}
 	option = {
 		name = harvest.0011.b

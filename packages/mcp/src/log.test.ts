@@ -1,5 +1,5 @@
 /**
- * `analyze_log` (docs/PLAN.md item 11.6, tool schema version 8), over a real round trip, on the
+ * `analyze_log` (docs/PLAN.md item 11.6, tool schema version 9), over a real round trip, on the
  * hand-made logs of `fixtures/logs/hand-made/` and the planted-defect mod over its game stub:
  * the core's report, every place written as every place is (a game place with `read_with:
  * "source"`); the log read only from the game's log folders, a folder given, or the mod's own;

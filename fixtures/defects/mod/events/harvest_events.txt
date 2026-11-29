@@ -5,7 +5,7 @@ harvest.0001 = {
 	type = character_event
 	title = harvest.0001.t
 	desc = harvest.0001.desc
-
+	theme = stewardship
 	trigger = {
 		is_adult = yes
 		is_imprisonned = no
@@ -34,7 +34,7 @@ harvest.0001 = {
 		name = harvest.0001.b
 		ai_chance = { base = 50 }
 		add_piety = 25
-		add_gold = -10
+		add_prestige = -10
 		ruler_feast_gift_effect = yes
 		harvest_give_alms_effect = yes
 	}
@@ -43,7 +43,12 @@ harvest.0001 = {
 		ai_chance = { base = 50 }
 		trigger = { gold >= 100 }
 		add_piety_experiance = 50
-		faith = { change_fervor = 5 }
+		faith = {
+			change_fervor = {
+				value = 5
+				desc = harvest_fervor_gain
+			}
+		}
 	}
 }
 
@@ -52,7 +57,7 @@ harvest.0002 = {
 	type = character_event
 	title = harvest.0002.t
 	desc = harvest.0002.desc
-
+	theme = family
 	trigger = {
 		exists = root.primary_spouse
 		root.primary_spose = { is_alive = yes }
@@ -77,7 +82,7 @@ harvest.0003 = {
 	type = character_event
 	title = harvest.0003.t
 	desc = harvest.0003.desc
-
+	theme = feast_activity
 	trigger = {
 		harvest_can_attend = yes
 		NOT = { harvest_famine_trigger = yes }
@@ -86,7 +91,7 @@ harvest.0003 = {
 	immediate = {
 		if = {
 			limit = { gold >= 50 }
-			add_gold = -25
+			remove_short_term_gold = 25
 		}
 		else = { add_stress = 10 }
 	}

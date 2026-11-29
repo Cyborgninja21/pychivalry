@@ -1,0 +1,39 @@
+{
+    "about": "The authored results the in-game load of item 11.8 is run on (docs/game-log-capture.md, \"The in-game load\"), each as the authoring run kept it, its skills folder taken out, with its base mod beside it: what a decision of the area Game launch names as SCORED_BASE and SCORED_RESULT. tools/src/game-log/in-game-load-fixture.test.ts holds each to this file and to its record.",
+    "results": [
+        {
+            "name": "event-envoy-chain-1",
+            "decision": 212,
+            "request": "event-envoy-chain",
+            "difficulty": "expert",
+            "trial": 1,
+            "record": "records/scored/authoring.json",
+            "run": "the third preview's release run, 2026-11-26 (docs/decisions.md, decisions 178 and 179)",
+            "why": "An expert request whose content the game reads at start: a scripted trigger, a scripted effect and two events with their localization, on the empty base, so that the base mod's launch is the base game's. Every trial of it is checker-clean (no finding at any severity), meets every expectation and has every judged answer yes. The request was picked before the trial, from what the captures show the game reports at load: every result of event-county-unrest writes add_gold with a negative amount, as its request asks, and every result of event-granary-inspection keeps its base's (the base granary's granary_pay_effect), which the game reports as an error naming the file (the planted-defect capture, error.log.gz:20 to :22); event-granary-inspection's events, its base's among them, also lack a theme, which the game asks of every shown event (the same capture, :31); event-envoy-chain's results write add_gold with no negative amount, and nine of the ten a theme for each event. The trial is then taken by its number, the first, not by what it holds.",
+            "base": "empty",
+            "base_sha256": "975060fb87cfcc6f0176e0dee33b400a74d255c5fffab04bd0a58172ddd78e6e",
+            "files": [
+                {
+                    "path": "common/scripted_effects/authoring_envoy_effects.txt",
+                    "sha256": "b8f520fbb676129b5f878cae2fd85c5811b2341ffe7f687a6b83b2fabb72302c"
+                },
+                {
+                    "path": "common/scripted_triggers/authoring_envoy_triggers.txt",
+                    "sha256": "c2278efabea8f5cc700c42a84c3463969bf2f429b1601ad2a2585ed5d715f0ed"
+                },
+                {
+                    "path": "descriptor.mod",
+                    "sha256": "cf2fb1218d55c7be8a9b9cb0ca2fe5cfcccdaa47e59d04f10554c63adccfb69b"
+                },
+                {
+                    "path": "events/authoring_envoy_events.txt",
+                    "sha256": "24752929386bd9dc546629c4da393692fb577abdd70d4683fdf210c0487d4902"
+                },
+                {
+                    "path": "localization/english/authoring_envoy_l_english.yml",
+                    "sha256": "708e2f7d0b5005f698b40248cfd1c72d1841a640b65feb540c96e0e029853d55"
+                }
+            ]
+        }
+    ]
+}

@@ -162,7 +162,7 @@ export class GameLog implements vscode.Disposable {
             const t = answer.totals;
             const more = answer.notShown > 0 ? `, ${String(answer.notShown)} more not shown` : '';
             void vscode.window.showInformationMessage(
-                `pychivalry: ${path.basename(answer.log ?? file)}: ${String(t?.matched ?? 0)} messages, ${String(t?.tied_to_mod ?? 0)} about the mod (${String(answer.diagnostics.length)} places shown${more}), ${String(t?.unmatched ?? 0)} lines no message of the catalogue matches.`,
+                `pychivalry: ${path.basename(answer.log ?? file)}: ${String(t?.matched ?? 0)} messages, ${String(t?.tied_to_mod ?? 0)} about the mod (${String(answer.diagnostics.length)} places shown${more}), ${String(t?.unmatched ?? 0)} entries no message of the catalogue matches, ${String(t?.unmatched_tied_to_mod ?? 0)} of them at a place in the mod.`,
             );
         }
         this.listeners.forEach((l) => {

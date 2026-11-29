@@ -4,12 +4,15 @@ The procedure for build step 11's captures (item 11.1 of [PLAN.md](PLAN.md)) and
 authoring run's third grade, the in-game load (item 11.8), with the tooling that runs them.
 Both launch the game, which happens only on the analysis machine and only on the owner's word
 (AGENTS.md, rule 9). **The owner gave it for the eight captures of item 11.1** (decision 200,
-2026-11-27), and for nothing else: **not for the in-game load of item 11.8**, which waits on a word
-of its own. **The eight were made on 2026-11-28** on the analysis machine, each once, at pychivalry
+2026-11-27). **The eight were made on 2026-11-28** on the analysis machine, each once, at pychivalry
 commit `57c48aa`, and all passed; their logs are committed after the check below
 (`fixtures/logs/captured/`, decision 206), and what they show is [game-log.md](game-log.md). No
-launch of decision 200 is left. The tooling refuses to start without a recorded word, and its
-tests run a stand-in, never the game.
+launch of decision 200 is left. **On 2026-11-28 he gave it for three more launches** in two rows:
+**a ninth capture**, the planted-defect mod without its flooding defect (decision 211,
+`task game:capture-log`), and **the in-game load of item 11.8** on one authored result, two
+launches of one command (decision 212, `task scored:in-game-load`); neither has been run yet. What
+the analysis machine's harness runs for them is [below](#what-the-harness-runs). The tooling
+refuses to start without a recorded word, and its tests run a stand-in, never the game.
 
 The procedure is the one the spec work used for its documentation dumps (`pdx-parser-re`,
 `research/oracle/1.21.0.3/README.md`, which launched the game twice on the analysis machine on
@@ -31,18 +34,20 @@ with exit code 2 before it reads a folder, writes a file or starts a program. Re
 word is the owner's, or done on his word, as for every decision.
 
 **Decision 200** is that word for the eight captures below: `PYCHIVALRY_OWNERS_WORD=decision 200`,
-which names `task game:capture-log`. Tests hold that the guard accepts it for that command and
-refuses it for `task scored:in-game-load`, that it names the eight captures
-and leaves out item 11.8, that it is the only row of the page that starts the capture and that no
-row starts the in-game load, and that decisions 194 and 199 are refused for both
-(`capture.test.ts`, through the tools' command line too). Each capture record names the decision
-and the command it ran for (`owners_word`).
+which names `task game:capture-log`. **Decision 211** is it for the ninth capture alone,
+`PYCHIVALRY_OWNERS_WORD=decision 211` with `task game:capture-log`, and **decision 212** for the
+in-game load alone, `PYCHIVALRY_OWNERS_WORD=decision 212` with `task scored:in-game-load`. Tests
+hold that each is accepted for its own command and refused for the other, that each names its
+launches and says it covers nothing else, that decisions 200 and 211 are the only rows of the page
+that start the capture and decision 212 the only one that starts the in-game load, and that
+decisions 194 and 199 are refused for both (`capture.test.ts`, through the tools' command line
+too). Each capture record names the decision and the command it ran for (`owners_word`).
 
 **The guard does not count launches** (decision 205): nothing durable that every launch sees
 records them where it runs (each record goes to a new `CAPTURE_OUT` folder, and reaches the
 repository only after the check below, if at all), a count in the user's game folder would leave a
 file of pychivalry's there, and a count does not say which capture is which. The agent running the
-captures makes each of the eight once; the committed records show afterwards what ran.
+captures makes each launch once; the committed records show afterwards what ran.
 
 ## Before a launch
 
@@ -96,7 +101,28 @@ On the analysis machine, as the spec work's launches had it:
    `<home>`), so that what is kept may be committed: no home folder, no absolute path (AGENTS.md).
    How many times each placeholder was written in each log is counted, printed when the capture
    ends, and kept in the record (`scrub` in `capture.ts`).
-5. **The mod list is put back**, whatever happened: the descriptors removed, and the original
+5. **Any crash report is kept** (decision 216). Once the game is stopped, the capture waits until
+   the user's `crashes/` folder has not changed for 5 seconds (60 at most), and copies every
+   folder of it new or changed since the launch into its own `crashes/`: a text file scrubbed as
+   the logs are, with its counts; a binary file, one holding a zero byte (the minidump), copied
+   as it is and marked `binary`, never to be committed: it is the game's memory, which no scrub
+   can check. The game's own folder stays where it wrote it. Where 1.21.0.3 writes a crash
+   report: a folder of `crashes/` in the user's game folder, on Windows
+   `Documents/Paradox Interactive/Crusader Kings III/crashes/`, the folder Paradox's support asks
+   players for; the strings of the 1.21.0.3 executable name its parts beside its crash reporter
+   (`pdx_crashreport.cpp`): a name starting `ck3_`, `exception.txt`, `meta.yml`,
+   `dumps/minidump.dmp`, and the files it copies, `logs/debug.log`, `logs/error.log`,
+   `logs/system.log`, `logs/game.log`, `pdx_settings.txt` and `last_save.ck3`. No captured log
+   names a crash report, and none of the eight captures could have kept one: they kept `logs/`
+   only. *Rice's game ended by itself with exit code 1 while it loaded its events, and no line of
+   its logs says why ([game-log.md](game-log.md#why-rices-game-ended)): the case this is for.*
+6. **How far loading got** is read from the `debug.log` kept: its last entry and its last
+   `Loaded ...` entry (the event manager's `Loaded [<n>] events from '<file>'`, the only form of
+   that word in the captures' `debug.log`s), each with its line (`reached`). For rice that is
+   `Loaded [133] events from 'events/RICE_north_atlantic_events.txt'`, line 4,096, its last line;
+   for the base game, the main menu (`Held the main menu`, line 4,506). The wait's end alone does
+   not say it: quiet logs were not the main menu once.
+7. **The mod list is put back**, whatever happened: the descriptors removed, and the original
    `dlc_load.json` moved back over the capture's list, the same file, so its bytes and its time are
    the original's. Its SHA-256 and its modified time, to the nanosecond the system gives, are
    compared with the original's; a capture whose list is not byte for byte the original, or whose
@@ -104,12 +130,14 @@ On the analysis machine, as the spec work's launches had it:
    time from Node's millisecond time: the bytes came back identical every time, but the analysis
    machine's harness, which compares the time to the file system's 100 ns, found it changed
    (decision 208). Moving the file aside and back keeps the time exactly, on every system.*
-6. **The record**, `capture.json` (`capture_format` 3; the eight of 2026-11-28 are format 2): the
+8. **The record**, `capture.json` (`capture_format` 4; the eight of 2026-11-28 are format 2): the
    owner's decision, the game build, the executable's SHA-256, the options, the mods by name, how
    the wait ended and after how long, the exit code, each log's size, SHA-256 and lines as kept,
    what was replaced in it (`replaced`: each placeholder of a folder given, with its count, 0 when
-   never written), and the mod list restored (`identical`, and since format 3 `time_identical`). It
-   names no folder of the machine.
+   never written), the mod list restored (`identical`, and since format 3 `time_identical`), and
+   since format 4 the crash reports kept (`crashes`: each folder's name, and each file's path,
+   size, SHA-256, `binary` and `replaced`) and how far loading got (`reached`). It names no folder
+   of the machine.
 
 ## The captures of item 11.1
 
@@ -122,6 +150,12 @@ The eight launches decision 200 gives the owner's word for, each a capture as ab
 | `base-game-no-debug` | none | none | What debug mode adds (MVP.md, open question 3) |
 | `planted-defects` | the planted-defect mod, `fixtures/defects/mod/` | `-debug_mode` | Which of its 37 planted defects the game reports at load, at which line, in which message (item 11.5, open question 2) |
 | `corpus-<slug>` | each of the five test mods of the corpus, one capture each | `-debug_mode` | Real mods' messages, matched and tied, the unmatched counted |
+
+**The ninth capture**, on decision 211, not yet made:
+
+| Name | Mods | Options | For |
+| --- | --- | --- | --- |
+| `planted-defects-unflooded` | the planted-defect mod with only its flooding `triggered_desc` defect taken out, `fixtures/defects/mod-unflooded/` | `-debug_mode` | The rest of the planted mod's load, which the first stopped at 100,000 entries: the four defects whose files it never reached, and whether the fifteen it read without reporting are reported when a database's load ends (item 11.5); and, since the mod's correction (decision 214), whether its look-alikes and themes now draw nothing |
 
 ## Before the logs are committed
 
@@ -176,8 +210,13 @@ holds the word Steam, a Steam ID, or a line of the game's account code but its s
 (`window_personal_beliefs.gui`, `ducal_chase_01`, `pdx_account.cpp`). Nothing was left out. Two
 things the check does not ask about, both the game's own text: `debug.log` names the machine's
 graphics adapters, as the game lists them at start, and `error.log` the game rules of other mods
-the user's own settings hold (`base-game/logs/error.log:10`); both are committed, and the owner is
-asked about the first ([decisions.md](decisions.md), Asked).
+the user's own settings hold (`base-game/logs/error.log:10`); both are committed, and the owner
+confirmed both stay as they are (decision 210).
+
+**A crash report** a capture kept (decision 216) is checked the same way, file by file: each text
+file of it after the same search, from what the scrubber replaced in it (`crashes` in the record);
+**a binary file of it, the minidump, is never committed**, whatever the search says, since no scrub
+or search can tell what memory of the machine it holds. It stays with the run's kept folders.
 
 ## What the captures answer
 
@@ -190,14 +229,18 @@ every message tied to a file and line or listed as unmatched, the unmatched coun
 
 The authoring run's third grade (MVP.md, "AI first": "loads in the game"),
 `task scored:in-game-load` (`tools/src/game-log/in-game-load.ts`), for one result the authoring run
-kept (`SCORED_KEEP`). **Decision 200 does not cover it**: it runs only on a row of its own that
-records the owner's word for it.
+kept (`SCORED_KEEP`). **Decision 212 is the owner's word for it**, once, on one result: trial 1 of
+the expert request `event-envoy-chain` of the release run, committed with its base mod in
+`fixtures/requests/in-game-load/event-envoy-chain-1/` with its provenance
+([fixtures/requests/in-game-load/](../fixtures/requests/in-game-load/README.md)): a scripted
+trigger, a scripted effect, two events and their localization, all of it read at start, on the
+empty base.
 
 | Variable | Meaning |
 | --- | --- |
 | `PYCHIVALRY_OWNERS_WORD`, `CK3_INSTALL_PATH`, `CK3_USER_PATH`, `CAPTURE_OPTIONS`, `CAPTURE_OUT` | As for one capture |
-| `SCORED_BASE` | The result's base mod (`fixtures/requests/base/<base>/`) |
-| `SCORED_RESULT` | The result: the trial's mod folder as the run kept it |
+| `SCORED_BASE` | The result's base mod: for decision 212, `fixtures/requests/in-game-load/event-envoy-chain-1/base/` |
+| `SCORED_RESULT` | The result, the trial's mod folder as the run kept it: for decision 212, `fixtures/requests/in-game-load/event-envoy-chain-1/result/` |
 
 1. The guard, then a capture of the base mod alone (`without/`), then of the result (`with/`):
    the same build, the same options.
@@ -205,8 +248,16 @@ records the owner's word for it.
 3. **The grade holds when the result's `error.log` adds no line that names one of them**: for each
    file, the lines of the result's log naming it (its path inside the mod, either separator, any
    letter case) less the lines of the base mod's log naming it. A file at a path the base mod or
-   the base game also has is named in both, and only the lines more count.
-4. Each added line is read against the catalogue, to say which message it is.
+   the base game also has is named in both, and only the lines more count. **And the result's
+   launch must have loaded** (decision 216): one that ended by itself, or left a crash report,
+   adds no line because it stopped, and does not hold.
+4. Each added line is read against the catalogue, to say which message it is; each of the
+   content's events files is given the line of the result's `debug.log` where the event manager
+   says it read it (`events_loaded`), or none.
+5. **`grade.json`** in `CAPTURE_OUT`, beside the two capture folders: the owner's decision, the
+   build, the options, each launch summed up (mods, how it ended, exit code, crash reports, how far
+   it got) and the grade. The command exits 0 when the grade holds and both captures put the mod
+   list back as it was, 1 otherwise, 2 on bad usage or a refusal.
 
 What the grade proves is "no new error at load that names the content's files". Whether the game
 reports at load a defect in content that never runs is what the planted-defect capture shows
@@ -214,6 +265,86 @@ reports at load a defect in content that never runs is what the planted-defect c
 the authoring record: its place there (a third measure beside validity and the match to the
 request) is set when the first in-game load has been run on the owner's word, so that its record
 shape rests on a real run ("Done when" 3 of step 11).
+
+## What the harness runs
+
+The launches run on the analysis machine through the fleet's harness, as the eight captures of
+2026-11-28 did. This is what that harness must run and bring home for decisions 211, 212 and 216,
+written for the agent that builds it; nothing of the harness is in this repository, and nothing here
+changes it.
+
+**For every launch, as before.** The checkout at the pinned commit (one that holds decisions 211
+to 216, so the guard finds them in its own `docs/decisions.md`), built (`npm ci`, `npm run build`:
+what `task build` runs), with Node as `package.json` asks; the command started in the signed-in
+owner's desktop session, with only the variables below set; the harness's own checks before and
+after (the session, Steam, the blocking games, the user's `dlc_load.json` and `mod/` folder) around
+each command. A harness that reads the row itself before it touches the machine looks for the
+command's own naming in it: `` `task game:capture-log` with `PYCHIVALRY_OWNERS_WORD=decision 211` ``,
+`` `task scored:in-game-load` with `PYCHIVALRY_OWNERS_WORD=decision 212` `` (`launchNaming` in
+`tools/src/game-log/guard.ts`).
+
+### 1. The ninth capture (decision 211)
+
+One more entry of the capture list, like `planted-defects`, run as every capture is:
+
+| Field | Value |
+| --- | --- |
+| Name | `planted-defects-unflooded` |
+| Mods | one folder of the checkout: `fixtures/defects/mod-unflooded` (nothing copied from the controller) |
+| Options | `-debug_mode` |
+| Decision | `211` |
+
+The command, from the checkout: `node tools/dist/cli.js game capture-log`, with
+`PYCHIVALRY_OWNERS_WORD=decision 211`, `CK3_INSTALL_PATH`, `CK3_USER_PATH`,
+`CAPTURE_MODS=<checkout>\fixtures\defects\mod-unflooded`, `CAPTURE_OPTIONS=-debug_mode` and
+`CAPTURE_OUT` a new, empty folder. It prints `launch:` once, then what each log kept had replaced,
+how far loading got and any crash report kept. Exit code 0 when it passed, 1 when a pass condition
+failed (the mod list not put back with its time, a descriptor left, the wait timed out), 2 when it
+was refused or misused.
+
+**Bring home** everything `CAPTURE_OUT` holds but `dlc_load.json.backup`: `capture.json` (format
+4), `logs/`, and **`crashes/` when it is there** (one folder per crash report, as the record's
+`crashes` lists it). Check each log against `logs[].sha256` and each crash file against
+`crashes[].files[].sha256`, its path `crashes/<name>/<path>`.
+
+### 2. The in-game load (decision 212)
+
+A second command, not an entry of the capture list:
+
+| Variable | Value |
+| --- | --- |
+| `PYCHIVALRY_OWNERS_WORD` | `decision 212` |
+| `CK3_INSTALL_PATH`, `CK3_USER_PATH` | as for a capture |
+| `CAPTURE_OPTIONS` | `-debug_mode` |
+| `CAPTURE_OUT` | a new, empty folder |
+| `SCORED_BASE` | `<checkout>\fixtures\requests\in-game-load\event-envoy-chain-1\base` |
+| `SCORED_RESULT` | `<checkout>\fixtures\requests\in-game-load\event-envoy-chain-1\result` |
+
+The command, from the checkout: `node tools/dist/cli.js scored in-game-load` (what
+`task scored:in-game-load` runs after its build). No `CAPTURE_MODS`: it loads `SCORED_BASE` alone,
+then `SCORED_RESULT` alone (which holds the base's descriptor and the content), each a whole
+capture. **It launches the game twice, one after the other, in one process**: it prints `launch:`
+twice, and each launch takes as long as a capture (480 s at most for the wait, then the stop and up
+to 60 s for the crash folder), so its time limit is two captures'. Between the two pychivalry puts
+the mod list back itself, and refuses to start the second launch if its held list is still there.
+Exit code 0 when the grade held and both captures put the mod list back as it was, 1 otherwise, 2
+when it was refused or misused.
+
+**`CAPTURE_OUT` after it** holds `without/` and `with/`, each a capture folder (`capture.json` format
+4, `logs/`, `crashes/` when written, and its own `dlc_load.json.backup`), and `grade.json`. **Bring
+home everything but every `dlc_load.json.backup`, at any depth** (a pack that leaves out only the one
+at the top would bring two home), as `in-game-load-event-envoy-chain-1`, and check each capture's
+logs and crash files against its own `capture.json`.
+
+### 3. Crash reports (decision 216)
+
+pychivalry finds and copies the crash reports itself, from the user's `crashes/` folder: the harness
+need not read that folder, only bring `crashes/` home as above. **A binary file of it (each record
+marks it `binary`; the minidump) is never committed or published**, and stays with the run's kept
+folders. After a launch whose game ended by itself (`ended: "exited"` in its record), the game's crash
+reporter may still be open on the owner's desktop (the install's `binaries/crash_reporter/`, a
+process named `CrashReporter`): the harness reports it, and starts no launch while one runs (it
+belongs among the blocking processes); closing it is the owner's.
 
 ## Tested on a stand-in only
 
@@ -224,8 +355,12 @@ ending on quiet logs and one ending by itself, the mod list put back byte for by
 to the nanosecond (a time with a part under the millisecond, as a real file's has), nothing left
 beside it, no descriptor left, a descriptor of the same name and a mod list held by an earlier
 capture refused, the logs kept naming no folder of the
-machine and each log's count of what was replaced, and the in-game load failing a result whose log
-names its file and passing one whose log does not. Both commands are refused through the tools' own
-command line without the owner's word for them, the guard accepts decision 200, the one row of the
-repository's page that records it, for the capture alone, refuses it for the in-game load, and
+machine and each log's count of what was replaced, a game that crashes (its crash report kept, its
+text files scrubbed and counted, its dump copied as it is and marked binary, an earlier report left
+out, the game's own folder left in place) and how far loading got, and the in-game load failing a
+result whose log names its file, passing one whose log does not, and failing one whose launch
+crashed; how far loading got is also read from each committed capture's `debug.log`, rice's ending on
+its events. Both commands are refused through the tools' own
+command line without the owner's word for them; the guard accepts decisions 200 and 211 for the
+capture alone and decision 212 for the in-game load alone, each refused for the other command, and
 still refuses decisions 194 and 199 for both.

@@ -27,6 +27,9 @@ export const VERSION = '0.0.0';
  * is a line the game's prefix opens and the lines after it, an occurrence gives the entry's
  * further lines its message does not account for (`more`), a place may come from one of them
  * (`from: "more"`), an unmatched entry gives its last line (`end_line`), and the game's prefix
- * and place format are the defaults; no other tool changed.
+ * and place format are the defaults; no other tool changed; 9, `analyze_log` ties an entry no
+ * message matches by the places its own lines write in the game's place format (its `ties`, each
+ * `from: "entry"`), counted in the totals (`unmatched_tied_to_mod`, `unmatched_tied_to_game`),
+ * its message still unmatched (docs/decisions.md, decision 215); no other tool changed.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;

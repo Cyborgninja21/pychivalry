@@ -17,7 +17,10 @@
  *
  * Messages are grouped by catalogue entry (or, where several entries match equally well, by all
  * of them together), each with the pychivalry codes whose evidence is that entry. The messages
- * about the mod come first.
+ * about the mod come first. An entry no message matches is listed as it is, and tied by the
+ * places its own lines write in the place format (the game's `file: <path> line: <n>`): its
+ * message stays unmatched, never guessed at; its place is the game's own (docs/decisions.md,
+ * decision 215).
  */
 
 import { CHECK_KINDS } from '../check/finding.js';
@@ -111,6 +114,14 @@ export interface UnmatchedLine {
     readonly text: string;
     /** Why it was not matched: no template matches it, or it is too long to try. */
     readonly why: 'no-message' | 'too-long';
+    /**
+     * The places its own lines write in the place format (the game's `file: <path> line: <n>`
+     * unless another is given), each a file and line of the mod or the base game (`from:
+     * "entry"`): the place is the game's own though its message is no catalogue message, which
+     * stays unmatched. Empty when it writes none the index holds, or with no index.
+     */
+    readonly ties: readonly LogTie[];
+    readonly ties_not_listed: number;
 }
 
 /** A log analysed. */
@@ -138,6 +149,10 @@ export interface LogReport {
         /** Matched lines tied to the base game only. */
         readonly tied_to_game: number;
         readonly not_tied: number;
+        /** Unmatched entries tied by the place they write to a file of the mod. */
+        readonly unmatched_tied_to_mod: number;
+        /** Unmatched entries tied by the place they write to the base game only. */
+        readonly unmatched_tied_to_game: number;
     };
     readonly messages: readonly LogMessage[];
     readonly unmatched: readonly UnmatchedLine[];
@@ -292,6 +307,32 @@ export function analyzeLog(options: AnalyzeOptions): LogReport {
     const lines = logLines(options.log);
     const groups = new Map<string, { templates: LogTemplate[]; occurrences: LogOccurrence[] }>();
     const unmatched: UnmatchedLine[] = [];
+    const placed = { mod: 0, game: 0 };
+    const context = { spec: options.spec, index: options.index, shape, limit: TIES_PER_LINE };
+    /** An entry no message matches, tied by the places its own lines write. */
+    const unmatchedEntry = (
+        first: LogLine,
+        last: LogLine,
+        texts: readonly string[],
+        why: UnmatchedLine['why'],
+    ): void => {
+        // A line too long to match is not read for a place either.
+        const ties =
+            why === 'too-long' ? { ties: [], notListed: 0 } : placeTies(texts, context, 'entry');
+        if (ties.ties.some((t) => t.layer === 'mod')) {
+            placed.mod++;
+        } else if (ties.ties.length > 0) {
+            placed.game++;
+        }
+        unmatched.push({
+            line: first.number,
+            end_line: last.number,
+            text: texts.join('\n'),
+            why,
+            ties: ties.ties,
+            ties_not_listed: ties.notListed,
+        });
+    };
     let empty = 0;
     let ambiguous = 0;
     let matched = 0;
@@ -344,23 +385,13 @@ export function analyzeLog(options: AnalyzeOptions): LogReport {
             const texts = [line.text, ...rest.map((l) => l.text)];
             const length = texts.reduce((n, t) => n + t.length + 1, 0);
             if (texts.some((t) => t.length > LONGEST_LINE) || length > LONGEST_ENTRY) {
-                unmatched.push({
-                    line: line.number,
-                    end_line: last.number,
-                    text: texts.join('\n'),
-                    why: 'too-long',
-                });
+                unmatchedEntry(line, last, texts, 'too-long');
                 continue;
             }
             const further = rest.map((l) => l.text);
             const m = entryMatch(matcher, line.text.slice(prefix.length), further);
             if (m === null) {
-                unmatched.push({
-                    line: line.number,
-                    end_line: last.number,
-                    text: texts.join('\n'),
-                    why: 'no-message',
-                });
+                unmatchedEntry(line, last, texts, 'no-message');
                 continue;
             }
             const best = { ...m.match.best, before: m.before };
@@ -374,12 +405,7 @@ export function analyzeLog(options: AnalyzeOptions): LogReport {
             continue;
         }
         if (line.text.length > LONGEST_LINE) {
-            unmatched.push({
-                line: line.number,
-                end_line: line.number,
-                text: line.text,
-                why: 'too-long',
-            });
+            unmatchedEntry(line, line, [line.text], 'too-long');
             continue;
         }
         let found: Found | null = null;
@@ -407,12 +433,7 @@ export function analyzeLog(options: AnalyzeOptions): LogReport {
             }
         }
         if (found === null) {
-            unmatched.push({
-                line: line.number,
-                end_line: line.number,
-                text: line.text,
-                why: 'no-message',
-            });
+            unmatchedEntry(line, line, [line.text], 'no-message');
             continue;
         }
         record(found);
@@ -452,6 +473,8 @@ export function analyzeLog(options: AnalyzeOptions): LogReport {
             tied_to_mod: toMod,
             tied_to_game: toGame,
             not_tied: notTied,
+            unmatched_tied_to_mod: placed.mod,
+            unmatched_tied_to_game: placed.game,
         },
         messages,
         unmatched,

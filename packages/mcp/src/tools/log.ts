@@ -15,7 +15,8 @@
  *   for with `messages`; there is no cursor. A message with more lines than one result holds is
  *   written smaller (`detail: "cut"`): its count whole, as many lines as fit, the rest counted.
  * - **Lines no message matches** are listed as they are, as many as fit, the rest counted;
- *   never guessed at.
+ *   never guessed at. Each comes with the places its own lines write in the game's place format
+ *   (`from: "entry"`): the game's own place, its message still no catalogue message.
  * - **The game's own line prefix and place format** (read from the captures of item 11.1,
  *   docs/game-log.md) unless `line_prefix` and `location` give others, as regular expressions:
  *   an entry is a line that starts with the prefix and the lines after it that do not, and the
@@ -33,6 +34,7 @@ import {
     type LogOccurrence,
     type LogReport,
     type LogTie,
+    type UnmatchedLine,
 } from '@pychivalry/core';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -119,6 +121,21 @@ function occurrenceOf(o: LogOccurrence): Record<string, unknown> {
     return out;
 }
 
+/** An entry no message matches, as the tool writes it, with the places its lines write. */
+function unmatchedOf(u: UnmatchedLine): Record<string, unknown> {
+    const out: Record<string, unknown> = { line: u.line };
+    if (u.end_line !== u.line) {
+        out['end_line'] = u.end_line;
+    }
+    out['text'] = cut(u.text);
+    out['why'] = u.why;
+    out['ties'] = u.ties.map(tieOf);
+    if (u.ties_not_listed > 0) {
+        out['ties_not_listed'] = u.ties_not_listed;
+    }
+    return out;
+}
+
 /** A message with its first `shown` occurrences. */
 function messageOf(m: LogMessage, shown: number): Record<string, unknown> {
     const listed = m.occurrences.slice(0, shown);
@@ -180,13 +197,13 @@ const TIE: Schema = {
             type: 'integer',
             minimum: 1,
             description:
-                "The message's value it was read from, counted from 1; for from more, the line of more it was read from",
+                "The message's value it was read from, counted from 1; for from more, the line of more it was read from; for from entry, the line of the unmatched entry",
         },
         from: {
             type: 'string',
-            enum: ['message', 'inner', 'more'],
+            enum: ['message', 'inner', 'more', 'entry'],
             description:
-                "inner when the value is one of the message inside this one; more when it is a place written in one of the entry's further lines (more)",
+                "inner when the value is one of the message inside this one; more when it is a place written in one of the entry's further lines (more); entry when it is a place written in a line of an entry no message matches, value then that line of the entry, counted from 1",
         },
     },
     required: ['kind', ...(PLACE.required ?? []), 'value', 'from'],
@@ -426,6 +443,16 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                     tied_to_mod: COUNT,
                     tied_to_game: COUNT,
                     not_tied: COUNT,
+                    unmatched_tied_to_mod: {
+                        ...COUNT,
+                        description:
+                            "Entries no message matches that write a place in the mod (the game's file: <path> line: <n>)",
+                    },
+                    unmatched_tied_to_game: {
+                        ...COUNT,
+                        description:
+                            'Entries no message matches that write a place in the base game only',
+                    },
                     messages: {
                         ...COUNT,
                         description: 'How many different messages the log holds',
@@ -438,6 +465,8 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                     'tied_to_mod',
                     'tied_to_game',
                     'not_tied',
+                    'unmatched_tied_to_mod',
+                    'unmatched_tied_to_game',
                     'messages',
                 ],
                 description: 'Of the whole log, whatever was asked',
@@ -477,8 +506,15 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
                                     description: 'As written, its lines joined by a line break',
                                 },
                                 why: { type: 'string', enum: ['no-message', 'too-long'] },
+                                ties: {
+                                    type: 'array',
+                                    items: TIE,
+                                    description:
+                                        "The places its own lines write in the place format, each from entry: the game's own place, the message still no catalogue message; the mod first",
+                                },
+                                ties_not_listed: COUNT,
                             },
-                            required: ['line', 'text', 'why'],
+                            required: ['line', 'text', 'why', 'ties'],
                         },
                     },
                     not_listed: COUNT,
@@ -561,13 +597,7 @@ export const analyzeLogTool: Tool<AnalyzeLogArgs> = {
             not_answered: left.length === 0 ? null : { messages: left, ask: ASK_AGAIN },
             unmatched: {
                 count: report.unmatched.length,
-                lines: report.unmatched
-                    .slice(0, unmatchedShown)
-                    .map((u) =>
-                        u.end_line === u.line
-                            ? { line: u.line, text: cut(u.text), why: u.why }
-                            : { line: u.line, end_line: u.end_line, text: cut(u.text), why: u.why },
-                    ),
+                lines: report.unmatched.slice(0, unmatchedShown).map(unmatchedOf),
                 not_listed: report.unmatched.length - unmatchedShown,
             },
             notes,

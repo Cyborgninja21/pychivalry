@@ -14,7 +14,9 @@
  *
  * An entry's further lines that its message does not account for (`Script location: file: ...
  * line: 17 (...)` under `Script system error!`) tie it by the places written in them in the
- * place format (`placeTies`), the game's own by default.
+ * place format (`placeTies`), the game's own by default; and an entry no message matches is tied
+ * the same way by the places its own lines write (`Inconsistent trigger scopes ... in file:
+ * common/decisions/x.txt line: 9`), its message left unmatched, never guessed.
  *
  * A scope type's name (the package's `scope_types`, and part O2's values) is the kind of a
  * scope, and a folder's (`events`) a database, not names a file defines: neither is looked up.
@@ -36,9 +38,11 @@ export interface LogTie {
     /**
      * `inner` when the value is one of a message inside the line's message; `more` when it is a
      * place written in one of the entry's further lines, `value` then being that line's index
-     * among them, counted from 0.
+     * among them, counted from 0; `entry` when it is a place written in one of the lines of an
+     * entry no message matches, `value` then being that line's index in the entry, counted from 0
+     * (its message stays unmatched: only the place is the game's own).
      */
-    readonly from: 'message' | 'inner' | 'more';
+    readonly from: 'message' | 'inner' | 'more' | 'entry';
     readonly layer: string;
     /** The file's path inside its layer, with `/`. */
     readonly file: string;
@@ -324,10 +328,16 @@ function tiesOfMatch(
 }
 
 /**
- * The files and lines an entry's further lines name in the place format (`LogShape.location`):
- * each line read for one place, its file found as a value's is, the mod's first.
+ * The files and lines some lines of an entry name in the place format (`LogShape.location`):
+ * each line read for one place, its file found as a value's is, the mod's first. `from` says
+ * which lines they are: a matched entry's further lines (`more`), or every line of an entry no
+ * message matches (`entry`).
  */
-export function placeTies(lines: readonly string[], context: TieContext): Ties {
+export function placeTies(
+    lines: readonly string[],
+    context: TieContext,
+    from: 'more' | 'entry' = 'more',
+): Ties {
     const out: LogTie[] = [];
     const index = context.index;
     const location = context.shape.location;
@@ -353,7 +363,7 @@ export function placeTies(lines: readonly string[], context: TieContext): Ties {
             out.push({
                 kind: 'file',
                 value: i,
-                from: 'more',
+                from,
                 layer: f.layer,
                 file: f.path,
                 range: at(line, l === null || c === null ? 0 : Math.max(0, c - 1)),

@@ -66,8 +66,14 @@ file (decision 206); [game-log.md](game-log.md) is written from them, and the ma
 game's real format, entries of one line or several, with its line prefix and place format
 (decision 207; tool schema version 8). They answer open question 3 and, for what the planted
 load reached, open question 2 (decision 209); the capture keeps the mod list's time exactly since
-(decision 208). The in-game load is not run. What waits on the owner or on the spec work is in
-[decisions.md](decisions.md). Nothing else in this document is built yet.
+(decision 208). On his word of 2026-11-28 (decisions 210 to 216) step 11's "Done when" 1 is met,
+the 55 recognised entries that name no place listed as such; the planted-defect mod is corrected
+from the game's log, and three check rows for what pychivalry missed are proposed, not built; an
+entry no catalogue message matches is tied by the place it writes (tool schema version 9); a
+capture keeps the game's crash reports and says how far loading got; and three more launches may
+be made on the analysis machine, a ninth capture of the planted mod without its flooding defect
+and the in-game load of one authored result. Neither is made yet. What waits on the owner or on
+the spec work is in [decisions.md](decisions.md). Nothing else in this document is built yet.
 
 The build plan, step by step, is in [PLAN.md](PLAN.md).
 
@@ -391,7 +397,7 @@ Everything in this section is in the MVP.
 | Localization | Reads localization files. A missing key is a warning, with game evidence. Unbalanced brackets are a warning, with game evidence. An unused key is advice. |
 | GUI and GFX files | A parser for GUI syntax proven on every base-game GUI file; an index of GUI types and templates; go to definition. No checks or lookup against a GUI vocabulary. |
 | Graphics-file check | Warns when a referenced `.dds`, `.png` or `.tga` file exists in neither the mod, the base game nor its DLC folders. The keys it reads and its game evidence are written in the check inventory. Silent when no game folder is set. |
-| Game-log analysis | Reads the game's own error log and ties each message to the file and line in the mod it is about. Lines it cannot tie are listed, not dropped. *Built (build step 11; [game-log.md](game-log.md)):* the matcher, the ties, the command line's `log`, the agent server's `analyze_log` and the editor's log commands, on the catalogue first (decision 194), then on the game's real format, read from the eight captures of 2026-11-28 (decision 207): on their `error.log`s, 100,502 messages tied to a file and line, 2,853 entries listed as unmatched. |
+| Game-log analysis | Reads the game's own error log and ties each message to the file and line in the mod it is about. Lines it cannot tie are listed, not dropped. *Built (build step 11; [game-log.md](game-log.md)):* the matcher, the ties, the command line's `log`, the agent server's `analyze_log` and the editor's log commands, on the catalogue first (decision 194), then on the game's real format, read from the eight captures of 2026-11-28 (decision 207): on their `error.log`s, 100,502 messages tied to a file and line, 2,853 entries listed as unmatched, 422 of them tied by the place they write to the mod and 2,325 to the base game (decision 215), and 55 recognised entries that name no place, listed as such (decision 213). |
 | Call graph | Five kinds of link: an event triggering an event, a scripted effect call, a scripted trigger call, an on-action firing an event or another on-action, and a decision firing an event. |
 
 ### Editor (VS Code)
@@ -424,11 +430,12 @@ the catalogue.
 
 - **Tools.** About nine: check; look up names (several at once); find a definition; find
   references; list definitions of a kind; call graph; analyse a log; explain codes; format.
-  *Built, tool schema version 8 (build step 11):* eleven tools, exactly `check`, `lookup`,
+  *Built, tool schema version 9 (build step 11):* eleven tools, exactly `check`, `lookup`,
   `find_definition`, `find_references`, `list_definitions`, `source`, `call_graph`,
   `analyze_log`, `explain_code`, `format` and `apply_format`. `analyze_log` reads the game's log
   only in its log folders, a folder the server is given, or the mod's own, and answers whole by
-  message as `lookup` answers by name. Besides the
+  message as `lookup` answers by name, an entry no message matches tied by the place it writes.
+  Besides the
   tools that search (`lookup`, `find_definition`, `find_references`, `list_definitions`) and
   `check`, two read text for an agent: `format`, a file of the mod in the format, and `source`,
   the base game's own text (or the mod's) around a place another result named, at most 40 lines,
@@ -595,7 +602,7 @@ sessions of Claude Code (see [AI tests](#ai-tests)). Everything unmarked runs in
 | Localization | Fixture mod | Missing keys and unbalanced brackets are warnings; unused keys are advice; entries with and without a version number are read. |
 | GUI files | Base-game GUI files `G`; fixtures | Every base-game GUI file parses; types and templates are found; go to definition lands on them. *After build step 10's items 10.1 to 10.4 (#172): every `.gui` file of the install parses, 583 (`game/gui/`'s 441 among them), and each of its 18 GUI findings is classified a defect of the game's own files (`records/game/parse.json`); the five mods' 209 GUI files parse too. The fixture mod `gui-index` over its stub: every type and template found, with what is in force by the override rules, and go to definition landing on them in the editor, on the command line and in the agent server, the same on all three (`packages/core/src/gui/index.test.ts`, `packages/lsp/src/gui.test.ts`, `packages/vscode/src/gui-answers.test.ts`, the editor tests).* |
 | Graphics-file check | Fixture mod with present and absent files | Warns on each absent file and on none that exists in mod, base game or DLC. |
-| Game-log analysis | Real captured logs `T` kept as fixtures | Each message is tied to the right file and line; unmatched lines are listed. *On the eight captures (`fixtures/logs/captured/`, `captured.test.ts`): each capture's figures, and the sixteen planted defects the game reported at load, each tied to its file and line; besides, the hand-made logs from catalogue templates (`fixtures/logs/hand-made/`), every matched template found on a line made from it, and the same answers from the command line and the agent server.* |
+| Game-log analysis | Real captured logs `T` kept as fixtures | Each message is tied to the right file and line; unmatched lines are listed. *On the eight captures (`fixtures/logs/captured/`, `captured.test.ts`): each capture's figures, the 55 entries that name no place, and the sixteen planted defects the game reported at load, each tied to its file and line, the two in messages the catalogue lacks tied by the place they write; with the game and the corpus, every capture's ties; besides, the hand-made logs from catalogue templates (`fixtures/logs/hand-made/`), every matched template found on a line made from it, and the same answers from the command line and the agent server.* |
 | Call graph, call hierarchy | Fixture mod | Callers and callees equal the known graph, for all five kinds of link. *Built in step 10: the graph equals the fixture's `expected.json` for all five kinds.* |
 | Selection ranges, document symbols | Fixture positions | Ranges and symbols equal the expected ones. |
 | CK3 Explorer tree | Fixture mod; real mods `G` | Tree contents equal the index; each node opens the right file and line. |
@@ -872,7 +879,7 @@ executable analysis needs the analysis machine; the parts that only read game fi
     them. Then the in-game load is added as the authoring run's third measure. *Since decision
     194 the matcher came first, built on the catalogue without a launch; the captures were made
     on 2026-11-28 (decision 200), and the matcher was corrected to read them (decision 207). The
-    in-game load waits on a word of its own.*
+    in-game load is on the owner's word (decision 212), on one authored result, not yet run.*
 12. Editor views: the CK3 Explorer tree, call hierarchy and selection ranges.
 13. Benchmarks enforced, `legacy/` removed, release 1.0.0 of `pychivalry`.
 
@@ -898,7 +905,7 @@ Each is settled by evidence inside the build, not by a choice.
 | # | Question | Settled when |
 | --- | --- | --- |
 | 1 | The game's override rules: load order, replaced paths, DLC precedence. Neither 2.3.0 nor its documents state them. | Largely answered: the spec package's part D1 (format 7, 2026-11-22) is the table, read out of the Windows executable (and the Linux one's localization reader); [overrides.md](overrides.md) says which row decides each rule. Still open: character history defined twice (a partial row), the depth of 12 folders, the folders with no row, and what holds only by rows the package marks partial or open. The in-game experiments written in overrides.md stay as a cross-check and are not run for now. |
-| 2 | Whether the game reports, at load, a defect in content that never runs. | Answered by build step 11's planted-defect capture (decision 209; [game-log.md](game-log.md#which-planted-defects-the-game-reports-at-load)): **yes, for many**. Of the 37 planted defects, 18 were reported while the game loaded, none of the content running: unknown triggers, effects and links, wrong scopes, reader-level syntax errors, a missing localization key, a shown non-character event, the `triggered_desc` field. 15 were not, though the game read their files (a duplicate event id, an unknown modifier, an unknown event in a trigger, an inverted range, five syntax forms, a bare value, a missing picture, layout and encoding), and 4 are not shown, the load having stopped first. Still open: whether those 19 are reported at the end of the load or when the content runs, which a further capture would show (decisions.md, Asked). |
+| 2 | Whether the game reports, at load, a defect in content that never runs. | Answered by build step 11's planted-defect capture (decision 209; [game-log.md](game-log.md#which-planted-defects-the-game-reports-at-load)): **yes, for many**. Of the 37 planted defects, 18 were reported while the game loaded, none of the content running: unknown triggers, effects and links, wrong scopes, reader-level syntax errors, a missing localization key, a shown non-character event, the `triggered_desc` field. 15 were not, though the game read their files (a duplicate event id, an unknown modifier, an unknown event in a trigger, an inverted range, five syntax forms, a bare value, a missing picture, layout and encoding), and 4 are not shown, the load having stopped first. Still open: whether those 19 are reported at the end of the load or when the content runs, which the ninth capture is to show, on the owner's word (decision 211), not yet made. |
 | 3 | The real format of the error log, when it is cleared, and what debug mode adds. | Answered by build step 11's captures (decision 209; [game-log.md](game-log.md#what-the-captures-show)): every entry starts with `[<time>][<level>][<source file>:<line>]: `, continues on the lines after it, which have none, and ends with a Windows line break; every log is written anew at each start; debug mode adds nothing to `error.log` at load. |
 | 8 | Whether the game's command-line option for running a console command produces the documentation dumps unattended. | Step 0, on the analysis machine. |
 | 9 | Whether ck3-tiger and the CWTools rule files hold rules worth taking, and under what licences. | Build step 4, when the check inventory is written. |

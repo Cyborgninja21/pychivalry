@@ -2,7 +2,8 @@
  * `log [<log>]`: the game's own log read against the spec package's error catalogue and tied to
  * the mod's files (docs/PLAN.md items 11.3, 11.4 and 11.6; docs/game-log.md), as text for a
  * person or as one JSON object, the core's `LogReport` as it is. Every line is a catalogue
- * message, tied where its values say, or listed as unmatched; nothing is guessed.
+ * message, tied where its values say, or listed as unmatched, an unmatched entry tied by the
+ * place it writes in the game's form; nothing is guessed.
  *
  * - **Which log.** A log file, or a folder whose `error.log` is read; by default the `error.log`
  *   of the first log folder of the game found on this system (`logFolders`: Windows' Documents,
@@ -17,7 +18,8 @@
  * - **`--catalogue`** reads no log: it prints what the matcher makes of the catalogue itself,
  *   the templates it matches and cannot, the ambiguous ones, and per family what can be tied.
  *
- * Exit codes: 0 when no message is tied to the mod; 1 when one is; 2 on bad usage.
+ * Exit codes: 0 when nothing in the log is tied to the mod; 1 when a message is, or an unmatched
+ * entry writes a place in it; 2 on bad usage.
  */
 
 import {
@@ -91,7 +93,7 @@ function tieText(t: LogTie): string {
             : `${t.layer} ${t.file}:${String(t.range.start.line + 1)}:${String(t.range.start.character + 1)}`;
     switch (t.kind) {
         case 'file':
-            return `file${t.from === 'more' ? ` (from further line ${String(t.value + 1)})` : t.line === 'location' ? ' (line from the place format)' : ''}: ${where}`;
+            return `file${t.from === 'more' ? ` (from further line ${String(t.value + 1)})` : t.from === 'entry' ? ` (the place line ${String(t.value + 1)} of the entry writes)` : t.line === 'location' ? ' (line from the place format)' : ''}: ${where}`;
         case 'definition':
             return `definition of ${t.name ?? ''} (${t.database ?? ''}): ${where}`;
         case 'use':
@@ -111,7 +113,7 @@ function shapeText(source: string | null, game: RegExp | null): string {
 export function logText(file: string, report: LogReport): string {
     const t = report.totals;
     const lines = [
-        `${file}: ${count(report.lines.total)} lines, ${count(t.matched)} messages (${count(t.ambiguous)} ambiguous), ${count(t.unmatched)} unmatched; tied to the mod ${count(t.tied_to_mod)}, to the base game only ${count(t.tied_to_game)}, not tied ${count(t.not_tied)}`,
+        `${file}: ${count(report.lines.total)} lines, ${count(t.matched)} messages (${count(t.ambiguous)} ambiguous), ${count(t.unmatched)} unmatched; tied to the mod ${count(t.tied_to_mod)}, to the base game only ${count(t.tied_to_game)}, not tied ${count(t.not_tied)}; unmatched placed in the mod ${count(t.unmatched_tied_to_mod)}, in the base game only ${count(t.unmatched_tied_to_game)}`,
         `spec ${report.spec.version}; line prefix: ${shapeText(report.shape.prefix, GAME_SHAPE.prefix)}; place format: ${shapeText(report.shape.location, GAME_SHAPE.location)}`,
     ];
     if (report.lines.not_utf8 > 0) {
@@ -162,7 +164,11 @@ export function logText(file: string, report: LogReport): string {
             lines.push(
                 `  ${span}${u.why === 'too-long' ? ' (too long to match)' : ''}: ${first ?? ''}`,
                 ...rest.map((r) => `    | ${r}`),
+                ...u.ties.map((tie) => `    ${tieText(tie)}`),
             );
+            if (u.ties_not_listed > 0) {
+                lines.push(`    and ${count(u.ties_not_listed)} more places`);
+            }
         }
     }
     return lines.join('\n');
@@ -299,5 +305,9 @@ function* logSteps(parsed: Parsed, io: Io): Steps<number> {
             'pychivalry: the game was not found in any Steam library and --vanilla was not given: only the mod was read\n',
         );
     }
-    return report.totals.tied_to_mod > 0 ? EXIT.found : EXIT.ok;
+    // Something in the log is about the mod: a message tied to it, or an entry no message
+    // matches that writes a place in it.
+    return report.totals.tied_to_mod > 0 || report.totals.unmatched_tied_to_mod > 0
+        ? EXIT.found
+        : EXIT.ok;
 }

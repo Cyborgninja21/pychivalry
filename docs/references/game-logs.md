@@ -2,7 +2,7 @@
 
 The sources of build step 11 ([docs/game-log.md](../game-log.md)): the game's real logs, captured
 by this project, and what was known of them before, with where each fact comes from. Checked
-2026-11-28. Since the captures of 2026-11-28, docs/game-log.md rests on the captures; the other
+2026-11-28; the crash report's sources added the same day (decision 216). Since the captures of 2026-11-28, docs/game-log.md rests on the captures; the other
 sources below are what was known before them, and that page says where a capture confirmed or
 corrected them.
 
@@ -16,6 +16,8 @@ corrected them.
 | Valve's Proton FAQ (`github.com/ValveSoftware/Proton/wiki/Proton-FAQ`) | A game's Proton prefix is in the game's own Steam library, `steamapps/compatdata/<app id>/pfx/` | Valve's documentation, read 2026-11-27 | Facts only |
 | Proton's prefix layout (Proton itself; community guides) | The Windows user inside a prefix is `steamuser`, its Documents `drive_c/users/steamuser/Documents` (`My Documents` in older prefixes) | Convention, not seen with this game | Facts only |
 | Windows' shell folders | The user's Documents folder is the `Personal` value of `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders`, which follows a move to OneDrive; OneDrive names its folders in `OneDrive`, `OneDriveConsumer` and `OneDriveCommercial` | Windows' and OneDrive's own behaviour, not seen with the game | Facts only |
+| The 1.21.0.3 executable's strings beside its crash reporter (`pdx_crashreport.cpp`; the Linux build, read with `strings` on this project's own machine, 2026-11-28) | Where and how the game writes a crash report: `crashes/`, a folder whose name starts `ck3_`, `exception.txt`, `meta.yml`, `dumps/minidump.dmp`, and the files it copies (`logs/debug.log`, `logs/error.log`, `logs/system.log`, `logs/game.log`, `pdx_settings.txt`, `last_save.ck3`) | Read in the executable; no crash report seen (decision 216) | Facts only: names of folders and files |
+| Paradox's support forum (`forum.paradoxplaza.com`), its answers to players' crash reports for Crusader Kings III | That the crash reports a player is asked for are in `Documents\Paradox Interactive\Crusader Kings III\crashes` | The publisher's support, searched 2026-11-28; not seen on the analysis machine | Facts only |
 | Release 2.3.0's log analyser (`legacy/`) | What not to repeat: 14 patterns written by hand and a guessed `at <file>:<line>` place, tested on one hand-written 16-line log | Guessed; never tested on a real log | Nothing; read only |
 
 ## What the launch record showed of a line, and what the captures added

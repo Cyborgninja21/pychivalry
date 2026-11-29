@@ -1,0 +1,5 @@
+﻿authoring_envoy_host_trigger = {
+	is_ruler = yes
+	is_adult = yes
+	is_at_war = no
+}

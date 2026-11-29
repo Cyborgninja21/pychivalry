@@ -68,6 +68,22 @@ test("pychivalry/log: a diagnostic at every place in the mod the log's messages 
     // The base game's places are counted, not shown.
     assert.equal(answer.inGame, 2);
     assert.equal(answer.notShown, 0);
+    // An entry no message matches, at the place in the mod it writes (decision 215).
+    const placedLog = path.join(REPO, 'fixtures', 'logs', 'hand-made', 'unmatched-placed.log');
+    const placed: LogAnswer = await client.connection.sendRequest(LOG_REQUEST, { log: placedLog });
+    assert.deepEqual(
+        placed.diagnostics.map((d) => [d.code, d.uri, d.range.start.line + 1, d.line, d.message]),
+        [
+            [
+                'unmatched',
+                uriOf(path.join(mod, 'common', 'decisions', 'harvest_decisions.txt')),
+                9,
+                1,
+                'unmatched-placed.log line 1: ERROR: Inconsistent trigger scopes (character vs. landed_title) in file: common/decisions/harvest_decisions.txt line: 9 (harvest_festival_decision:is_shown) (no message of the catalogue; the place it writes)',
+            ],
+        ],
+    );
+    assert.equal(placed.inGame, 1);
     const missing: LogAnswer = await client.connection.sendRequest(LOG_REQUEST, {
         log: path.join(root, 'none.log'),
     });

@@ -10,7 +10,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
@@ -21,6 +22,12 @@ import { GAME_LINE_PREFIX } from './matcher.js';
 
 const spec = committedSpec();
 const CAPTURED = path.join(REPO_ROOT, 'fixtures', 'logs', 'captured');
+
+/**
+ * The planted-defect mod and its manifest as the planted capture loaded them, at the capture's
+ * commit: the log's lines are that mod's (fixtures/logs/README.md, "The mods as loaded").
+ */
+const LOADED = path.join(REPO_ROOT, 'fixtures', 'logs', 'loaded', 'planted-defects');
 
 /** The eight captures, in the order decision 200 names them. */
 const CAPTURES = [
@@ -212,6 +219,81 @@ test("each capture's error.log: every entry a message or listed as unmatched, th
     }
 });
 
+/**
+ * "Done when" 1 of step 11 (docs/decisions.md, decision 213): every entry of the eight `error.log`s
+ * is tied to a file and line, listed as unmatched, or one of these **55 recognised entries that
+ * name no place**: matched to their catalogue message, their values naming nothing a file holds,
+ * so no place to tie them to. By capture, each message (its key) with the log lines its entries
+ * start on; docs/game-log.md lists the same with why each names no place. That they are not tied
+ * needs the base game and the corpus, measured locally (the local test below); that each is the
+ * message named, at the line named, holds here with no index.
+ */
+const NAMING_NO_PLACE: Record<(typeof CAPTURES)[number], readonly [string, readonly number[]][]> = {
+    // The game's own settings read against its game rules, `in file: ""`, in every capture that
+    // loaded that far.
+    'base-game-no-debug': [['error_X_in_file_X_near_line_X', [10, 143]]],
+    'base-game': [['error_X_in_file_X_near_line_X', [10, 143]]],
+    'planted-defects': [],
+    'corpus-balance-of-power-ui': [['error_X_in_file_X_near_line_X', [38, 171]]],
+    'corpus-divine-intervention': [['error_X_in_file_X_near_line_X', [10, 143]]],
+    'corpus-elf-destiny': [
+        // Flags and variables the mod sets and never uses: names the index places nowhere.
+        [
+            'X_X_is_set_but_is_never_used_note_that_use_in_localization_d',
+            [
+                3293, 3295, 3296, 3299, 3307, 3318, 3321, 3323, 3324, 3326, 3329, 3398, 3453, 3455,
+                3456, 3459, 3467, 3478, 3481, 3483, 3484, 3486, 3489, 3508,
+            ],
+        ],
+        // Game concepts' keys no localization file defines.
+        ['key_is_missing_localization_X', [81, 82, 83, 84, 85, 86, 87, 88, 89]],
+        // Keys no file defines, the place an activity's name at line 0, no file.
+        ['unrecognized_loc_key_X_X', [3256, 3257, 3258, 3259, 3260]],
+        ['error_X_in_file_X_near_line_X', [2990, 3123]],
+        // A token the base game's own trigger already took: a name no file of the index defines.
+        ['attempting_to_register_a_trigger_with_an_already_used_token', [3277, 3437]],
+        // A scope chain read as a script value: no name, no file.
+        ['cannot_read_X_as_a_script_value', [2983, 2986]],
+    ],
+    // A texture's path written without its extension: no file of that name.
+    'corpus-rice': [['expected_more_data_in_the_texture_mipmaps_than_was_actually', [34]]],
+    'corpus-viet-events': [['error_X_in_file_X_near_line_X', [10, 137]]],
+};
+
+test('"Done when" 1: the 55 recognised entries that name no place, each its message at its line', () => {
+    let all = 0;
+    for (const name of CAPTURES) {
+        const report = analyzeLog({ spec, index: null, log: logOf(name, 'error.log') });
+        for (const [key, lines] of NAMING_NO_PLACE[name]) {
+            const at = new Set(
+                (report.messages.find((m) => m.key === key)?.occurrences ?? []).map((o) => o.line),
+            );
+            for (const line of lines) {
+                assert.ok(at.has(line), `${name}: ${key} at line ${String(line)}`);
+            }
+            all += lines.length;
+        }
+    }
+    assert.equal(all, 55);
+    // The game's settings read against its game rules: two entries in each of the six captures
+    // that loaded that far, their file written empty.
+    for (const name of CAPTURES.filter((n) => n !== 'planted-defects' && n !== 'corpus-rice')) {
+        const report = analyzeLog({ spec, index: null, log: logOf(name, 'error.log') });
+        const lines = NAMING_NO_PLACE[name].find(
+            ([k]) => k === 'error_X_in_file_X_near_line_X',
+        )?.[1];
+        const occurrences = (
+            report.messages.find((m) => m.key === 'error_X_in_file_X_near_line_X')?.occurrences ??
+            []
+        ).filter((o) => lines?.includes(o.line) === true);
+        assert.deepEqual(
+            occurrences.map((o) => o.values[1]),
+            ['', ''],
+            name,
+        );
+    }
+});
+
 /** Where a message ties in the mod: `file:line` of each place of each of its lines, from 1. */
 function placesOf(report: LogReport, key: string): Set<string> {
     const out = new Set<string>();
@@ -323,9 +405,11 @@ const REPORTED_AND_TIED: readonly [string, string, number, string, number][] = [
 ];
 
 test('the planted-defect capture: the defects the game reported at load, each tied to its file and line', () => {
+    // The mod as the capture loaded it (fixtures/logs/loaded/): the planted mod has been corrected
+    // since (decision 214), and the log names the lines it had then.
     const workspace = openWorkspace({
         spec,
-        modDir: path.join(REPO_ROOT, 'fixtures', 'defects', 'mod'),
+        modDir: path.join(LOADED, 'mod'),
         gameDir: path.join(REPO_ROOT, 'fixtures', 'game', 'planted-defects', 'game'),
         cacheDir: null,
     });
@@ -334,9 +418,17 @@ test('the planted-defect capture: the defects the game reported at load, each ti
         index: workspace.index,
         log: logOf('planted-defects', 'error.log'),
     });
-    const manifest = JSON.parse(
-        readFileSync(path.join(REPO_ROOT, 'fixtures', 'defects', 'manifest.json'), 'utf8'),
-    ) as { defects: Defect[] };
+    const manifest = JSON.parse(readFileSync(path.join(LOADED, 'manifest.json'), 'utf8')) as {
+        defects: Defect[];
+    };
+    // The copy is the mod the capture loaded: its descriptor's name is the one the record gives.
+    const loadedName = recordOf('planted-defects').mods[0]?.name ?? '';
+    assert.equal(loadedName, 'Fixture: planted defects (Harvest Festival)');
+    assert.ok(
+        readFileSync(path.join(LOADED, 'mod', 'descriptor.mod'), 'utf8')
+            .split('\n')
+            .includes(`name="${loadedName}"`),
+    );
     for (const [code, file, line, key, tiedAt] of REPORTED_AND_TIED) {
         assert.ok(
             manifest.defects.some((d) => d.code === code && d.file === file && d.line === line),
@@ -347,8 +439,8 @@ test('the planted-defect capture: the defects the game reported at load, each ti
             `${code} ${file}:${String(line)}: ${key} tied at ${String(tiedAt)}`,
         );
     }
-    // Two more are reported in a message the catalogue lacks: listed as unmatched, with their
-    // file and line in the game's place form.
+    // Two more are reported in a message the catalogue lacks: listed as unmatched, and tied by
+    // the place they write in the game's form (decision 215), their message still unmatched.
     const unmatched = report.unmatched.map((u) => u.text).join('\n');
     assert.match(
         unmatched,
@@ -358,6 +450,22 @@ test('the planted-defect capture: the defects the game reported at load, each ti
         unmatched,
         /Inconsistent trigger scopes .* in file: common\/decisions\/harvest_decisions.txt line: 9 /,
     );
+    assert.deepEqual(
+        report.unmatched.map((u) => [
+            u.line,
+            u.ties.map((t) => `${t.from} ${t.layer} ${t.file}:${String(t.range.start.line + 1)}`),
+        ]),
+        [
+            [15, ['entry mod common/decisions/harvest_decisions.txt:9']],
+            [19, []],
+            [36, ['entry mod events/harvest_events.txt:17']],
+            // The planted unknown link, also reported in a message the catalogue lacks.
+            [49, ['entry mod events/harvest_events.txt:58']],
+            [59, []],
+        ],
+    );
+    assert.equal(report.totals.unmatched_tied_to_mod, 3);
+    assert.equal(report.totals.unmatched_tied_to_game, 0);
     // The triggered_desc defect, written 99,959 times: the last thing the game logged.
     const desc = report.messages.find(
         (m) => m.key === 'the_body_of_triggered_desc_can_only_take_desc_and_or_trigger',
@@ -377,6 +485,75 @@ test('the planted-defect capture: the defects the game reported at load, each ti
     );
     assert.equal(first.line, 20);
     assert.equal(first.end_line, 22);
+});
+
+/**
+ * Each capture's ties over the real base game and, for a mod's capture, its mod (the corpus's
+ * pinned copy, or the planted mod as the capture loaded it): the columns of docs/game-log.md's
+ * table that need the game. [tied to the mod, to the base game only, not tied, unmatched placed
+ * in the mod, unmatched placed in the base game only].
+ */
+const TIES: Record<(typeof CAPTURES)[number], [number, number, number, number, number]> = {
+    'base-game-no-debug': [0, 1, 2, 0, 0],
+    'base-game': [0, 1, 2, 0, 0],
+    'planted-defects': [99_994, 1, 0, 3, 0],
+    'corpus-balance-of-power-ui': [0, 1, 2, 0, 0],
+    'corpus-divine-intervention': [0, 1, 2, 0, 0],
+    'corpus-elf-destiny': [378, 9, 44, 407, 2_325],
+    'corpus-rice': [110, 1, 1, 11, 0],
+    'corpus-viet-events': [4, 1, 2, 1, 0],
+};
+
+test('each capture tied over the real game and its mod: the figures game-log.md gives, and the 55 that name no place (local: CK3_GAME_PATH, CK3_CORPUS)', (t) => {
+    const gameDir = process.env['CK3_GAME_PATH'];
+    const corpus = process.env['CK3_CORPUS'];
+    if (gameDir === undefined || corpus === undefined || !existsSync(gameDir)) {
+        t.skip(
+            'needs the game and the test mods: CK3_GAME_PATH and CK3_CORPUS (a local game-file test)',
+        );
+        return;
+    }
+    const cacheDir = mkdtempSync(path.join(tmpdir(), 'pychivalry-captured-'));
+    t.after(() => {
+        rmSync(cacheDir, { recursive: true, force: true });
+    });
+    for (const name of CAPTURES) {
+        const modDir = name.startsWith('corpus-')
+            ? path.join(corpus, name.slice('corpus-'.length))
+            : name === 'planted-defects'
+              ? path.join(LOADED, 'mod')
+              : null;
+        const workspace = openWorkspace({ spec, modDir, gameDir, cacheDir });
+        const report = analyzeLog({
+            spec,
+            index: workspace.index,
+            log: logOf(name, 'error.log'),
+        });
+        const x = report.totals;
+        assert.deepEqual(
+            [
+                x.tied_to_mod,
+                x.tied_to_game,
+                x.not_tied,
+                x.unmatched_tied_to_mod,
+                x.unmatched_tied_to_game,
+            ],
+            TIES[name],
+            name,
+        );
+        // The entries tied to nothing are exactly the ones listed as naming no place.
+        const notTied = report.messages
+            .flatMap((m) =>
+                m.occurrences
+                    .filter((o) => o.ties.length === 0)
+                    .map((o) => [m.key, o.line] as const),
+            )
+            .sort((a, b) => a[1] - b[1]);
+        const listed = NAMING_NO_PLACE[name]
+            .flatMap(([key, lines]) => lines.map((line) => [key, line] as const))
+            .sort((a, b) => a[1] - b[1]);
+        assert.deepEqual(notTied, listed, name);
+    }
 });
 
 test("the base game's own entries: one over nine lines tied to its file and line, two naming no file", () => {

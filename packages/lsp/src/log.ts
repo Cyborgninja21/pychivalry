@@ -10,8 +10,9 @@
  *   folders' listing.
  * - **`pychivalry/log`**: one log read (only read) and analysed; a diagnostic for every place in
  *   the mod a message ties to, with the log's line and the game's own text (an entry's further
- *   lines after it); the totals, and the count of entries no message matches and of places in
- *   the base game, which are not shown.
+ *   lines after it), and for every place in the mod an entry no message matches writes in the
+ *   game's place format (code `unmatched`); the totals, and the count of places in the base game,
+ *   which are not shown.
  */
 
 import {
@@ -70,7 +71,10 @@ export interface LogDiagnostic {
     };
     /** The log's line, the game's own text, and what ties it here. */
     readonly message: string;
-    /** The catalogue entry (or the equally good entries joined by `|`). */
+    /**
+     * The catalogue entry (or the equally good entries joined by `|`); `unmatched` for an entry no
+     * message of the catalogue matches, shown at the place it writes.
+     */
     readonly code: string;
     /** The log's line it is from, counted from 1. */
     readonly line: number;
@@ -186,6 +190,39 @@ export function logAnswer(
                     line: o.line,
                 });
             }
+        }
+    }
+    // An entry no message matches, at each place in the mod its own lines write: its message is
+    // the game's text as it is, no catalogue message (docs/decisions.md, decision 215).
+    for (const u of report.unmatched) {
+        const [first = '', ...rest] = u.text.split('\n');
+        const prefix = shape.prefix?.exec(first);
+        const text = [
+            prefix?.index === 0 ? first.slice(prefix[0].length) : first,
+            ...rest.map((l) => l.trim()),
+        ]
+            .filter((l) => l.trim() !== '')
+            .join(' ');
+        for (const t of u.ties) {
+            if (t.layer !== 'mod') {
+                inGame++;
+                continue;
+            }
+            const uri = uriOf(t.file);
+            if (uri === null) {
+                continue;
+            }
+            if (diagnostics.length >= LOG_DIAGNOSTICS_LIMIT) {
+                notShown++;
+                continue;
+            }
+            diagnostics.push({
+                uri,
+                range: t.range,
+                message: `${name} line ${String(u.line)}: ${text} (no message of the catalogue; the place it writes)`,
+                code: 'unmatched',
+                line: u.line,
+            });
         }
     }
     return { log: file, error: null, totals: report.totals, diagnostics, notShown, inGame };

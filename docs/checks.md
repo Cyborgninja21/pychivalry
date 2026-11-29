@@ -650,6 +650,32 @@ check with the same catalogue entry, is decided in items 11.2 and 11.3 from capt
 | `log/game-message` | warning | A line of the game's own error log that names a file and line of the mod | Game output: the game's error log for the build it ran | new (2.3.0's log analyser had no codes) | `log-game-message` (with a captured log) | 11.3 | clean catalogue (to match lines) | Not built: step 11 | Not built |
 | `log/unmatched-line` | information | A line of the log that cannot be tied to the mod; listed, never dropped | Advice | new | `log-unmatched-line` | 11.3 | none | Not built: step 11 | Not built |
 
+### Proposed from the game's log
+
+What the first capture of the planted-defect mod showed the game reporting at load that no
+pychivalry check finds ([game-log.md](game-log.md#which-planted-defects-the-game-reports-at-load)),
+each proposed here on the owner's word of 2026-11-28 ([decisions.md](decisions.md#log), decision
+214) and **not built**: a proposed row is the owner's to accept or refuse, and its code is not one
+pychivalry emits until it is built. Each cites the captured line, `<capture>/logs/<log>:<line>` in
+`fixtures/logs/captured/`, of the mod as that capture loaded it
+([fixtures/logs/loaded/](../fixtures/logs/README.md#the-mods-as-loaded)). The planted mod and its
+reference copy no longer write any of the three (decision 214).
+
+| Code | Severity | What it finds | Evidence | Replaces | Fixture pair | Item | Needs from the spec | State | Fix |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fields/missing-event-theme` | warning | An event that is shown (not `hidden = yes`) and has no `theme` | Catalogue `theme_missing_in_event_X` ("Theme missing in event '{}'"), the game's own output at load: `planted-defects/logs/error.log.gz:31` (`[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0004'`), `:32`, `:34`, `:48`, `:51`, `:57`, `:64` and `:70`, once for every shown event of the planted mod the game loaded, a hidden one never; the base game's own load writes it for none of its events (`base-game/logs/error.log`). Proposed a warning: the game logs it as an error, and shows the event all the same | new | `fields-missing-event-theme`, when built | Proposed (decision 214) | keyword roles: which events are shown (`hidden`, and the scope part D4 already reads for `structure/event-non-character-shown`); the themes are `common/event_themes`, which the index reads | Proposed, not built: the owner's to accept | Suggestion: A `theme` written after the description, from the themes the base game and the mod define. |
+| `fields/negative-amount` | error | An effect given a negative amount that the game refuses one for: `add_gold = -10` | Game output: `planted-defects/logs/error.log.gz:20` to `:22` (`Script system error!`, then `  Error: add_gold effect [ Negative value in: {}. {} ]`, then `  Script location: file: common/decisions/harvest_decisions.txt line: 51 (harvest_open_granaries_decision:effect)`), and the same at `:27`, `:37`, `:53` and `:60`, one for each negative `add_gold` of the mod's events and decisions. The catalogue holds the entry's first line, `script_system_error` ("Script system error!"), and not its detail. The base game never writes a negative `add_gold` and takes gold with `remove_short_term_gold` (944 times); `add_prestige` and `add_stress` take a negative amount (the base game writes them so 31 and 12 times; the capture reported none of the mod's negative `add_stress`). The third preview's release run has it in 100 of its 240 results (`records/scored/authoring.json`): every result of the six requests that ask to take gold "(`add_gold`)", and of the four built on the base mod `granary`, whose own `granary_pay_effect` writes `add_gold = -150` | new | `fields-negative-amount`, when built | Proposed (decision 214) | which effects refuse a negative amount, as data: the package documents `add_gold` as "adds gold to a character" and says nothing of the sign; a request to the spec work | Proposed, not built: the owner's to accept | Suggestion, once the package names it: the effect that takes the amount away, the amount made positive. |
+| `fields/value-where-block-expected` | error | An effect written with a value where the game takes only a block: `change_fervor = 5` | Game output: `planted-defects/logs/error.log.gz:44` to `:46` (`Script system error!`, then `  Error: change_fervor effect [ Expected opening bracket ]`, then `  Script location: file: events/harvest_events.txt line: 46 (harvest.0001:option)`), and `:65` to `:67` (`events/harvest_faith_events.txt line: 11`). The package documents `change_fervor = script value` (its `takes`: a value, from the game's script documentation and the executable), which the game's own reading contradicts; the base game writes `change_fervor` 158 times, every one a block with `value` and `desc` | new | `fields-value-where-block-expected`, when built | Proposed (decision 214) | the form each effect takes as the game reads it: `change_fervor`'s `takes` corrected, and any effect like it; a request to the spec work | Proposed, not built: the owner's to accept | Suggestion: The block form, the value written as its `value`. |
+
+**Also reported, with no row proposed**: the decisions' tooltip and confirmation keys, `Unrecognized
+loc key harvest_festival_decision_tooltip. harvest_festival_decision` and its `_confirm`
+(`planted-defects/logs/error.log.gz:17`, `:18`, `:24`, `:25`; catalogue
+`unrecognized_loc_key_X_X`). `localization/missing-key` already reads the keys the game builds
+from a record's name (the package's implicit keys) and warns on a row the package marks
+`required`; the package marks a decision's `<name>_tooltip` and `<name>_confirm` `unknown`, so it
+is silent. The capture is the evidence to send the spec work for those rows; no new code is
+needed.
+
 ## The inventory in numbers
 
 78 rows: 11 built in step 2, and 67 proposed; 79 with the row format 9 added,
@@ -662,6 +688,7 @@ format 9 unblocked (2026-11-25):
 | Built in part | 5 | `names/unknown-trigger` and `names/unknown-effect` (the iterator sub-cases wait on the owner), `fields/wrong-kind-of-value` (7 value groups of 9: block and word fire on correct mod script), `references/unknown-name` (the game-concept half waits for the package to define a concept's aliases, docs/decisions.md row 151), `graphics/missing-file` (13 fields of 8 folders; the rest wait on the spec work, decision 187) |
 | Retired | 12 | The provisional advice rows item 4.7's re-proof found firing on the base game, and `encoding/not-utf8` (decision 113) ([Retired codes](#retired-codes)) |
 | Not built yet | 2 | `log/game-message` and `log/unmatched-line` (step 11) |
+| Proposed | 3 | From the game's log, not built, the owner's to accept (decision 214): `fields/missing-event-theme`, `fields/negative-amount`, `fields/value-where-block-expected` ([Proposed from the game's log](#proposed-from-the-games-log)) |
 | Built, step 10 | 13 | The GUI parser's codes, `syntax/gui-*`, all advice at information ([Step 10: GUI syntax](#step-10-gui-syntax)) |
 | Built, step 8 | 17 | The `style/` family, added on the owner's word of 2026-11-23: nine rows on pychivalry's own formatting rules ([Formatting](#formatting-the-style-family)), one warning and eight hints; eight on its own best-practice rules ([Best practice](#best-practice-the-style-familys-best-practice-rules)), one warning and seven hints, `style/redundant-condition` built and `style/option-without-ai-weight` added since format 9 gave part D4 the roles they read, and `style/redundant-false-condition` added on the owner's word of 2026-11-25 (decision 158) |
 

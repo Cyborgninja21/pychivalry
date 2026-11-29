@@ -15,16 +15,22 @@
  * analysis machine is Windows, whose paths fold case). The added lines are kept, and each is read
  * against the catalogue (`analyzeLog`) to say which message it is.
  *
+ * **And the result's launch must have loaded** (decision 216): a launch that ended by itself or
+ * left a crash report adds no line because it stopped, not because the content is sound, so the
+ * grade does not hold on it. Which of the content's events files the game's event manager says it
+ * read (`Loaded [<n>] events from '<file>'`, in the result's `debug.log`) is listed beside it.
+ *
  * What the grade proves is "no new error at load that names the content's files"; whether the
  * game reports, at load, a defect in content that never runs is MVP.md's open question 2, which
- * the planted-defect capture answers (item 11.5): the measure is named for what that shows.
+ * the planted-defect capture answers (item 11.5): the measure is named for what that shows. The
+ * grade and both captures' summaries are written to `<out>/grade.json`.
  */
 
 import { analyzeLog, openSpec, type Spec } from '@pychivalry/core';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { capture, type CaptureRecord, type Start } from './capture.js';
+import { capture, type CaptureRecord, type Ended, type Start } from './capture.js';
 import { ownersWord, type LaunchCommand } from './guard.js';
 
 /** The command the in-game load is started by: its decision must name it (decision 205). */
@@ -65,10 +71,23 @@ export interface NamingLine {
     readonly messages: readonly string[];
 }
 
+/** How the result's launch went, as its capture recorded it. */
+export interface ResultLaunch {
+    readonly ended: Ended;
+    readonly exit_code: number | null;
+    /** How many crash reports it left. */
+    readonly crashes: number;
+}
+
 /** The in-game load grade of one result. */
 export interface LoadGrade {
-    /** True when the result's log adds no line naming one of its files. */
+    /**
+     * True when the result's log adds no line naming one of its files and its launch loaded: it
+     * did not end by itself and left no crash report.
+     */
     readonly held: boolean;
+    /** True when the result's launch neither ended by itself nor left a crash report. */
+    readonly loaded: boolean;
     readonly files: readonly string[];
     /** Per file: lines naming it in the base mod's log and in the result's, and how many more. */
     readonly counts: readonly {
@@ -79,6 +98,11 @@ export interface LoadGrade {
     }[];
     /** The result's lines naming a file the base mod's log names fewer times. */
     readonly added: readonly NamingLine[];
+    /**
+     * Each of the content's files in `events/`, with the line of the result's `debug.log` where the
+     * event manager says it read it, or null when it says nothing of it.
+     */
+    readonly events_loaded: readonly { readonly file: string; readonly line: number | null }[];
 }
 
 /** The lines of a log, as text: Windows line breaks and a byte-order mark set aside. */
@@ -104,6 +128,8 @@ export function inGameLoadGrade(
     without: Uint8Array,
     withContent: Uint8Array,
     files: readonly string[],
+    launch: ResultLaunch = { ended: 'quiet', exit_code: null, crashes: 0 },
+    debugLog: Uint8Array = new Uint8Array(),
 ): LoadGrade {
     const before = lines(without);
     const after = lines(withContent);
@@ -137,7 +163,22 @@ export function inGameLoadGrade(
             }
         });
     }
-    return { held: counts.every((c) => c.added === 0), files: [...files], counts, added };
+    const loaded = launch.ended !== 'exited' && launch.crashes === 0;
+    const debug = lines(debugLog);
+    const events_loaded = files
+        .filter((f) => f.startsWith('events/'))
+        .map((file) => {
+            const at = debug.findIndex((l) => /\]: Loaded\b/.test(l) && names(l, `'${file}'`));
+            return { file, line: at < 0 ? null : at + 1 };
+        });
+    return {
+        held: counts.every((c) => c.added === 0) && loaded,
+        loaded,
+        files: [...files],
+        counts,
+        added,
+        events_loaded,
+    };
 }
 
 export interface InGameLoadOptions {
@@ -156,6 +197,8 @@ export interface InGameLoadOptions {
     readonly quietSeconds?: number;
     readonly timeoutSeconds?: number;
     readonly pollMs?: number;
+    readonly crashQuietSeconds?: number;
+    readonly crashWaitSeconds?: number;
     readonly log?: (line: string) => void;
 }
 
@@ -179,6 +222,12 @@ export async function inGameLoad(options: InGameLoadOptions): Promise<{
         ...(options.quietSeconds === undefined ? {} : { quietSeconds: options.quietSeconds }),
         ...(options.timeoutSeconds === undefined ? {} : { timeoutSeconds: options.timeoutSeconds }),
         ...(options.pollMs === undefined ? {} : { pollMs: options.pollMs }),
+        ...(options.crashQuietSeconds === undefined
+            ? {}
+            : { crashQuietSeconds: options.crashQuietSeconds }),
+        ...(options.crashWaitSeconds === undefined
+            ? {}
+            : { crashWaitSeconds: options.crashWaitSeconds }),
         ...(options.log === undefined ? {} : { log: options.log }),
     };
     const without = await capture({
@@ -191,8 +240,8 @@ export async function inGameLoad(options: InGameLoadOptions): Promise<{
         mods: [options.resultDir],
         outDir: path.join(options.outDir, 'with'),
     });
-    const read = (dir: string): Uint8Array => {
-        const file = path.join(options.outDir, dir, 'logs', 'error.log');
+    const read = (dir: string, log = 'error.log'): Uint8Array => {
+        const file = path.join(options.outDir, dir, 'logs', log);
         return existsSync(file) ? readFileSync(file) : new Uint8Array();
     };
     const grade = inGameLoadGrade(
@@ -200,6 +249,37 @@ export async function inGameLoad(options: InGameLoadOptions): Promise<{
         read('without'),
         read('with'),
         contentFiles(options.baseDir, options.resultDir),
+        {
+            ended: withContent.ended,
+            exit_code: withContent.exit_code,
+            crashes: withContent.crashes.length,
+        },
+        read('with', 'debug.log'),
+    );
+    // What the harness brings home with the two capture folders (docs/game-log-capture.md, "What
+    // the harness runs"): the grade, and each launch as its record sums it up. No path.
+    const summary = (r: CaptureRecord) => ({
+        mods: r.mods.map((m) => m.name),
+        ended: r.ended,
+        seconds: r.seconds,
+        exit_code: r.exit_code,
+        crashes: r.crashes.map((c) => c.name),
+        reached: r.reached,
+    });
+    writeFileSync(
+        path.join(options.outDir, 'grade.json'),
+        `${JSON.stringify(
+            {
+                owners_word: withContent.owners_word,
+                game: withContent.game,
+                options: withContent.options,
+                without: summary(without),
+                with: summary(withContent),
+                grade,
+            },
+            null,
+            4,
+        )}\n`,
     );
     return { grade, without, with: withContent };
 }
