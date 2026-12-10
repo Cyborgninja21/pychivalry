@@ -1,0 +1,17 @@
+{
+    "findings": [
+        {
+            "file": "events/fixture_events.txt",
+            "line": 11,
+            "column": 13,
+            "code": "fields/value-where-block-expected",
+            "severity": "error",
+            "message": "The game takes the effect 'change_fervor' only as a block, and reports a value written instead at load ('Expected opening bracket'); it is given 5.",
+            "data": {
+                "effect": "change_fervor",
+                "value": "5",
+                "value_key": "value"
+            }
+        }
+    ]
+}

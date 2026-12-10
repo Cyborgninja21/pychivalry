@@ -1,0 +1,225 @@
+{
+    "$comment": "Facts three checks need that the spec package does not give, each proven by the game itself: a line of a captured game log (fixtures/logs/captured/, the capture, its log and the line, counted from 1, with the line's text as the game wrote it) and, where it says what the base game does, the base game's own files. Read by fields/missing-event-theme, fields/negative-amount and fields/value-where-block-expected (packages/core/src/check/log-evidence.ts); every entry is held to its log line and to the mod as that capture loaded it (fixtures/logs/loaded/) by log-evidence.test.ts, and its base-game counts by the same test where CK3_GAME_PATH is set. An effect or a kind of event is listed only where a line proves it: the rest is asked of the spec work (docs/decisions.md). Kept here, beside the checks, because the core reads it at run time and ships with no dependency (docs/decisions.md, Awaiting confirmation).",
+    "format": 1,
+    "game": "1.21.0.3",
+    "missing_event_theme": {
+        "about": "Which kinds of event the game reports at load when one is shown (not hidden) and has no theme: its message theme_missing_in_event_X, 'Theme missing in event '{}''. A kind is an event's type, part D4's keyword with the role selects_kind.",
+        "default_kind": {
+            "kind": "character_event",
+            "evidence": [
+                {
+                    "game_file": "events/_events.info",
+                    "line": 11,
+                    "text": "\ttype = character_event/letter_event/court_event/activity_event # Optional, defaults to character_event"
+                },
+                {
+                    "capture": "planted-defects",
+                    "log": "logs/error.log.gz",
+                    "line": 70,
+                    "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0010'",
+                    "loaded": "events/harvest_faith_events.txt",
+                    "loaded_line": 4,
+                    "event": "harvest.0010",
+                    "says": "an event written with no type is reported as a character event is"
+                }
+            ]
+        },
+        "needs_theme": [
+            {
+                "kind": "character_event",
+                "evidence": [
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 31,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0004'",
+                        "loaded": "events/harvest_court_events.txt",
+                        "loaded_line": 4,
+                        "event": "harvest.0004"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 32,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0002'",
+                        "loaded": "events/harvest_court_events.txt",
+                        "loaded_line": 36,
+                        "event": "harvest.0002"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 34,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0013'",
+                        "loaded": "events/harvest_court_events.txt",
+                        "loaded_line": 47,
+                        "event": "harvest.0013"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 48,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0001'",
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 4,
+                        "event": "harvest.0001"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 51,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0002'",
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 51,
+                        "event": "harvest.0002"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 57,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest.0003'",
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 76,
+                        "event": "harvest.0003"
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 64,
+                        "text": "[16:38:08][E][event.cpp:383]: Theme missing in event 'harvest_market.0001'",
+                        "loaded": "events/harvest_market_events.txt",
+                        "loaded_line": 4,
+                        "event": "harvest_market.0001"
+                    }
+                ]
+            }
+        ],
+        "needs_no_theme": [
+            {
+                "kind": "letter_event",
+                "evidence": [
+                    {
+                        "base_game": "events",
+                        "says": "every shown letter event of the base game is written without a theme",
+                        "shown_without_theme": 705
+                    },
+                    {
+                        "capture": "base-game",
+                        "log": "logs/error.log",
+                        "lines": 275,
+                        "absent": "Theme missing in event",
+                        "says": "the base game's own load reports no event's theme, and it read every events file (its debug.log names 610 'Loaded [n] events from' them, among them events/witch_events.txt and events/pregnancy_events.txt, whose letter events have none)"
+                    }
+                ]
+            }
+        ],
+        "not_judged": [
+            {
+                "kind": "court_event",
+                "why": "No capture shows one without a theme: the base game writes a theme in every one it shows (193), so whether the game reports one without it is not known."
+            },
+            {
+                "kind": "activity_event",
+                "why": "No capture shows one without a theme: the base game writes a theme in every one it shows (1,573), so whether the game reports one without it is not known."
+            }
+        ]
+    },
+    "negative_amount": {
+        "about": "The effects the game refuses a negative amount for at load: its script system's 'Script system error!' (script_system_error), then '<effect> effect [ Negative value in: {}. {} ]', then the place. The catalogue holds the first line and not the detail.",
+        "effects": [
+            {
+                "effect": "add_gold",
+                "evidence": [
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 21,
+                        "text": "  Error: add_gold effect [ Negative value in: {}. {} ]",
+                        "place_line": 22,
+                        "loaded": "common/decisions/harvest_decisions.txt",
+                        "loaded_line": 51
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 28,
+                        "text": "  Error: add_gold effect [ Negative value in: {}. {} ]",
+                        "place_line": 29,
+                        "loaded": "events/harvest_court_events.txt",
+                        "loaded_line": 30
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 38,
+                        "text": "  Error: add_gold effect [ Negative value in: {}. {} ]",
+                        "place_line": 39,
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 37
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 54,
+                        "text": "  Error: add_gold effect [ Negative value in: {}. {} ]",
+                        "place_line": 55,
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 89
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 61,
+                        "text": "  Error: add_gold effect [ Negative value in: {}. {} ]",
+                        "place_line": 62,
+                        "loaded": "events/harvest_market_events.txt",
+                        "loaded_line": 17
+                    }
+                ],
+                "base_game": {
+                    "says": "the base game never writes a negative amount for it",
+                    "negative": 0
+                },
+                "instead": {
+                    "effect": "remove_short_term_gold",
+                    "says": "how the base game takes gold away: written with a positive amount, never a negative add_gold; the spec package documents it as removing gold 'from AI's short term budget first, then rest', which add_gold does not say, so the two are not shown to be the same and the fix is a suggestion",
+                    "base_game_uses": 944
+                }
+            }
+        ]
+    },
+    "block_only": {
+        "about": "The effects the game takes only as a block at load: a value given instead is its script system's 'Script system error!', then '<effect> effect [ Expected opening bracket ]' (the catalogue's expected_opening_bracket), then the place.",
+        "effects": [
+            {
+                "effect": "change_fervor",
+                "evidence": [
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 45,
+                        "text": "  Error: change_fervor effect [ Expected opening bracket ]",
+                        "place_line": 46,
+                        "loaded": "events/harvest_events.txt",
+                        "loaded_line": 46
+                    },
+                    {
+                        "capture": "planted-defects",
+                        "log": "logs/error.log.gz",
+                        "line": 66,
+                        "text": "  Error: change_fervor effect [ Expected opening bracket ]",
+                        "place_line": 67,
+                        "loaded": "events/harvest_faith_events.txt",
+                        "loaded_line": 11
+                    }
+                ],
+                "base_game": {
+                    "says": "the base game writes it only as a block, with the amount as its value and a desc beside it",
+                    "uses": 159,
+                    "blocks": 159
+                },
+                "value_key": "value"
+            }
+        ]
+    }
+}

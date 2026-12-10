@@ -4,6 +4,20 @@
             "file": "events/fixture_events.txt",
             "line": 3,
             "column": 1,
+            "code": "fields/missing-event-theme",
+            "severity": "warning",
+            "message": "Theme missing in event 'fixture.0001'",
+            "data": {
+                "event": "fixture.0001",
+                "kind": "character_event",
+                "theme_key": "theme",
+                "kinds_judged": ["character_event"]
+            }
+        },
+        {
+            "file": "events/fixture_events.txt",
+            "line": 3,
+            "column": 1,
             "code": "structure/event-empty",
             "severity": "information",
             "message": "The event 'fixture.0001' is empty.",

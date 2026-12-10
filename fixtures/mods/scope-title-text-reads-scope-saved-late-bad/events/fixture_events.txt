@@ -12,6 +12,7 @@ fixture.0001 = {
 		}
 	}
 	desc = fixture.0001.desc
+	theme = diplomacy
 	immediate = {
 		random_courtier = { save_scope_as = fixture_host }
 	}

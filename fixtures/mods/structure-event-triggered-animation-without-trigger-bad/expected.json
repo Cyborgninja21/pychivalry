@@ -2,7 +2,7 @@
     "findings": [
         {
             "file": "events/fixture_events.txt",
-            "line": 10,
+            "line": 11,
             "column": 3,
             "code": "structure/event-triggered-animation-without-trigger",
             "severity": "information",

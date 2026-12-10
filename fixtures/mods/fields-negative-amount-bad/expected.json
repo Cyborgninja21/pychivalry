@@ -1,0 +1,30 @@
+{
+    "findings": [
+        {
+            "file": "common/scripted_effects/fixture_effects.txt",
+            "line": 3,
+            "column": 2,
+            "code": "fields/negative-amount",
+            "severity": "error",
+            "message": "The game refuses a negative amount for the effect 'add_gold' at load ('Negative value'); it is given -15.",
+            "data": {
+                "effect": "add_gold",
+                "amount": "-15",
+                "base_game_writes": "remove_short_term_gold"
+            }
+        },
+        {
+            "file": "events/fixture_events.txt",
+            "line": 11,
+            "column": 3,
+            "code": "fields/negative-amount",
+            "severity": "error",
+            "message": "The game refuses a negative amount for the effect 'add_gold' at load ('Negative value'); it is given -50.",
+            "data": {
+                "effect": "add_gold",
+                "amount": "-50",
+                "base_game_writes": "remove_short_term_gold"
+            }
+        }
+    ]
+}

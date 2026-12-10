@@ -32,6 +32,9 @@ export type CheckCode =
     | 'fields/bare-value-in-record'
     | 'fields/missing-required-field'
     | 'fields/wrong-kind-of-value'
+    | 'fields/missing-event-theme'
+    | 'fields/negative-amount'
+    | 'fields/value-where-block-expected'
     | 'references/unknown-key'
     | 'structure/event-undeclared-namespace'
     | 'structure/range-min-above-max'
@@ -212,6 +215,32 @@ export const CHECK_KINDS: Readonly<Record<CheckCode, CheckKind>> = {
         slots: ['value', 'value', 'value'],
         description: 'A value of another kind than the field takes.',
         text: "The value '%s' is %s; the base game writes only %s in this field.",
+    },
+    'fields/missing-event-theme': {
+        severity: 'warning',
+        catalogue: 'theme_missing_in_event_X',
+        slots: ['value'],
+        description:
+            'A shown event of a kind the game reports without a theme (a character event) that writes no theme.',
+    },
+    'fields/negative-amount': {
+        severity: 'error',
+        catalogue: null,
+        gameOutput:
+            "the game's error log at load: 'Script system error!', then '<effect> effect [ Negative value in: ... ]' and the place (fixtures/logs/captured/planted-defects/logs/error.log.gz:20 to :22, and four more; the effects in packages/core/src/check/log-evidence.json)",
+        slots: ['value', 'value'],
+        description:
+            'An effect given a negative amount, written as a number, that the game refuses at load.',
+        text: "The game refuses a negative amount for the effect '%s' at load ('Negative value'); it is given %s.",
+    },
+    'fields/value-where-block-expected': {
+        severity: 'error',
+        catalogue: null,
+        gameOutput:
+            "the game's error log at load: 'Script system error!', then '<effect> effect [ Expected opening bracket ]' and the place (fixtures/logs/captured/planted-defects/logs/error.log.gz:44 to :46 and :65 to :67; the effects in packages/core/src/check/log-evidence.json)",
+        slots: ['value', 'value'],
+        description: 'An effect written with a value where the game takes only a block.',
+        text: "The game takes the effect '%s' only as a block, and reports a value written instead at load ('Expected opening bracket'); it is given %s.",
     },
     'references/unknown-key': {
         severity: 'warning',

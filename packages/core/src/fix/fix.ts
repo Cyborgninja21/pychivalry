@@ -57,6 +57,9 @@ export const MAX_FIX_ALTERNATIVES = 5;
  * - `keyword-roles`: part D4's roles of the spec package: a condition that always holds changes
  *   nothing in a block whose `child_always_true` is `neutral` while another child remains, and
  *   one that always fails nothing in a block whose `child_always_false` is.
+ * - `log-evidence`: the evidence data of the checks proven from the game's own log
+ *   (`check/log-evidence.json`): what the base game writes in place of an effect the game
+ *   refuses as written, each with its count in the base game.
  * - `iterator-kinds`: part D8 of the spec package and the table `iterator_params`: an iterator
  *   whose kind is a condition asks, with its body empty, for at least one item, which its own
  *   parameter for how many must match writes out (`style/empty-block`).
@@ -76,7 +79,8 @@ export type FixBasis =
     | 'windows-1252'
     | 'field-order'
     | 'keyword-roles'
-    | 'iterator-kinds';
+    | 'iterator-kinds'
+    | 'log-evidence';
 
 /** One edit: a span of a file replaced with new text. */
 export interface FixEdit {

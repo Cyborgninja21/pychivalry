@@ -13,5 +13,6 @@ fixture.0001 = {
 			desc = fixture.0001.desc
 		}
 	}
+	theme = diplomacy
 	option = { name = fixture.0001.a }
 }
