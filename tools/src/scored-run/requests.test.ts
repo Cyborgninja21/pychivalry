@@ -17,10 +17,13 @@ import { test } from 'node:test';
 import { folderTableFromSpec, formatKindOf, formatText } from '@pychivalry/core';
 import { tempDir } from '../testing.js';
 import {
+    BASE_FAULTS,
     checkOver,
     committedDrafts,
     DRAFTS_DIR,
     exampleResult,
+    GOLD_TAKEN_WITH_ADD_GOLD,
+    keptFault,
     root,
     spec,
 } from './authoring-testing.js';
@@ -266,27 +269,55 @@ test('a retired id is never used again, and the requests the first run named and
     ]);
 });
 
-test('each base mod is in the format, and the checker reports nothing on it', (t) => {
+test('each base mod is in the format, and the checker reports on it only the faults decision 217 keeps', (t) => {
     for (const base of [...new Set(list.requests.map((r) => r.base))]) {
         const dir = baseDir(root, base);
+        // Since decision 219, banquet and granary each draw what BASE_FAULTS lists, and no more.
         assert.deepEqual(
-            checkOver(t, dir).findings.map((f) => `${f.file} ${f.code}`),
-            [],
+            checkOver(t, dir).findings.map(
+                (f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`,
+            ),
+            [...(BASE_FAULTS[base] ?? [])],
             base,
         );
     }
+    assert.deepEqual(Object.keys(BASE_FAULTS).sort(), ['banquet', 'granary']);
 });
 
-test('every request can be met: its example result meets every expectation, and the checker reports nothing on it', (t) => {
+test('the requests that ask for gold taken with add_gold are the ones GOLD_TAKEN_WITH_ADD_GOLD lists', () => {
+    assert.deepEqual(
+        list.requests
+            .filter((r) => /takes \d+ gold from the \w+ \(`add_gold`\)/.test(r.request))
+            .map((r) => r.id)
+            .sort(),
+        [...GOLD_TAKEN_WITH_ADD_GOLD].sort(),
+    );
+});
+
+test('every request can be met: its example result meets every expectation, and the checker reports nothing on it but what the request list keeps', (t) => {
+    let gold = 0;
     for (const request of list.requests) {
         const mod = exampleResult(t, request);
-        // Hints included: every option has its AI weight since decision 160.
+        // Hints included: every option has its AI weight since decision 160. What the request
+        // list itself brings is kept (decision 217): its base's faults, and the negative
+        // add_gold a request asks for, which no result can avoid and meet its expectations.
         const check = checkOver(t, mod);
+        const found = check.findings.map((f) => ({
+            at: `${f.file}:${String(f.range.start.line + 1)} ${f.code}`,
+            kept: keptFault(request, f.file, f.range.start.line + 1, f.code),
+        }));
         assert.deepEqual(
-            check.findings.map((f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`),
+            found.filter((f) => !f.kept).map((f) => f.at),
             [],
             request.id,
         );
+        if (GOLD_TAKEN_WITH_ADD_GOLD.includes(request.id)) {
+            assert.ok(
+                found.some((f) => f.kept && f.at.endsWith(' fields/negative-amount')),
+                `${request.id}: its example takes the gold with a negative add_gold`,
+            );
+            gold++;
+        }
         const results = checkExpectations(
             { index: check.index, modDir: mod, givenDir: baseDir(root, request.base) },
             request.expect,
@@ -297,6 +328,7 @@ test('every request can be met: its example result meets every expectation, and 
             request.id,
         );
     }
+    assert.equal(gold, 6);
     // No example exists for a request the list does not hold.
     assert.deepEqual(
         readdirSync(path.join(root, REQUESTS_DIR, 'examples')).sort(),
@@ -327,9 +359,11 @@ test("each expert request's first draft fails the code-checked side, for the rea
         const check = checkOver(t, mod);
         // Exactly the errors and warnings given, and nothing of the `style/` family: a draft is
         // in the format, so that what fails it is the mistake and nothing else.
+        // What the request list itself brings is left out (decision 217, `keptFault`).
         assert.deepEqual(
             check.findings
                 .filter((f) => f.severity === 'error' || f.severity === 'warning')
+                .filter((f) => !keptFault(request, f.file, f.range.start.line + 1, f.code))
                 .map((f) => `${f.severity} ${f.code}`)
                 .sort(),
             [...draft.checker].sort(),

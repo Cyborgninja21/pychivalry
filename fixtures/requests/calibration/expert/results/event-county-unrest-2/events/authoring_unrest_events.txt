@@ -5,7 +5,7 @@ authoring_unrest.0001 = {
 	type = character_event
 	title = authoring_unrest.0001.t
 	desc = authoring_unrest.0001.desc
-
+	theme = realm
 	trigger = {
 		is_ruler = yes
 		any_sub_realm_county = { popular_opinion < -20 }

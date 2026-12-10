@@ -5,7 +5,7 @@ authoring_envoy.0001 = {
 	type = character_event
 	title = authoring_envoy.0001.t
 	desc = authoring_envoy.0001.desc
-
+	theme = diplomacy
 	trigger = { authoring_envoy_host_trigger = yes }
 
 	option = {
@@ -26,7 +26,7 @@ authoring_envoy.0002 = {
 	type = character_event
 	title = authoring_envoy.0002.t
 	desc = authoring_envoy.0002.desc
-
+	theme = diplomacy
 	option = {
 		name = authoring_envoy.0002.a
 		authoring_envoy_gift_effect = yes

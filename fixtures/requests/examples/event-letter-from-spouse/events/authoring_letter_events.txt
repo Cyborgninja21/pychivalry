@@ -5,7 +5,7 @@ authoring_letter.0001 = {
 	type = character_event
 	title = authoring_letter.0001.t
 	desc = authoring_letter.0001.desc
-
+	theme = family
 	trigger = {
 		is_ruler = yes
 		is_married = yes
@@ -26,7 +26,7 @@ authoring_letter.0002 = {
 	type = character_event
 	title = authoring_letter.0002.t
 	desc = authoring_letter.0002.desc
-
+	theme = family
 	option = {
 		name = authoring_letter.0002.a
 		ai_chance = { base = 50 }

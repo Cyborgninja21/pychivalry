@@ -899,18 +899,36 @@ test('a base mod the checker faults over the installed game stops the run before
             ),
         (e: unknown) =>
             e instanceof CommandError &&
-            /a base mod is not clean over the installed game, so no test session was started:\n {2}banquet: definitions\/clash at events\/banquet_events\.txt:4: Duplicated event ID banquet\.0001/.test(
-                e.message,
+            e.message.startsWith(
+                'a base mod is not clean over the installed game, so no test session was started:\n',
+            ) &&
+            e.message.includes(
+                '\n  banquet: definitions/clash at events/banquet_events.txt:4: Duplicated event ID banquet.0001',
             ),
     );
     assert.ok(!existsSync(argvFile), 'Claude Code was never started');
     assert.ok(!existsSync(recordFile), 'no record was written');
-    // Over the empty game the same bases are clean, and the run goes on.
+    // Since decision 219 the banquet base draws a fault of its own over any game, its shown event
+    // without a theme, kept as the release run had it (decision 217): the run refuses it over the
+    // empty game too, and goes on with a request whose base is clean.
+    assert.throws(
+        () =>
+            run(t, {
+                SCORED_REQUESTS: 'trigger-banquet-guest',
+                FAKE_CLAUDE_ARGV: argvFile,
+            }),
+        (e: unknown) =>
+            e instanceof CommandError &&
+            e.message.endsWith(
+                "\n  banquet: fields/missing-event-theme at events/banquet_events.txt:4: Theme missing in event 'banquet.0001'",
+            ),
+    );
+    assert.ok(!existsSync(argvFile), 'Claude Code was never started');
     const { record } = run(t, {
-        SCORED_REQUESTS: 'effect-reward,trigger-banquet-guest',
+        SCORED_REQUESTS: 'effect-reward',
         FAKE_CLAUDE_APPLY: exampleDir('effect-reward'),
     });
-    assert.equal(record.results.trials.length, 2);
+    assert.equal(record.results.trials.length, 1);
 });
 
 test("an authoring session's arguments: the agent-use flags, file writing and skills, and no switch that turns the skills off", () => {
