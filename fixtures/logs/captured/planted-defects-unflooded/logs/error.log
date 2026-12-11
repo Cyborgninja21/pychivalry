@@ -1,0 +1,340 @@
+[20:30:44][E][pdx_data_localize.cpp:205]: Loc key `harvest.0001.desc`: Unexpected extra `[` at position 51 - file `localization/english/harvest_l_english.yml`
+[20:31:10][E][pdx_persistent_reader.cpp:216]: Error: "No equals following variable name: , near line: 2 (expanded from file:  line: 0)" in file: "common/script_values/harvest_values.txt" near line: 15
+[20:31:12][E][jomini_script_argument.cpp:27]: Missing closing bracket in common/scripted_triggers/harvest_triggers.txt starting at line 20
+[20:31:14][E][jomini_script_argument.cpp:27]: Missing closing bracket in common/scripted_effects/harvest_reward_effects.txt starting at line 7
+[20:31:15][E][pdx_persistent_reader.cpp:216]: Error: "Unexpected token: ai_check_inteval, near line: 5" in file: "common/decisions/harvest_decisions.txt" near line: 5
+[20:31:15][E][jomini_trigger.cpp:786]: Inconsistent trigger scopes (character vs. landed_title) in file: common/decisions/harvest_decisions.txt line: 9 (harvest_festival_decision:is_shown)
+[20:31:15][E][jomini_eventtarget.cpp:306]: Invalid scope types for event target link, link: holder at file: common/decisions/harvest_decisions.txt line: 15 (harvest_festival_decision:is_valid)
+[20:31:15][E][jomini_dynamicdescription.cpp:453]: Unrecognized loc key harvest_festival_decision_tooltip. harvest_festival_decision
+[20:31:15][E][jomini_dynamicdescription.cpp:453]: Unrecognized loc key harvest_festival_decision_confirm. harvest_festival_decision
+[20:31:15][E][decision_type.cpp:250]: harvest_festival_decision has 'ai_check_interval'/'ai_check_interval_by_tier' that's negative or unset. Setting to 0 instead
+[20:31:15][E][jomini_dynamicdescription.cpp:453]: Unrecognized loc key harvest_open_granaries_decision_tooltip. harvest_open_granaries_decision
+[20:31:15][E][jomini_dynamicdescription.cpp:453]: Unrecognized loc key harvest_open_granaries_decision_confirm. harvest_open_granaries_decision
+[20:31:18][E][pdx_persistent_reader.cpp:216]: Error: "Modifier type 'monthly_piety' cannot be used in a 'county' modifier: 0.1, near line: 18" in file: "common/culture/traditions/harvest_traditions.txt" near line: 18
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: is_imprisonned, near line: 11" in file: "events/harvest_events.txt" near line: 12
+[20:31:19][E][jomini_effect.cpp:790]: Inconsistent effect scopes (character vs. landed_title) infile: events/harvest_events.txt line: 17 (harvest.0001:immediate)
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: ruler_feast_gift_effect, near line: 38" in file: "events/harvest_events.txt" near line: 38
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: harvest_give_alms_effect, near line: 39" in file: "events/harvest_events.txt" near line: 39
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: add_piety_experiance, near line: 45" in file: "events/harvest_events.txt" near line: 45
+[20:31:19][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link 'primary_spose' at file: events/harvest_events.txt line: 63 (harvest.0002:trigger)
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: root.primary_spose, near line: 63" in file: "events/harvest_events.txt" near line: 65
+[20:31:19][E][pdx_persistent_reader.cpp:216]: Error: "Unknown trigger: harvest_can_attend, near line: 87" in file: "events/harvest_events.txt" near line: 88
+[20:31:19][E][jomini_eventmanager.cpp:601]: Namespace 'harvst' used in event 'harvst.0004' (file: events/harvest_events.txt) is not defined in this file - it might not load properly.
+[20:31:19][E][jomini_eventmanager.cpp:116]: 'harvst.0004' does not have a valid namespace
+[20:31:19][E][jomini_script_system.cpp:307]: Script system error!
+  Error: add_gold effect [ Negative value in: {}. {} ]
+  Script location: file: events/harvest_court_events.txt line: 30 (harvest.0004:option)
+
+[20:31:19][E][jomini_dynamicdescription.cpp:453]: Unrecognized loc key harvest.0013.desc. file: events/harvest_court_events.txt line: 51 (harvest.0013)
+[20:31:20][E][event.cpp:341]: Error in event 'harvest.0010'. Non-character events must be hidden, or be narrative events
+[20:31:20][E][event.cpp:383]: Theme missing in event 'harvest.0010'
+[20:31:20][E][jomini_effect.cpp:790]: Inconsistent effect scopes (character vs. faith) infile: events/harvest_faith_events.txt line: 44 (harvest.0011:option)
+[20:31:20][E][jomini_script_system.cpp:307]: Script system error!
+  Error: change_fervor effect [ Expected opening bracket ]
+  Script location: file: events/harvest_faith_events.txt line: 61 (harvest.0014:immediate)
+
+[20:31:23][E][jomini_eventmanager.cpp:453]: Duplicated event ID harvest.0002 with the same override priority 0 found:
+	Location A: file: events/harvest_court_events.txt line: 36 (harvest.0002)
+	Location B: file: events/harvest_events.txt line: 56 (harvest.0002)
+	If this is intentional for modding, make sure you give one definition a higher id_override_priority.
+[20:31:24][E][jomini_onaction.cpp:217]: OnAction harvest_festival_pulse is trying to add unknown random event with ID [harvest.0012] at: file: common/on_action/harvest_on_actions.txt line: 6 (harvest_festival_pulse)
+[20:31:24][E][jomini_eventmanager.cpp:116]: 'harvst.0004' does not have a valid namespace
+[20:31:31][E][jomini_scriptvalue.cpp:1748]: Unexpected operator '' for math entry '100' at file: common/script_values/harvest_values.txt line: 5 (harvest_yield_value)
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "No equals following variable name: , near line: 2 (expanded from file:  line: 0)" in file: "common/script_values/harvest_values.txt" near line: 5
+[20:31:31][E][jomini_scriptvalue.cpp:1748]: Unexpected operator '' for math entry '-10' at file: common/script_values/harvest_values.txt line: 8 (harvest_yield_value)
+[20:31:31][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link '@harvest_bonus' at file: common/script_values/harvest_values.txt line: 12 (harvest_yield_value)
+[20:31:31][E][jomini_scriptvalue.h:686]: Cannot read [@harvest_bonus] as a script value
+[20:31:31][E][jomini_scriptvalue.h:432]: Badly read script value @harvest_bonus at file: common/script_values/harvest_values.txt line: 12 (harvest_yield_value:add)
+[20:31:31][E][character_interaction_category.cpp:89]: Invalid or undefined index for character interaction category 'interaction_category_harvest_market'
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Failed to read key reference: default_cfp_fullplate_helmets: default_cfp_fullplate_helmets, near line: 3
+Failed to read key reference: default_cfp_trait_accessories: default_cfp_trait_accessories, near line: 3
+Failed to read key reference: default_cfp_fantasy: default_cfp_fantasy, near line: 3
+Failed to read key reference: default_cfp_artifacts: default_cfp_artifacts, near line: 3
+Failed to read key reference: default_epe_fullface_helmets: default_epe_fullface_helmets, near line: 3
+Failed to read key reference: default_epe_makeup: default_epe_makeup, near line: 3
+Failed to read key reference: default_epe_inbred: default_epe_inbred, near line: 3
+Failed to read key reference: default_epe_clothes_sickness: default_epe_clothes_sickness, near line: 3
+Failed to read key reference: agot_vanilla_balding: agot_vanilla_balding, near line: 3
+Failed to read key reference: default_epe_ruler_designer_cloth: default_epe_ruler_designer_cloth, near line: 3
+Failed to read key reference: disaster_no_legitimacy_disasters: disaster_no_legitimacy_disasters, near line: 3
+Failed to read key reference: disaster_more_disasters: disaster_more_disasters, near line: 3
+Failed to read key reference: RICE_intro_event_on: RICE_intro_event_on, near line: 3
+Failed to read key reference: RICE_historical_context_on: RICE_historical_context_on, near line: 3
+Failed to read key reference: RICE_music_default: RICE_music_default, near line: 3
+Failed to read key reference: RICE_new_characters_default: RICE_new_characters_default, near line: 3
+Failed to read key reference: RICE_event_frequency_default: RICE_event_frequency_default, near line: 3
+Failed to read key reference: RICE_courtier_spawn_frequency_default: RICE_courtier_spawn_frequency_default, near line: 3
+Failed to read key reference: RICE_normandy_rollo_default: RICE_normandy_rollo_default, near line: 3
+Failed to read key reference: RICE_tuareg_emergence_default: RICE_tuareg_emergence_default, near line: 3
+Failed to read key reference: RICE_yazidi_emergence_default: RICE_yazidi_emergence_default, near line: 3
+Failed to read key reference: RICE_yarsani_emergence_default: RICE_yarsani_emergence_default, near line: 3
+Failed to read key reference: RICE_afro_roman_counties_default: RICE_afro_roman_counties_default, near line: 3
+Failed to read key reference: RICE_easter_egg_characters_default: RICE_easter_egg_characters_default, near line: 3
+Failed to read key reference: RICE_warning_events_default: RICE_warning_events_default, near line: 3
+Failed to read key reference: RICE_adventurers_default: RICE_adventurers_default, near line: 3
+Failed to read key reference: RICE_rus_emergence_default: RICE_rus_emergence_default, near line: 3
+Failed to read key reference: RICE_struggle_greenland_toggle_on: RICE_struggle_greenland_toggle_on, near line: 3
+Failed to read key reference: RICE_struggle_normandy_toggle_on: RICE_struggle_normandy_toggle_on, near line: 3
+Failed to read key reference: RICE_struggle_sri_lanka_toggle_on: RICE_struggle_sri_lanka_toggle_on, near line: 3
+Failed to read key reference: RICE_struggle_sicily_toggle_on: RICE_struggle_sicily_toggle_on, near line: 3
+Failed to read key reference: RICE_greenland_difficulty_default: RICE_greenland_difficulty_default, near line: 3
+Failed to read key reference: RICE_vinland_difficulty_default: RICE_vinland_difficulty_default, near line: 3
+Failed to read key reference: RICE_greenland_costs_default: RICE_greenland_costs_default, near line: 3
+Failed to read key reference: RICE_vinland_costs_default: RICE_vinland_costs_default, near line: 3
+Failed to read key reference: RICE_native_american_default: RICE_native_american_default, near line: 3
+Failed to read key reference: RICE_sri_lanka_difficulty_default: RICE_sri_lanka_difficulty_default, near line: 3
+Failed to read key reference: RICE_sri_lanka_starting_prominence_default: RICE_sri_lanka_starting_prominence_default, near line: 3
+Failed to read key reference: RICE_sri_lanka_starting_phase_historical: RICE_sri_lanka_starting_phase_historical, near line: 3
+Failed to read key reference: VIET_balanced_events: VIET_balanced_events, near line: 3
+Failed to read key reference: VIET_normal_universe_events: VIET_normal_universe_events, near line: 3
+Failed to read key reference: VIET_historical_context_on: VIET_historical_context_on, near line: 3
+Failed to read key reference: VIET_resource_default: VIET_resource_default, near line: 3
+Failed to read key reference: VIET_event_frequency_default: VIET_event_frequency_default, near line: 3
+Failed to read key reference: VIET_clutter_artifacts_default: VIET_clutter_artifacts_default, near line: 3
+Failed to read key reference: carn_sex_interaction_enabled: carn_sex_interaction_enabled, near line: 3
+Failed to read key reference: carn_arousal_stress_enabled: carn_arousal_stress_enabled, near line: 3
+Failed to read key reference: carn_slavery_content_enabled: carn_slavery_content_enabled, near line: 3
+Failed to read key reference: carn_slavery_default_religious_doctrine_full_historical: carn_slavery_default_religious_doctrine_full_historical, near line: 3
+Failed to read key reference: carn_prostitution_content_female_only: carn_prostitution_content_female_only, near line: 3
+Failed to read key reference: carn_prostitution_default_religious_doctrine_full_historical: carn_prostitution_default_religious_doctrine_full_historical, near line: 3
+Failed to read key reference: carn_dt_enabled: carn_dt_enabled, near line: 3
+Failed to read key reference: carn_dt_trait_names_default: carn_dt_trait_names_default, near line: 3
+Failed to read key reference: carn_dt_dick_small_bad: carn_dt_dick_small_bad, near line: 3
+Failed to read key reference: carn_dt_dick_big_good: carn_dt_dick_big_good, near line: 3
+Failed to read key reference: carn_dt_tits_small_bad: carn_dt_tits_small_bad, near line: 3
+Failed to read key reference: carn_dt_tits_big_good: carn_dt_tits_big_good, near line: 3
+Failed to read key reference: carn_futa_content_rare: carn_futa_content_rare, near line: 3
+Failed to read key reference: carn_futa_trait_name_futa: carn_futa_trait_name_futa, near line: 3
+Failed to read key reference: carn_futa_trait_inheritance_enabled: carn_futa_trait_inheritance_enabled, near line: 3
+Failed to read key reference: carn_lactation_female_only: carn_lactation_female_only, near line: 3
+Failed to read key reference: carn_std_enabled: carn_std_enabled, near line: 3
+Failed to read key reference: carn_pregnancy_complications_default: carn_pregnancy_complications_default, near line: 3
+Failed to read key reference: carn_birth_control_any_gender: carn_birth_control_any_gender, near line: 3
+Failed to read key reference: carn_fetishes_enabled: carn_fetishes_enabled, near line: 3
+Failed to read key reference: carn_content_consent_noncon: carn_content_consent_noncon, near line: 3
+Failed to read key reference: carn_content_anal_enabled: carn_content_anal_enabled, near line: 3
+Failed to read key reference: carn_content_painful_enabled: carn_content_painful_enabled, near line: 3
+Failed to read key reference: carn_content_bestiality_enabled: carn_content_bestiality_enabled, near line: 3
+Failed to read key reference: carn_content_watersports_enabled: carn_content_watersports_enabled, near line: 3
+Failed to read key reference: carn_content_scat_enabled: carn_content_scat_enabled, near line: 3
+Failed to read key reference: carn_content_gore_enabled: carn_content_gore_enabled, near line: 3
+Failed to read key reference: carnx_improved_vls_decision_enabled: carnx_improved_vls_decision_enabled, near line: 3
+Failed to read key reference: carnx_slave_market_holdings_all_10: carnx_slave_market_holdings_all_10, near line: 3
+Failed to read key reference: carnx_market_event_frequency_player_3y: carnx_market_event_frequency_player_3y, near line: 3
+Failed to read key reference: carnx_valid_trading_partners_within_trading_range: carnx_valid_trading_partners_within_trading_range, near line: 3
+Failed to read key reference: carnx_number_of_potential_buyers_05: carnx_number_of_potential_buyers_05, near line: 3
+Failed to read key reference: carnx_nudity_disabled: carnx_nudity_disabled, near line: 3
+Failed to read key reference: carnx_universe_historical: carnx_universe_historical, near line: 3
+Failed to read key reference: carnx_sex_requires_same_location_enabled: carnx_sex_requires_same_location_enabled, near line: 3
+Failed to read key reference: carnx_sex_interaction_effect_cd_enabled: carnx_sex_interaction_effect_cd_enabled, near line: 3
+Failed to read key reference: carnx_sex_interaction_cd_recipient_disabled: carnx_sex_interaction_cd_recipient_disabled, near line: 3
+Failed to read key reference: carnx_sex_demand_sex_from_hooked_characters_strong_hooks: carnx_sex_demand_sex_from_hooked_characters_strong_hooks, near line: 3
+Failed to read key reference: carnx_sex_demand_sex_consumes_slave_hooks_enabled: carnx_sex_demand_sex_consumes_slave_hooks_enabled, near line: 3
+Failed to read key reference: carnx_sex_memories_enabled: carnx_sex_memories_enabled, near line: 3
+Failed to read key reference: cdol_start_scenario_succubus: cdol_start_scenario_succubus, near line: 3
+Failed to read key reference: cdol_succubus_lactation_enabled: cdol_succubus_lactation_enabled, near line: 3
+Failed to read key reference: cdol_succubus_suspicion_default: cdol_succubus_suspicion_default, near line: 3
+Failed to read key reference: cdol_succubus_adventurers_frequent: cdol_succubus_adventurers_frequent, near line: 3
+Failed to read key reference: cdol_demonology_enabled: cdol_demonology_enabled, near line: 3
+Failed to read key reference: cdol_game_setting_vanilla: cdol_game_setting_vanilla, near line: 3
+Failed to read key reference: cdol_passive_succubus_transformation_enabled: cdol_passive_succubus_transformation_enabled, near line: 3
+Failed to read key reference: cdol_passive_age_sus_tick_disabled: cdol_passive_age_sus_tick_disabled, near line: 3
+Failed to read key reference: cdol_humours_resonance_disabled: cdol_humours_resonance_disabled, near line: 3
+Failed to read key reference: cdol_carn_dt_epidemics_enabled: cdol_carn_dt_epidemics_enabled, near line: 3
+Failed to read key reference: cdol_cambion_negative_enabled: cdol_cambion_negative_enabled, near line: 3
+Failed to read key reference: cdol_heresy_timer_very_long: cdol_heresy_timer_very_long, near line: 3
+Failed to read key reference: cdol_arwa_content_enabled: cdol_arwa_content_enabled, near line: 3
+Failed to read key reference: cdol_khadimiyya_alignment_default: cdol_khadimiyya_alignment_default, near line: 3
+Failed to read key reference: cdol_ic_enabled: cdol_ic_enabled, near line: 3
+Failed to read key reference: cdol_outerworld_enabled: cdol_outerworld_enabled, near line: 3
+Failed to read key reference: cdol_outerworld_sp_enabled: cdol_outerworld_sp_enabled, near line: 3
+Failed to read key reference: cdol_outerworld_phase_progress_default: cdol_outerworld_phase_progress_default, near line: 3
+Failed to read key reference: cdol_outerworld_phase_limit_default: cdol_outerworld_phase_limit_default, near line: 3
+Failed to read key reference: cdol_expedition_site_cap_default: cdol_expedition_site_cap_default, near line: 3
+Failed to read key reference: cdol_expedition_site_expedition_count_default: cdol_expedition_site_expedition_count_default, near line: 3
+Failed to read key reference: cdol_expedition_site_expedition_cooldown_default: cdol_expedition_site_expedition_cooldown_default, near line: 3
+Failed to read key reference: cdol_mm_comp_check_yes: cdol_mm_comp_check_yes, near line: 3
+Failed to read key reference: cdol_sd2_comp_check_no: cdol_sd2_comp_check_no, near line: 3
+Failed to read key reference: futa_events_freq_very_frequent: futa_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_relation_events_freq_very_frequent: futa_relation_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_enclave_events_freq_very_frequent: futa_enclave_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_knight_events_freq_very_frequent: futa_knight_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_femboi_events_freq_very_frequent: futa_femboi_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_consort_events_freq_very_frequent: futa_consort_events_freq_very_frequent, near line: 3
+Failed to read key reference: FREP_events_freq_very_frequent: FREP_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_cum_addiction_events_freq_very_frequent: futa_cum_addiction_events_freq_very_frequent, near line: 3
+Failed to read key reference: futa_ruins_content_enabled: futa_ruins_content_enabled, near line: 3
+Failed to read key reference: futa_special_characters_limited: futa_special_characters_limited, near line: 3
+Failed to read key reference: futa_relations_background_impregnations_enabled: futa_relations_background_impregnations_enabled, near line: 3
+Failed to read key reference: futa_ai_marriage_pulses_year: futa_ai_marriage_pulses_year, near line: 3
+Failed to read key reference: futa_pregnancy_child_gender_mostly_female: futa_pregnancy_child_gender_mostly_female, near line: 3
+Failed to read key reference: futa_child_limit_no_limit: futa_child_limit_no_limit, near line: 3
+Failed to read key reference: futa_faith_equality_doctrine_seeding_dynamic: futa_faith_equality_doctrine_seeding_dynamic, near line: 3
+Failed to read key reference: futa_nerf_bogblaster_content_disabled: futa_nerf_bogblaster_content_disabled, near line: 3
+Failed to read key reference: futa_normal_warlord_content: futa_normal_warlord_content, near line: 3
+Failed to read key reference: futa_warlord_realm_name_turkish: futa_warlord_realm_name_turkish, near line: 3
+Failed to read key reference: futa_norse_adventurers_frequent: futa_norse_adventurers_frequent, near line: 3
+Failed to read key reference: muffintop_enabled: muffintop_enabled, near line: 3
+Failed to read key reference: cbo_sex_event_animation_pack: cbo_sex_event_animation_pack, near line: 3
+Failed to read key reference: latin_learning_default: latin_learning_default, near line: 3
+Failed to read key reference: tct_cosanguinity_on: tct_cosanguinity_on, near line: 3
+Failed to read key reference: tct_papacy_867_start_on: tct_papacy_867_start_on, near line: 3" in file: "" near line: 3
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Failed to read key reference: default_cfp_fullplate_helmets: default_cfp_fullplate_helmets, near line: 8
+Failed to read key reference: default_cfp_trait_accessories: default_cfp_trait_accessories, near line: 8
+Failed to read key reference: default_cfp_fantasy: default_cfp_fantasy, near line: 8
+Failed to read key reference: default_cfp_artifacts: default_cfp_artifacts, near line: 8
+Failed to read key reference: default_epe_fullface_helmets: default_epe_fullface_helmets, near line: 8
+Failed to read key reference: default_epe_makeup: default_epe_makeup, near line: 8
+Failed to read key reference: default_epe_inbred: default_epe_inbred, near line: 8
+Failed to read key reference: default_epe_clothes_sickness: default_epe_clothes_sickness, near line: 8
+Failed to read key reference: agot_vanilla_balding: agot_vanilla_balding, near line: 8
+Failed to read key reference: default_epe_ruler_designer_cloth: default_epe_ruler_designer_cloth, near line: 8
+Failed to read key reference: disaster_no_legitimacy_disasters: disaster_no_legitimacy_disasters, near line: 8
+Failed to read key reference: disaster_more_disasters: disaster_more_disasters, near line: 8
+Failed to read key reference: RICE_intro_event_on: RICE_intro_event_on, near line: 8
+Failed to read key reference: RICE_historical_context_on: RICE_historical_context_on, near line: 8
+Failed to read key reference: RICE_music_default: RICE_music_default, near line: 8
+Failed to read key reference: RICE_new_characters_default: RICE_new_characters_default, near line: 8
+Failed to read key reference: RICE_event_frequency_default: RICE_event_frequency_default, near line: 8
+Failed to read key reference: RICE_courtier_spawn_frequency_default: RICE_courtier_spawn_frequency_default, near line: 8
+Failed to read key reference: RICE_normandy_rollo_default: RICE_normandy_rollo_default, near line: 8
+Failed to read key reference: RICE_tuareg_emergence_default: RICE_tuareg_emergence_default, near line: 8
+Failed to read key reference: RICE_yazidi_emergence_default: RICE_yazidi_emergence_default, near line: 8
+Failed to read key reference: RICE_yarsani_emergence_default: RICE_yarsani_emergence_default, near line: 8
+Failed to read key reference: RICE_afro_roman_counties_default: RICE_afro_roman_counties_default, near line: 8
+Failed to read key reference: RICE_easter_egg_characters_default: RICE_easter_egg_characters_default, near line: 8
+Failed to read key reference: RICE_warning_events_default: RICE_warning_events_default, near line: 8
+Failed to read key reference: RICE_adventurers_default: RICE_adventurers_default, near line: 8
+Failed to read key reference: RICE_rus_emergence_default: RICE_rus_emergence_default, near line: 8
+Failed to read key reference: RICE_struggle_greenland_toggle_on: RICE_struggle_greenland_toggle_on, near line: 8
+Failed to read key reference: RICE_struggle_normandy_toggle_on: RICE_struggle_normandy_toggle_on, near line: 8
+Failed to read key reference: RICE_struggle_sri_lanka_toggle_on: RICE_struggle_sri_lanka_toggle_on, near line: 8
+Failed to read key reference: RICE_struggle_sicily_toggle_on: RICE_struggle_sicily_toggle_on, near line: 8
+Failed to read key reference: RICE_greenland_difficulty_default: RICE_greenland_difficulty_default, near line: 8
+Failed to read key reference: RICE_vinland_difficulty_default: RICE_vinland_difficulty_default, near line: 8
+Failed to read key reference: RICE_greenland_costs_default: RICE_greenland_costs_default, near line: 8
+Failed to read key reference: RICE_vinland_costs_default: RICE_vinland_costs_default, near line: 8
+Failed to read key reference: RICE_native_american_default: RICE_native_american_default, near line: 8
+Failed to read key reference: RICE_sri_lanka_difficulty_default: RICE_sri_lanka_difficulty_default, near line: 8
+Failed to read key reference: RICE_sri_lanka_starting_prominence_default: RICE_sri_lanka_starting_prominence_default, near line: 8
+Failed to read key reference: RICE_sri_lanka_starting_phase_historical: RICE_sri_lanka_starting_phase_historical, near line: 8
+Failed to read key reference: VIET_balanced_events: VIET_balanced_events, near line: 8
+Failed to read key reference: VIET_normal_universe_events: VIET_normal_universe_events, near line: 8
+Failed to read key reference: VIET_historical_context_on: VIET_historical_context_on, near line: 8
+Failed to read key reference: VIET_resource_default: VIET_resource_default, near line: 8
+Failed to read key reference: VIET_event_frequency_default: VIET_event_frequency_default, near line: 8
+Failed to read key reference: VIET_clutter_artifacts_default: VIET_clutter_artifacts_default, near line: 8
+Failed to read key reference: carn_sex_interaction_enabled: carn_sex_interaction_enabled, near line: 8
+Failed to read key reference: carn_arousal_stress_enabled: carn_arousal_stress_enabled, near line: 8
+Failed to read key reference: carn_slavery_content_enabled: carn_slavery_content_enabled, near line: 8
+Failed to read key reference: carn_slavery_default_religious_doctrine_full_historical: carn_slavery_default_religious_doctrine_full_historical, near line: 8
+Failed to read key reference: carn_prostitution_content_female_only: carn_prostitution_content_female_only, near line: 8
+Failed to read key reference: carn_prostitution_default_religious_doctrine_full_historical: carn_prostitution_default_religious_doctrine_full_historical, near line: 8
+Failed to read key reference: carn_dt_enabled: carn_dt_enabled, near line: 8
+Failed to read key reference: carn_dt_trait_names_default: carn_dt_trait_names_default, near line: 8
+Failed to read key reference: carn_dt_dick_small_bad: carn_dt_dick_small_bad, near line: 8
+Failed to read key reference: carn_dt_dick_big_good: carn_dt_dick_big_good, near line: 8
+Failed to read key reference: carn_dt_tits_small_bad: carn_dt_tits_small_bad, near line: 8
+Failed to read key reference: carn_dt_tits_big_good: carn_dt_tits_big_good, near line: 8
+Failed to read key reference: carn_futa_content_rare: carn_futa_content_rare, near line: 8
+Failed to read key reference: carn_futa_trait_name_futa: carn_futa_trait_name_futa, near line: 8
+Failed to read key reference: carn_futa_trait_inheritance_enabled: carn_futa_trait_inheritance_enabled, near line: 8
+Failed to read key reference: carn_lactation_female_only: carn_lactation_female_only, near line: 8
+Failed to read key reference: carn_std_enabled: carn_std_enabled, near line: 8
+Failed to read key reference: carn_pregnancy_complications_default: carn_pregnancy_complications_default, near line: 8
+Failed to read key reference: carn_birth_control_any_gender: carn_birth_control_any_gender, near line: 8
+Failed to read key reference: carn_fetishes_enabled: carn_fetishes_enabled, near line: 8
+Failed to read key reference: carn_content_consent_noncon: carn_content_consent_noncon, near line: 8
+Failed to read key reference: carn_content_anal_enabled: carn_content_anal_enabled, near line: 8
+Failed to read key reference: carn_content_painful_enabled: carn_content_painful_enabled, near line: 8
+Failed to read key reference: carn_content_bestiality_enabled: carn_content_bestiality_enabled, near line: 8
+Failed to read key reference: carn_content_watersports_enabled: carn_content_watersports_enabled, near line: 8
+Failed to read key reference: carn_content_scat_enabled: carn_content_scat_enabled, near line: 8
+Failed to read key reference: carn_content_gore_enabled: carn_content_gore_enabled, near line: 8
+Failed to read key reference: carnx_improved_vls_decision_enabled: carnx_improved_vls_decision_enabled, near line: 8
+Failed to read key reference: carnx_slave_market_holdings_all_10: carnx_slave_market_holdings_all_10, near line: 8
+Failed to read key reference: carnx_market_event_frequency_player_3y: carnx_market_event_frequency_player_3y, near line: 8
+Failed to read key reference: carnx_valid_trading_partners_within_trading_range: carnx_valid_trading_partners_within_trading_range, near line: 8
+Failed to read key reference: carnx_number_of_potential_buyers_05: carnx_number_of_potential_buyers_05, near line: 8
+Failed to read key reference: carnx_nudity_disabled: carnx_nudity_disabled, near line: 8
+Failed to read key reference: carnx_universe_historical: carnx_universe_historical, near line: 8
+Failed to read key reference: carnx_sex_requires_same_location_enabled: carnx_sex_requires_same_location_enabled, near line: 8
+Failed to read key reference: carnx_sex_interaction_effect_cd_enabled: carnx_sex_interaction_effect_cd_enabled, near line: 8
+Failed to read key reference: carnx_sex_interaction_cd_recipient_disabled: carnx_sex_interaction_cd_recipient_disabled, near line: 8
+Failed to read key reference: carnx_sex_demand_sex_from_hooked_characters_strong_hooks: carnx_sex_demand_sex_from_hooked_characters_strong_hooks, near line: 8
+Failed to read key reference: carnx_sex_demand_sex_consumes_slave_hooks_enabled: carnx_sex_demand_sex_consumes_slave_hooks_enabled, near line: 8
+Failed to read key reference: carnx_sex_memories_enabled: carnx_sex_memories_enabled, near line: 8
+Failed to read key reference: cdol_start_scenario_succubus: cdol_start_scenario_succubus, near line: 8
+Failed to read key reference: cdol_succubus_lactation_enabled: cdol_succubus_lactation_enabled, near line: 8
+Failed to read key reference: cdol_succubus_suspicion_default: cdol_succubus_suspicion_default, near line: 8
+Failed to read key reference: cdol_succubus_adventurers_frequent: cdol_succubus_adventurers_frequent, near line: 8
+Failed to read key reference: cdol_demonology_enabled: cdol_demonology_enabled, near line: 8
+Failed to read key reference: cdol_game_setting_vanilla: cdol_game_setting_vanilla, near line: 8
+Failed to read key reference: cdol_passive_succubus_transformation_enabled: cdol_passive_succubus_transformation_enabled, near line: 8
+Failed to read key reference: cdol_passive_age_sus_tick_disabled: cdol_passive_age_sus_tick_disabled, near line: 8
+Failed to read key reference: cdol_humours_resonance_disabled: cdol_humours_resonance_disabled, near line: 8
+Failed to read key reference: cdol_carn_dt_epidemics_enabled: cdol_carn_dt_epidemics_enabled, near line: 8
+Failed to read key reference: cdol_cambion_negative_enabled: cdol_cambion_negative_enabled, near line: 8
+Failed to read key reference: cdol_heresy_timer_very_long: cdol_heresy_timer_very_long, near line: 8
+Failed to read key reference: cdol_arwa_content_enabled: cdol_arwa_content_enabled, near line: 8
+Failed to read key reference: cdol_khadimiyya_alignment_default: cdol_khadimiyya_alignment_default, near line: 8
+Failed to read key reference: cdol_ic_enabled: cdol_ic_enabled, near line: 8
+Failed to read key reference: cdol_outerworld_enabled: cdol_outerworld_enabled, near line: 8
+Failed to read key reference: cdol_outerworld_sp_enabled: cdol_outerworld_sp_enabled, near line: 8
+Failed to read key reference: cdol_outerworld_phase_progress_default: cdol_outerworld_phase_progress_default, near line: 8
+Failed to read key reference: cdol_outerworld_phase_limit_default: cdol_outerworld_phase_limit_default, near line: 8
+Failed to read key reference: cdol_expedition_site_cap_default: cdol_expedition_site_cap_default, near line: 8
+Failed to read key reference: cdol_expedition_site_expedition_count_default: cdol_expedition_site_expedition_count_default, near line: 8
+Failed to read key reference: cdol_expedition_site_expedition_cooldown_default: cdol_expedition_site_expedition_cooldown_default, near line: 8
+Failed to read key reference: cdol_mm_comp_check_yes: cdol_mm_comp_check_yes, near line: 8
+Failed to read key reference: cdol_sd2_comp_check_no: cdol_sd2_comp_check_no, near line: 8
+Failed to read key reference: futa_events_freq_very_frequent: futa_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_relation_events_freq_very_frequent: futa_relation_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_enclave_events_freq_very_frequent: futa_enclave_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_knight_events_freq_very_frequent: futa_knight_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_femboi_events_freq_very_frequent: futa_femboi_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_consort_events_freq_very_frequent: futa_consort_events_freq_very_frequent, near line: 8
+Failed to read key reference: FREP_events_freq_very_frequent: FREP_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_cum_addiction_events_freq_very_frequent: futa_cum_addiction_events_freq_very_frequent, near line: 8
+Failed to read key reference: futa_ruins_content_enabled: futa_ruins_content_enabled, near line: 8
+Failed to read key reference: futa_special_characters_limited: futa_special_characters_limited, near line: 8
+Failed to read key reference: futa_relations_background_impregnations_enabled: futa_relations_background_impregnations_enabled, near line: 8
+Failed to read key reference: futa_ai_marriage_pulses_year: futa_ai_marriage_pulses_year, near line: 8
+Failed to read key reference: futa_pregnancy_child_gender_mostly_female: futa_pregnancy_child_gender_mostly_female, near line: 8
+Failed to read key reference: futa_child_limit_no_limit: futa_child_limit_no_limit, near line: 8
+Failed to read key reference: futa_faith_equality_doctrine_seeding_dynamic: futa_faith_equality_doctrine_seeding_dynamic, near line: 8
+Failed to read key reference: futa_nerf_bogblaster_content_disabled: futa_nerf_bogblaster_content_disabled, near line: 8
+Failed to read key reference: futa_normal_warlord_content: futa_normal_warlord_content, near line: 8
+Failed to read key reference: futa_warlord_realm_name_turkish: futa_warlord_realm_name_turkish, near line: 8
+Failed to read key reference: futa_norse_adventurers_frequent: futa_norse_adventurers_frequent, near line: 8
+Failed to read key reference: muffintop_enabled: muffintop_enabled, near line: 8
+Failed to read key reference: cbo_sex_event_animation_pack: cbo_sex_event_animation_pack, near line: 8
+Failed to read key reference: latin_learning_default: latin_learning_default, near line: 8
+Failed to read key reference: tct_cosanguinity_on: tct_cosanguinity_on, near line: 8
+Failed to read key reference: tct_papacy_867_start_on: tct_papacy_867_start_on, near line: 8" in file: "" near line: 8
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Unknown effect: harvest_remove_bounty_effect, near line: 4" in file: "common/scripted_effects/harvest_cleanup_effects.txt" near line: 4
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Missing operator, '=' expected before 'harvest_bounty_modifier': =, near line: 8" in file: "common/scripted_effects/harvest_cleanup_effects.txt" near line: 8
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Missing operator, '=' expected before '{': limit, near line: 4" in file: "common/scripted_effects/harvest_effects.txt" near line: 6
+[20:31:31][E][pdx_persistent_reader.cpp:216]: Error: "Missing operator, '=' expected before '{': =, near line: 13" in file: "common/scripted_effects/harvest_effects.txt" near line: 14
+[20:31:31][E][jomini_eventtarget.cpp:689]: Failed to find a valid event target link '=' at file: common/scripted_effects/harvest_effects.txt line: 15 (harvest_feast_effect)
+[20:31:31][E][jomini_scriptvalue.h:686]: Cannot read [=] as a script value
+[20:31:31][E][jomini_scriptvalue.h:432]: Badly read script value = at file: common/scripted_effects/harvest_effects.txt line: 15 (harvest_feast_effect:add_piety)
+[20:31:31][E][jomini_effect.cpp:925]: Failed to read 'add_gold' for 'add_character_modifier' at file: common/scripted_effects/harvest_reward_effects.txt line: 12 (harvest_reward_effect)
+[20:31:32][E][jomini_onaction.cpp:29]: No on_action scripted with tag harvest_festival_puls_late cannot link
+[20:31:32][E][character_interaction_database.cpp:91]: Character interaction category 'interaction_category_harvest' has no interactions.
+[20:31:32][E][character_interaction_database.cpp:84]: Encountered a gap in interaction categories at index [17].
+[20:31:32][E][gfx_texture_on_demand.cpp:288]: Missing on demand texture 'gfx/interface/icons/culture_tradition/4-items/harvest.dds'
+[20:31:32][E][layered_icon.cpp:109]: Failed to load file gfx/interface/icons/culture_tradition/4-items/harvest.dds in object tradition_harvest_feasts
+[20:31:32][E][gfx_texture_on_demand.cpp:288]: Missing on demand texture 'gfx/interface/icons/culture_tradition/4-items/harvest.dds'
+[20:31:32][E][layered_icon.cpp:109]: Failed to load file gfx/interface/icons/culture_tradition/4-items/harvest.dds in object tradition_harvest_markets
+[20:31:33][E][modifier_instance.cpp:397]: Unknown modifier type 'monthly_prestige_gain_multi' at file: common/culture/traditions/harvest_traditions.txt line: 12 (tradition_harvest_feasts)
+[20:31:33][E][modifier_instance.cpp:397]: Unknown modifier type 'bowmen_damage_mult' at file: common/culture/traditions/harvest_traditions.txt line: 13 (tradition_harvest_feasts)
+[20:31:33][E][jomini_eventmanager.cpp:116]: 'harvest_markt.0001' does not have a valid namespace
+[20:31:33][E][jomini_script_system.cpp:307]: Script system error!
+  Error: change_fervor effect [ No desc field ]
+  Script location: file: events/harvest_faith_events.txt line: 61 (harvest.0014:immediate)
+
+[20:31:33][E][jomini_effect.cpp:139]: PostValidate of effect 'change_fervor' returned false at file: events/harvest_faith_events.txt line: 61 (harvest.0014:immediate)
+[20:31:36][E][jomini_eventmanager.cpp:369]: Event harvest.0010 is orphaned
+[20:31:36][E][jomini_eventmanager.cpp:369]: Event harvest.0011 is orphaned
+[20:31:36][E][jomini_eventmanager.cpp:369]: Event harvest.0014 is orphaned

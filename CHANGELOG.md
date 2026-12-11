@@ -733,9 +733,44 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   `records/scored/authoring-regrade-1.json`.
 - **The correction appended to 0.3.0's notes** (decision 218), recorded in
   `docs/preview-release-0.3.0.md`.
+- **The ninth capture, on game 1.21.1.1** (decisions 211 and 225): the planted mod without its
+  flooding defect, made on the analysis machine on 2026-12-11 and committed in
+  `fixtures/logs/captured/planted-defects-unflooded/` after the check of each file, `debug.log`
+  gzipped. Its load reached the main menu and reported **33 of its 39 planted defects** (18 of 37
+  in the first planted capture); `captured.test.ts` holds its bytes, its figures and each reported
+  defect at its place. `docs/game-log.md` gives the table, the six not reported, two look-alikes
+  of the manifest the game calls errors, and the faults no row plants.
+- **The in-game load of item 11.8, on game 1.21.1.1** (decisions 212 and 226): two launches on
+  trial 1 of `event-envoy-chain`, both at the main menu; **the grade held**, no line of either
+  `error.log` naming the result's files, its events file loaded. Committed with both captures and
+  `grade.json` in `fixtures/logs/captured/in-game-load-event-envoy-chain-1/`;
+  `in-game-load-fixture.test.ts` computes the grade again from the committed files. Its result was
+  recovered by a fetch-only run of the analysis machine's harness, with no launch more. Step 11's
+  "Done when" 1 to 3 hold.
+- **`fixtures/defects/mod-scripted-gold/`** (decision 223): a mod of three files whose only fault
+  is `add_gold = -10` in a scripted effect's body, called from a hidden event `on_game_start`
+  runs; the checker reports that one finding and nothing else (`defects.test.ts`). The owner's word
+  for one capture of it, `task game:capture-log` with `PYCHIVALRY_OWNERS_WORD=decision 223`, is
+  recorded, the guard accepting that row for the capture alone (`capture.test.ts`); not yet made.
+- **The check and mods records say when the spec is another build's** (decision 222):
+  `specBuildCheckNote` in `tools/src/suites.ts` adds a note naming both builds when the game is not
+  the spec package's.
 
 ### Changed
 
+- **`records/game/check.json` and `records/game/mods.json` made again on game 1.21.1.1**
+  (decision 222), with the 1.21.0.3 spec package. The five mods: every finding the same as on
+  1.21.0.3, at the same file and line. The base game: 167 errors and 184 warnings (13 and 174 on
+  1.21.0.3): the same game defects, five of them corrected by 1.21.1.1 and some at moved lines,
+  and 154 errors and 15 warnings that rest on names, fields and links 1.21.1.1 adds or changes
+  (`trade_market_capital`, `trade_market_owner` leading to a character and others), classified
+  `spec-package-fault` in `tools/data/check-classifications.json`, each with its reason. A spec
+  package for 1.21.1.1 is asked of the owner.
+- **The bases `banquet` and `granary` stay as they are** (decision 221): a scored authoring run
+  that names any of their six requests is refused before any test session. A development run of
+  200 test sessions is approved for the ten requests the regrade found an error in (decision 224),
+  not started; as approved it would start none, and its five requests on the `empty` base would be
+  50 trials and 100 test sessions.
 - The planted-defect mod plants `graphics/missing-file` (37 defects, 30 look-alikes); its game stub holds the texture the decisions show. The language server checks the mod again when a texture is added or removed.
 - The planted-defect mod plants the three codes proven from the game's log (decision 219): 40
   defects, 30 look-alikes; `harvest.0010` keeps no theme, `add_gold = -10` is back in the court
@@ -1273,12 +1308,12 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   keywords' letter case; and a ninth (decision 191), the GUI grammar's structural words as data,
   which the parser then reads from the package. Questions for the owner are in
   `docs/decisions.md`.
-- Build step 11's three launches of decisions 211 and 212 (the ninth capture and the in-game load,
-  "Done when" 3) are to be made on the analysis machine, through its harness, which must first run
-  and bring home what `docs/game-log-capture.md` ("What the harness runs") states. Waiting on the
-  owner: a request to the spec work for the messages the catalogue lacks, and for the three points
-  the planted capture showed the package lacks; the three proposed check rows; and the content
-  requests whose text leads to a negative `add_gold` (`docs/decisions.md`, Asked).
+- Build step 11's capture of decision 223 (`scripted-effect-gold`) is to be made on the analysis
+  machine, through its harness, which needs an entry for it (`docs/game-log-capture.md`, "What the
+  harness runs"). Waiting on the owner: whether step 11 is done, where the in-game load's grade
+  goes in the authoring record, a spec package for 1.21.1.1, the planted mod's correction from the
+  ninth capture, a request to the spec work for the messages the catalogue lacks, and whether to
+  start the development run of decision 224 (`docs/decisions.md`, Asked).
 - Build step 11's matcher goes back to the spec work in one point (decision 204): the source file
   of the executable each catalogue message is written from, as data, so that the 17 groups of
   entries that match one another's lines equally well can be told apart and the log's line prefix

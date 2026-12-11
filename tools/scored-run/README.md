@@ -2099,10 +2099,15 @@ the first made on all seven:
 7. **Three more checks** (decision 219): `fields/missing-event-theme`, `fields/negative-amount` and
    `fields/value-where-block-expected`, proven from the game's log. A result the release run's
    checker called clean may now have an error or a warning (decision 220), and the planted mod
-   plants each once more: 40 defects. **A run refuses the six requests on the bases `banquet` and
-   `granary`** (`decision-hold-banquet`, `trigger-banquet-guest`, `event-granary-inspection`,
-   `decision-fund-granaries`, `effect-granary-gift-edit`, `trigger-granary-patron`): each base now
-   draws a fault of its own (`baseProblems`), kept by decision 217, until the owner decides.
+   plants each once more: 40 defects. **The bases `banquet` and `granary` stay as they are**
+   (decision 221, the owner's word of 2026-12-10), and each draws a fault of its own over the game
+   (`baseProblems`: `banquet.0001` and `granary.0001` with no theme, `granary_pay_effect`'s
+   `add_gold = -150`). Before any test session `runAuthoring` checks the base of every request it
+   plans and, on any error or warning, **stops the whole run with a usage error, starting no
+   session at all**, not only the six requests on those bases (`decision-hold-banquet`,
+   `trigger-banquet-guest`, `event-granary-inspection`, `decision-fund-granaries`,
+   `effect-granary-gift-edit`, `trigger-granary-patron`). A run starts only if it leaves all six out
+   (`SCORED_REQUESTS`).
 
 So **the next scored run is measured on these skills, tool schema version 9 and, for the
 agent-use test, the planted mod with its 40 defects**, graded by a checker with three more
@@ -2111,7 +2116,17 @@ checks, and is not compared with `authoring.json`, or any committed record, with
 still of version 5): `SCORED_CONTINUE=true` refuses a record of another server version or of other
 skills, so no record holds sessions given both. The requests' expectations and the judge's prompt
 and questions are the same. No run has been made on them; one starts only on the owner's word,
-and a run of all 24 requests refuses to start until the owner decides on the two bases.
+and a run of all 24 requests cannot start while the two bases are kept.
+
+**The development run of decision 224** (the owner's word of 2026-12-10, not started): 200 test
+sessions approved for the ten requests the regrade found an error in, 10 trials each. Five of the
+ten are on the kept bases (`decision-hold-banquet`; `event-granary-inspection`,
+`decision-fund-granaries`, `effect-granary-gift-edit`, `trigger-granary-patron`), so **a run of
+the ten as approved starts 0 test sessions**. The five on the base `empty` alone
+(`event-sleepless-night`, `decision-give-alms`, `event-county-unrest`, `decision-pardon-prisoners`,
+`decision-house-feast`) would be 50 trials, 50 authoring and 50 judge test sessions: 100 in all.
+Each of those five asks to take gold "(`add_gold`)", so a result meets its expectations only with
+what `fields/negative-amount` calls an error. Whether to run them is asked of the owner.
 
 ## Re-judging kept results
 

@@ -238,3 +238,39 @@ test('the checker reports on the unflooded copy exactly the planted defects but 
     assert.equal(planted.length, found.length);
     assert.deepEqual(found, planted);
 });
+
+/**
+ * The scripted-effect mod, `fixtures/defects/mod-scripted-gold/` (docs/decisions.md, decision
+ * 223): a mod whose only fault is a negative `add_gold` in a scripted effect's body, called from a
+ * hidden event that `on_game_start` runs, for one capture that shows whether the game refuses the
+ * amount there as it refused it in a decision's effect and an event's option (the first planted
+ * capture). Never handed to an agent. The checker reports on it that one finding and nothing else,
+ * over the planted mod's game stub, so that the capture's log has one fault of the mod to show.
+ */
+const scriptedGoldDir = path.join(root, DEFECTS_DIR, 'mod-scripted-gold');
+
+test('the scripted-effect mod has one fault: the negative add_gold in its scripted effect', () => {
+    assert.deepEqual(filesIn(scriptedGoldDir), [
+        'common/on_action/fixture_gold_on_actions.txt',
+        'common/scripted_effects/fixture_gold_effects.txt',
+        'descriptor.mod',
+        'events/fixture_gold_events.txt',
+    ]);
+    const found = checkMod(spec, gameDir, scriptedGoldDir).map(
+        (f) => `${f.severity} ${f.code} ${f.file}:${String(f.line)}`,
+    );
+    assert.deepEqual(found, [
+        'error fields/negative-amount common/scripted_effects/fixture_gold_effects.txt:2',
+    ]);
+    assert.match(
+        readFileSync(
+            path.join(scriptedGoldDir, 'common', 'scripted_effects', 'fixture_gold_effects.txt'),
+            'utf8',
+        ),
+        /^\uFEFF# .*\r\nfixture_gold_take_effect = \{ add_gold = -10 \}\r\n$/,
+    );
+    assert.match(
+        readFileSync(path.join(scriptedGoldDir, 'descriptor.mod'), 'utf8'),
+        /^name="Fixture: negative add_gold in a scripted effect"$/m,
+    );
+});

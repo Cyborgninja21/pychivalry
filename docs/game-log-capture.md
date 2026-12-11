@@ -10,9 +10,15 @@ commit `57c48aa`, and all passed; their logs are committed after the check below
 launch of decision 200 is left. **On 2026-11-28 he gave it for three more launches** in two rows:
 **a ninth capture**, the planted-defect mod without its flooding defect (decision 211,
 `task game:capture-log`), and **the in-game load of item 11.8** on one authored result, two
-launches of one command (decision 212, `task scored:in-game-load`); neither has been run yet. What
-the analysis machine's harness runs for them is [below](#what-the-harness-runs). The tooling
-refuses to start without a recorded word, and its tests run a stand-in, never the game.
+launches of one command (decision 212, `task scored:in-game-load`). **Both were made on
+2026-12-11, on game 1.21.1.1**, and are committed after the check below: the ninth capture in
+`fixtures/logs/captured/planted-defects-unflooded/` (decision 225), the in-game load, its grade
+held, in `fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226), its result
+recovered by a fetch-only run of the harness with no launch more. **On 2026-12-10 he gave it for
+one more**: a capture of the scripted-effect mod `fixtures/defects/mod-scripted-gold/` (decision
+223, `task game:capture-log`), not yet made. What the analysis machine's harness runs for them is
+[below](#what-the-harness-runs). The tooling refuses to start without a recorded word, and its
+tests run a stand-in, never the game.
 
 The procedure is the one the spec work used for its documentation dumps (`pdx-parser-re`,
 `research/oracle/1.21.0.3/README.md`, which launched the game twice on the analysis machine on
@@ -36,10 +42,12 @@ word is the owner's, or done on his word, as for every decision.
 **Decision 200** is that word for the eight captures below: `PYCHIVALRY_OWNERS_WORD=decision 200`,
 which names `task game:capture-log`. **Decision 211** is it for the ninth capture alone,
 `PYCHIVALRY_OWNERS_WORD=decision 211` with `task game:capture-log`, and **decision 212** for the
-in-game load alone, `PYCHIVALRY_OWNERS_WORD=decision 212` with `task scored:in-game-load`. Tests
-hold that each is accepted for its own command and refused for the other, that each names its
-launches and says it covers nothing else, that decisions 200 and 211 are the only rows of the page
-that start the capture and decision 212 the only one that starts the in-game load, and that
+in-game load alone, `PYCHIVALRY_OWNERS_WORD=decision 212` with `task scored:in-game-load`.
+**Decision 223** is it for the scripted-effect capture alone, `PYCHIVALRY_OWNERS_WORD=decision 223`
+with `task game:capture-log`. Tests hold that each is accepted for its own command and refused for
+the other, that each names its launches and says it covers nothing else, that decisions 200, 211
+and 223 are the only rows of the page that start the capture and decision 212 the only one that
+starts the in-game load, and that
 decisions 194 and 199 are refused for both (`capture.test.ts`, through the tools' command line
 too). Each capture record names the decision and the command it ran for (`owners_word`).
 
@@ -56,9 +64,10 @@ On the analysis machine, as the spec work's launches had it:
 1. The owner's word is recorded (above), for the launches named.
 2. Steam is running and signed in; the desktop session is unlocked by the owner (no agent types a
    password); the machine is kept awake for the run.
-3. The game build is the spec package's (1.21.0.3): the capture records the launcher's
-   `rawVersion` and the executable's SHA-256, and a capture of another build is not compared with
-   one of this.
+3. The game build: the capture records the launcher's `rawVersion` and the executable's SHA-256,
+   and a capture of another build is not compared with one of this line for line. The eight were
+   made on the spec package's build, 1.21.0.3; Steam moved the analysis machine to 1.21.1.1 on
+   2026-12-10, and the ninth capture and the in-game load were made on that (decision 222).
 4. The repository is checked out there and built (`task build`): the tooling runs with Node
    (decision 201). Node 24 was installed there for the captures of 2026-11-28. If it is not, the
    agent coordinating the work comes back to the owner before any capture, and no agent installs
@@ -151,11 +160,19 @@ The eight launches decision 200 gives the owner's word for, each a capture as ab
 | `planted-defects` | the planted-defect mod, `fixtures/defects/mod/` | `-debug_mode` | Which of its 37 planted defects the game reports at load, at which line, in which message (item 11.5, open question 2) |
 | `corpus-<slug>` | each of the five test mods of the corpus, one capture each | `-debug_mode` | Real mods' messages, matched and tied, the unmatched counted |
 
-**The ninth capture**, on decision 211, not yet made:
+**The ninth capture**, on decision 211, made on 2026-12-11 on game 1.21.1.1 and committed
+(decision 225; what it shows is
+[game-log.md](game-log.md#the-ninth-capture-the-planted-mod-unflooded)):
 
 | Name | Mods | Options | For |
 | --- | --- | --- | --- |
 | `planted-defects-unflooded` | the planted-defect mod with only its flooding `triggered_desc` defect taken out, `fixtures/defects/mod-unflooded/` | `-debug_mode` | The rest of the planted mod's load, which the first stopped at 100,000 entries: the four defects whose files it never reached, and whether the fifteen it read without reporting are reported when a database's load ends (item 11.5); and, since the mod's correction (decision 214), whether its look-alikes and themes now draw nothing |
+
+**The scripted-effect capture**, on decision 223, not yet made:
+
+| Name | Mods | Options | For |
+| --- | --- | --- | --- |
+| `scripted-effect-gold` | `fixtures/defects/mod-scripted-gold/`: one scripted effect whose body is `add_gold = -10`, called from a hidden event that `on_game_start` runs, and nothing else | `-debug_mode` | Whether the game refuses a negative `add_gold` inside a scripted effect's body at load, as it did in a decision's effect and an event's option: 40 of the regrade's 100 errors rest on it (decisions 219, 220) |
 
 ## Before the logs are committed
 
@@ -260,21 +277,28 @@ empty base.
    list back as it was, 1 otherwise, 2 on bad usage or a refusal.
 
 What the grade proves is "no new error at load that names the content's files". Whether the game
-reports at load a defect in content that never runs is what the planted-defect capture shows
-(item 11.5); the measure is named for that answer when it is in. The grade is not yet written into
-the authoring record: its place there (a third measure beside validity and the match to the
-request) is set when the first in-game load has been run on the owner's word, so that its record
-shape rests on a real run ("Done when" 3 of step 11).
+reports at load a defect in content that never runs is what the planted-defect captures show (item
+11.5): the ninth, which reached the main menu, reported 33 of its 39 planted defects, none of them
+layout or encoding ([game-log.md](game-log.md#the-ninth-capture-the-planted-mod-unflooded)). So
+the grade is evidence that the content has none of the kinds the game reports at load, not that it
+is right when it runs. Its place in the authoring record (a third measure beside validity and the
+match to the request) was to be set once a real in-game load had run. **It has run** (decision 226,
+2026-12-11, on game 1.21.1.1): the grade held, "Done when" 3 of step 11 is met, and the result is
+committed with its two captures and `grade.json` in
+`fixtures/logs/captured/in-game-load-event-envoy-chain-1/`
+([game-log.md](game-log.md#the-captures-and-the-in-game-load)). Its result came home by a
+fetch-only run of the harness, with no launch more. Where the grade goes in the authoring record is
+asked of the owner (docs/decisions.md, Asked).
 
 ## What the harness runs
 
 The launches run on the analysis machine through the fleet's harness, as the eight captures of
-2026-11-28 did. This is what that harness must run and bring home for decisions 211, 212 and 216,
-written for the agent that builds it; nothing of the harness is in this repository, and nothing here
-changes it.
+2026-11-28 did. This is what that harness must run and bring home for decisions 211, 212, 216
+and 223, written for the agent that builds it; nothing of the harness is in this repository, and
+nothing here changes it.
 
 **For every launch, as before.** The checkout at the pinned commit (one that holds decisions 211
-to 216, so the guard finds them in its own `docs/decisions.md`), built (`npm ci`, `npm run build`:
+to 216, and 223 for its capture, so the guard finds them in its own `docs/decisions.md`), built (`npm ci`, `npm run build`:
 what `task build` runs), with Node as `package.json` asks; the command started in the signed-in
 owner's desktop session, with only the variables below set; the harness's own checks before and
 after (the session, Steam, the blocking games, the user's `dlc_load.json` and `mod/` folder) around
@@ -285,7 +309,7 @@ command's own naming in it: `` `task game:capture-log` with `PYCHIVALRY_OWNERS_W
 
 ### 1. The ninth capture (decision 211)
 
-One more entry of the capture list, like `planted-defects`, run as every capture is:
+Made on 2026-12-11 (decision 225). One more entry of the capture list, like `planted-defects`, run as every capture is:
 
 | Field | Value |
 | --- | --- |
@@ -309,7 +333,8 @@ was refused or misused.
 
 ### 2. The in-game load (decision 212)
 
-A second command, not an entry of the capture list:
+Run on 2026-12-11 (decision 226); its result came home by a second, fetch-only run, the first fetch
+having been cut, with no launch more. A second command, not an entry of the capture list:
 
 | Variable | Value |
 | --- | --- |
@@ -345,6 +370,24 @@ folders. After a launch whose game ended by itself (`ended: "exited"` in its rec
 reporter may still be open on the owner's desktop (the install's `binaries/crash_reporter/`, a
 process named `CrashReporter`): the harness reports it, and starts no launch while one runs (it
 belongs among the blocking processes); closing it is the owner's.
+
+### 4. The scripted-effect capture (decision 223)
+
+One more entry of the capture list, run as the ninth was:
+
+| Field | Value |
+| --- | --- |
+| Name | `scripted-effect-gold` |
+| Mods | one folder of the checkout: `fixtures/defects/mod-scripted-gold` |
+| Options | `-debug_mode` |
+| Decision | `223` |
+
+The command, from a checkout at a commit that holds decision 223: `node tools/dist/cli.js game
+capture-log`, with `PYCHIVALRY_OWNERS_WORD=decision 223`, `CK3_INSTALL_PATH`, `CK3_USER_PATH`,
+`CAPTURE_MODS=<checkout>\fixtures\defects\mod-scripted-gold`, `CAPTURE_OPTIONS=-debug_mode` and
+`CAPTURE_OUT` a new, empty folder; one launch. Bring home what the ninth's run brings home, as
+`scripted-effect-gold`. A harness that reads the row looks for `` `task game:capture-log` with
+`PYCHIVALRY_OWNERS_WORD=decision 223` ``.
 
 ## Tested on a stand-in only
 

@@ -1,0 +1,9 @@
+﻿namespace = fixture_gold
+
+# A hidden event, read at load, run at the start of a game: it calls the scripted effect.
+fixture_gold.0001 = {
+	type = character_event
+	hidden = yes
+
+	immediate = { fixture_gold_take_effect = yes }
+}

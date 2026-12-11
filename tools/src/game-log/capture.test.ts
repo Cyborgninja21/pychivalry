@@ -291,10 +291,42 @@ test("the owner's word of 2026-11-28: decision 211 starts the ninth capture alon
             );
         }
     }
-    // No other row of the page lets a launch run: decisions 200 and 211 the captures, decision
-    // 212 the in-game load.
-    assert.deepEqual(launchRows(page, 'game:capture-log'), ['200', '211']);
+    // No other row of the page lets a launch run: decisions 200, 211 and 223 the captures,
+    // decision 212 the in-game load.
+    assert.deepEqual(launchRows(page, 'game:capture-log'), ['200', '211', '223']);
     assert.deepEqual(launchRows(page, 'scored:in-game-load'), ['212']);
+});
+
+test("the owner's word of 2026-12-10: decision 223 starts the scripted-effect capture alone", () => {
+    // One capture of a mod whose only fault is a negative add_gold in a scripted effect's body.
+    const page = path.join(repoRoot(), 'docs', 'decisions.md');
+    const word = ownersWord('decision 223', page, 'game:capture-log');
+    assert.equal(word.decision, 223);
+    assert.match(word.row, /^\| 223 \| 2026-12-10 \| Game launch \| On the owner's word, /);
+    assert.ok(word.row.includes(LAUNCH_WORDS));
+    assert.ok(word.row.includes(launchNaming('game:capture-log', 223)));
+    assert.throws(
+        () => ownersWord('decision 223', page, 'scored:in-game-load'),
+        /records the owner's word for a launch, but not of task scored:in-game-load/,
+    );
+    for (const named of [
+        'for one launch only',
+        '`fixtures/defects/mod-scripted-gold/`',
+        'with `-debug_mode`',
+        'It covers that one launch and nothing else',
+        'not the in-game load of item 11.8',
+    ]) {
+        assert.ok(word.row.includes(named), `decision 223 says ${named}`);
+    }
+    // The folder it names exists, with the descriptor name the row gives.
+    assert.match(
+        readFileSync(
+            path.join(repoRoot(), 'fixtures', 'defects', 'mod-scripted-gold', 'descriptor.mod'),
+            'utf8',
+        ),
+        /^name="Fixture: negative add_gold in a scripted effect"$/m,
+    );
+    assert.ok(word.row.includes('`Fixture: negative add_gold in a scripted effect`'));
 });
 
 test('a refused capture touches nothing: no mod list written, no descriptor, no folder', async (t) => {

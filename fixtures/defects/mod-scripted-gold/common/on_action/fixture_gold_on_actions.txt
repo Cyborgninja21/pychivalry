@@ -1,0 +1,4 @@
+﻿# The event runs when a game starts, so that the game reads it as content that runs.
+on_game_start = {
+	events = { fixture_gold.0001 }
+}

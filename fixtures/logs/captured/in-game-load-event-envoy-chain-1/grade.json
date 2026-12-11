@@ -1,0 +1,96 @@
+{
+    "owners_word": {
+        "decision": 212,
+        "command": "scored:in-game-load"
+    },
+    "game": {
+        "build": "1.21.1.1",
+        "executable_sha256": "15c966f3133490915d540c141a7bbb1f3ec08d67e8ba55ae922c86ec8347a48a"
+    },
+    "options": [
+        "-debug_mode"
+    ],
+    "without": {
+        "mods": [
+            "Fixture: authoring request (empty mod)"
+        ],
+        "ended": "quiet",
+        "seconds": 74,
+        "exit_code": null,
+        "crashes": [],
+        "reached": {
+            "log": "debug.log",
+            "last_entry": {
+                "line": 4499,
+                "text": "[20:34:53][I][frontendmainview.cpp:483]: Held the main menu 34 ms for the characters, gave up: false"
+            },
+            "last_loaded": {
+                "line": 3316,
+                "text": "[20:34:37][D][jomini_eventmanager.cpp:621]: Loaded [87] events from 'events/lifestyles/governance_lifestyle/stewardship_domain_events.txt' "
+            }
+        }
+    },
+    "with": {
+        "mods": [
+            "Fixture: authoring request (empty mod)"
+        ],
+        "ended": "quiet",
+        "seconds": 63,
+        "exit_code": null,
+        "crashes": [],
+        "reached": {
+            "log": "debug.log",
+            "last_entry": {
+                "line": 4502,
+                "text": "[20:36:03][I][frontendmainview.cpp:483]: Held the main menu 46 ms for the characters, gave up: false"
+            },
+            "last_loaded": {
+                "line": 3358,
+                "text": "[20:35:40][D][jomini_eventmanager.cpp:621]: Loaded [11] events from 'events/story_cycles/story_cycle_conqueror_events.txt' "
+            }
+        }
+    },
+    "grade": {
+        "held": true,
+        "loaded": true,
+        "files": [
+            "common/scripted_effects/authoring_envoy_effects.txt",
+            "common/scripted_triggers/authoring_envoy_triggers.txt",
+            "events/authoring_envoy_events.txt",
+            "localization/english/authoring_envoy_l_english.yml"
+        ],
+        "counts": [
+            {
+                "file": "common/scripted_effects/authoring_envoy_effects.txt",
+                "without": 0,
+                "with": 0,
+                "added": 0
+            },
+            {
+                "file": "common/scripted_triggers/authoring_envoy_triggers.txt",
+                "without": 0,
+                "with": 0,
+                "added": 0
+            },
+            {
+                "file": "events/authoring_envoy_events.txt",
+                "without": 0,
+                "with": 0,
+                "added": 0
+            },
+            {
+                "file": "localization/english/authoring_envoy_l_english.yml",
+                "without": 0,
+                "with": 0,
+                "added": 0
+            }
+        ],
+        "added": [],
+        "events_loaded": [
+            {
+                "file": "events/authoring_envoy_events.txt",
+                "line": 2915
+            }
+        ]
+    }
+}

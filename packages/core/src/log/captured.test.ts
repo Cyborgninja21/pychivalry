@@ -311,6 +311,8 @@ interface Defect {
     readonly code: string;
     readonly file: string;
     readonly line: number;
+    /** Where the checker reports it, when not only at its own line (a clash: both places). */
+    readonly reported?: readonly { readonly file: string; readonly line: number }[];
 }
 
 /**
@@ -572,4 +574,347 @@ test("the base game's own entries: one over nine lines tied to its file and line
     assert.equal(occurrences[0].values[2], '17');
     // The game's own settings read with no file named: `in file: ""`.
     assert.equal(occurrences[1]?.values[1], '');
+});
+
+/**
+ * The ninth capture, `planted-defects-unflooded` (docs/decisions.md, decisions 211 and 225): the
+ * planted mod with only its flooding defect taken out, `fixtures/defects/mod-unflooded/`, made on
+ * the analysis machine on 2026-12-11 on game **1.21.1.1** (Steam updated it on 2026-12-10), at
+ * pychivalry commit `1824be3`, which the mod has not changed since: the log's lines are the
+ * committed copy's. Its load reached the main menu.
+ */
+const NINTH = 'planted-defects-unflooded';
+const UNFLOODED = path.join(REPO_ROOT, 'fixtures', 'defects', 'mod-unflooded');
+const PLANTED_GAME = path.join(REPO_ROOT, 'fixtures', 'game', 'planted-defects', 'game');
+
+test('the ninth capture: its logs are the bytes its record names, on game 1.21.1.1, decision 211', () => {
+    const raw = readFileSync(path.join(CAPTURED, NINTH, 'capture.json'), 'utf8');
+    assert.doesNotMatch(raw, /[A-Za-z]:[\\/]|"\/|\\\\/);
+    const record = JSON.parse(raw) as CaptureRecord & {
+        readonly dlc_load: { readonly time_identical: boolean };
+        readonly crashes: readonly unknown[];
+        readonly reached: { readonly last_entry: { readonly line: number; readonly text: string } };
+    };
+    assert.equal(record.capture_format, 4);
+    assert.deepEqual(record.owners_word, { decision: 211, command: 'game:capture-log' });
+    assert.equal(record.game.build, '1.21.1.1');
+    assert.equal(
+        record.game.executable_sha256,
+        '15c966f3133490915d540c141a7bbb1f3ec08d67e8ba55ae922c86ec8347a48a',
+    );
+    assert.deepEqual(record.options, ['-debug_mode']);
+    assert.deepEqual(
+        record.mods.map((m) => m.name),
+        ['Fixture: planted defects, unflooded (Harvest Festival)'],
+    );
+    assert.ok(
+        readFileSync(path.join(UNFLOODED, 'descriptor.mod'), 'utf8')
+            .split('\n')
+            .includes(`name="${record.mods[0]?.name ?? ''}"`),
+    );
+    assert.equal(record.ended, 'quiet');
+    assert.equal(record.exit_code, null);
+    assert.deepEqual(record.crashes, []);
+    assert.ok(
+        record.dlc_load.restored && record.dlc_load.identical && record.dlc_load.time_identical,
+    );
+    assert.ok(record.descriptors_removed);
+    // It reached the main menu, where the first planted capture stopped in its events.
+    assert.equal(record.reached.last_entry.line, 4575);
+    assert.match(record.reached.last_entry.text, /Held the main menu/);
+    assert.equal(record.logs.length, 16);
+    for (const log of record.logs) {
+        const bytes = logOf(NINTH, log.name);
+        assert.equal(bytes.length, log.bytes, log.name);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), log.sha256, log.name);
+    }
+});
+
+/**
+ * The planted defects the ninth capture's game reported at load, by the manifest's code, file and
+ * line, with the catalogue message (or `unmatched`, a message the catalogue lacks, tied by the
+ * place it writes) and the line it is tied to (docs/game-log.md, "The ninth capture").
+ */
+const NINTH_REPORTED: readonly [string, string, number, string, number][] = [
+    [
+        'definitions/clash',
+        'events/harvest_events.txt',
+        56,
+        'duplicated_event_id_X_with_the_same_override_priority_X_foun',
+        56,
+    ],
+    [
+        'definitions/clash',
+        'events/harvest_court_events.txt',
+        36,
+        'duplicated_event_id_X_with_the_same_override_priority_X_foun',
+        36,
+    ],
+    [
+        'references/unknown-key',
+        'common/on_action/harvest_on_actions.txt',
+        6,
+        'onaction_X_is_trying_to_add_unknown_random_event_with_id_X_a',
+        6,
+    ],
+    [
+        'structure/event-undeclared-namespace',
+        'events/harvest_events.txt',
+        115,
+        'namespace_X_used_in_event_X_file_X_is_not_defined_in_this_fi',
+        115,
+    ],
+    [
+        'localization/missing-key',
+        'events/harvest_court_events.txt',
+        51,
+        'unrecognized_loc_key_X_X',
+        51,
+    ],
+    [
+        'localization/unbalanced-brackets',
+        'localization/english/harvest_l_english.yml',
+        3,
+        'loc_key_X_unexpected_extra_at_position_X_file_X',
+        3,
+    ],
+    [
+        'names/modifier-outside-use-area',
+        'common/culture/traditions/harvest_traditions.txt',
+        18,
+        'error_X_in_file_X_near_line_X',
+        18,
+    ],
+    [
+        'names/unknown-modifier',
+        'common/culture/traditions/harvest_traditions.txt',
+        12,
+        'unknown_modifier_type_X_at_X',
+        12,
+    ],
+    ['names/unknown-effect', 'events/harvest_events.txt', 45, 'error_X_in_file_X_near_line_X', 45],
+    ['names/unknown-effect', 'events/harvest_events.txt', 39, 'error_X_in_file_X_near_line_X', 39],
+    [
+        'names/unknown-effect',
+        'common/scripted_effects/harvest_cleanup_effects.txt',
+        4,
+        'error_X_in_file_X_near_line_X',
+        4,
+    ],
+    [
+        'syntax/block-without-key',
+        'common/scripted_effects/harvest_cleanup_effects.txt',
+        8,
+        'error_X_in_file_X_near_line_X',
+        8,
+    ],
+    ['names/unknown-link', 'events/harvest_events.txt', 63, 'error_X_in_file_X_near_line_X', 63],
+    [
+        'names/unknown-on-action',
+        'common/on_action/harvest_on_actions.txt',
+        26,
+        'no_on_action_scripted_with_tag_X_cannot_link',
+        26,
+    ],
+    ['names/unknown-trigger', 'events/harvest_events.txt', 11, 'error_X_in_file_X_near_line_X', 11],
+    ['names/unknown-trigger', 'events/harvest_events.txt', 87, 'error_X_in_file_X_near_line_X', 87],
+    [
+        'scope/link-on-wrong-scope',
+        'common/decisions/harvest_decisions.txt',
+        15,
+        'invalid_scope_types_for_event_target_link_link_X_at_X',
+        15,
+    ],
+    ['scope/wrong-scope-for-effect', 'events/harvest_events.txt', 17, 'unmatched', 17],
+    ['scope/wrong-scope-for-effect', 'events/harvest_faith_events.txt', 44, 'unmatched', 44],
+    ['scope/wrong-scope-for-trigger', 'common/decisions/harvest_decisions.txt', 9, 'unmatched', 9],
+    [
+        'structure/event-non-character-shown',
+        'events/harvest_faith_events.txt',
+        4,
+        'error_in_event_X_non_character_events_must_be_hidden_or_be_n',
+        4,
+    ],
+    [
+        'structure/range-min-above-max',
+        'common/script_values/harvest_values.txt',
+        5,
+        'unexpected_operator_X_for_math_entry_X_at_X',
+        5,
+    ],
+    [
+        'syntax/missing-closing-brace',
+        'common/scripted_effects/harvest_reward_effects.txt',
+        7,
+        'missing_closing_bracket_in_X_starting_at_line_X',
+        7,
+    ],
+    [
+        'syntax/missing-equals-before-block',
+        'common/scripted_effects/harvest_effects.txt',
+        4,
+        'error_X_in_file_X_near_line_X',
+        4,
+    ],
+    [
+        'syntax/missing-operator',
+        'common/script_values/harvest_values.txt',
+        2,
+        'error_X_in_file_X_near_line_X',
+        2,
+    ],
+    // A value missing after `=`: the game reports it at the line of the `=`, the one before.
+    ['syntax/missing-value', 'common/scripted_effects/harvest_effects.txt', 16, 'unmatched', 15],
+    [
+        'syntax/operator-without-key',
+        'common/scripted_effects/harvest_effects.txt',
+        13,
+        'error_X_in_file_X_near_line_X',
+        13,
+    ],
+    // The extra closing brace of the file's last line: a block left open, at the line after.
+    [
+        'syntax/unexpected-closing-brace',
+        'common/scripted_triggers/harvest_triggers.txt',
+        19,
+        'missing_closing_bracket_in_X_starting_at_line_X',
+        20,
+    ],
+    [
+        'fields/missing-required-field',
+        'common/character_interaction_categories/harvest_categories.txt',
+        9,
+        'invalid_or_undefined_index_for_character_interaction_categor',
+        9,
+    ],
+    [
+        'fields/unknown-field',
+        'common/decisions/harvest_decisions.txt',
+        5,
+        'error_X_in_file_X_near_line_X',
+        5,
+    ],
+    [
+        'fields/missing-event-theme',
+        'events/harvest_faith_events.txt',
+        4,
+        'theme_missing_in_event_X',
+        4,
+    ],
+    ['fields/negative-amount', 'events/harvest_court_events.txt', 30, 'script_system_error', 30],
+    [
+        'fields/value-where-block-expected',
+        'events/harvest_faith_events.txt',
+        61,
+        'script_system_error',
+        61,
+    ],
+];
+
+/** The planted defects the ninth capture's game did not report, the files read: by code. */
+const NINTH_NOT_REPORTED = [
+    'syntax/null-safe-operator-after-value',
+    'fields/bare-value-in-record',
+    'style/not-formatted',
+    'style/indentation',
+    'style/not-utf8',
+    'graphics/missing-file',
+];
+
+test('the ninth capture: 33 of the 39 planted defects reported at load, each tied to its file and line but one, named', () => {
+    const workspace = openWorkspace({
+        spec,
+        modDir: UNFLOODED,
+        gameDir: PLANTED_GAME,
+        cacheDir: null,
+    });
+    const report = analyzeLog({ spec, index: workspace.index, log: logOf(NINTH, 'error.log') });
+    const manifest = JSON.parse(
+        readFileSync(path.join(REPO_ROOT, 'fixtures', 'defects', 'manifest.json'), 'utf8'),
+    ) as { defects: Defect[] };
+    // The unflooded copy's defects: the planted mod's 40 less the flooding one.
+    const defects = manifest.defects.filter(
+        (d) => d.code !== 'structure/triggered-desc-other-field',
+    );
+    assert.equal(defects.length, 39);
+    const unmatchedAt = new Set(
+        report.unmatched.flatMap((u) =>
+            u.ties
+                .filter((t) => t.layer === 'mod')
+                .map((t) => `${t.file}:${String(t.range.start.line + 1)}`),
+        ),
+    );
+    const reported = new Set<Defect>();
+    for (const [code, file, line, key, tiedAt] of NINTH_REPORTED) {
+        const defect = defects.find(
+            (d) =>
+                d.code === code &&
+                (d.reported ?? [{ file: d.file, line: d.line }]).some(
+                    (p) => p.file === file && p.line === line,
+                ),
+        );
+        assert.ok(defect !== undefined, `${code} ${file}:${String(line)} is a planted defect`);
+        reported.add(defect);
+        const places = key === 'unmatched' ? unmatchedAt : placesOf(report, key);
+        assert.ok(
+            places.has(`${file}:${String(tiedAt)}`),
+            `${code} ${file}:${String(line)}: ${key} tied at ${String(tiedAt)}`,
+        );
+    }
+    // One more is reported by its name alone, in a message the catalogue lacks, with no place:
+    // the event the decision triggers, whose namespace is misspelled.
+    const unknownEvent = defects.find(
+        (d) =>
+            d.code === 'references/unknown-key' &&
+            d.file === 'common/decisions/harvest_decisions.txt',
+    );
+    assert.ok(unknownEvent !== undefined);
+    reported.add(unknownEvent);
+    const byName = report.unmatched.find((u) =>
+        u.text.includes("'harvest_markt.0001' does not have a valid namespace"),
+    );
+    assert.equal(byName?.line, 332);
+    assert.deepEqual(byName.ties, []);
+    assert.equal(reported.size, 33);
+    assert.deepEqual(
+        defects
+            .filter((d) => !reported.has(d))
+            .map((d) => d.code)
+            .sort(),
+        [...NINTH_NOT_REPORTED].sort(),
+    );
+    // The figures docs/game-log.md gives.
+    const x = report.totals;
+    assert.deepEqual(
+        [report.lines.total, report.lines.empty, x.matched, x.ambiguous, x.unmatched],
+        [340, 3, 46, 0, 18],
+    );
+    assert.deepEqual(
+        [
+            x.tied_to_mod,
+            x.tied_to_game,
+            x.not_tied,
+            x.unmatched_tied_to_mod,
+            x.unmatched_tied_to_game,
+        ],
+        [41, 0, 5, 9, 0],
+    );
+    // Two look-alikes of the manifest the game calls errors: a modifier no list names, and a
+    // scripted effect the base game was taken to define.
+    assert.deepEqual([...placesOf(report, 'unknown_modifier_type_X_at_X')].sort(), [
+        'common/culture/traditions/harvest_traditions.txt:12',
+        'common/culture/traditions/harvest_traditions.txt:13',
+    ]);
+    assert.ok(
+        placesOf(report, 'error_X_in_file_X_near_line_X').has('events/harvest_events.txt:38'),
+    );
+    const raw = logOf(NINTH, 'error.log').toString('latin1');
+    assert.match(
+        raw,
+        /Unknown modifier type 'bowmen_damage_mult' at file: common\/culture\/traditions\/harvest_traditions\.txt line: 13/,
+    );
+    assert.match(raw, /Unknown effect: ruler_feast_gift_effect, near line: 38/);
+    // The bare change_fervor: refused for its bracket and for its missing desc, then its check.
+    assert.match(raw, /change_fervor effect \[ Expected opening bracket \]/);
+    assert.match(raw, /change_fervor effect \[ No desc field \]/);
 });

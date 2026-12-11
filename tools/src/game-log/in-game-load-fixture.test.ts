@@ -11,10 +11,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { openSpec } from '@pychivalry/core';
 import { folderSha256 } from '../scored-run/authoring.js';
 import { filesIn } from '../scored-run/graders.js';
 import { repoRoot } from '../util.js';
-import { contentFiles } from './in-game-load.js';
+import { contentFiles, inGameLoadGrade } from './in-game-load.js';
 
 const root = repoRoot();
 const FIXTURE = path.join(root, 'fixtures', 'requests', 'in-game-load');
@@ -148,4 +150,103 @@ test('the result writes none of what the planted-defect capture shows the game r
     assert.equal(ids, 2);
     assert.equal([...events.matchAll(/^\ttheme = /gm)].length, ids);
     assert.doesNotMatch(events, /hidden = yes/);
+});
+
+/**
+ * The in-game load itself, run once on the owner's word (decision 212) on the analysis machine on
+ * 2026-12-11, on game **1.21.1.1**, and committed in
+ * `fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226): `without/` (the base
+ * mod alone), `with/` (the result) and `grade.json`. Its result came home by a fetch-only run of
+ * the analysis machine's harness, after the first fetch was cut, with no launch more. Every log is
+ * the bytes its capture's record names, and the grade, computed again here from the two committed
+ * `error.log`s and the result's `debug.log` over the committed result, is the one `grade.json` holds.
+ */
+const LOADED = path.join(root, 'fixtures', 'logs', 'captured', 'in-game-load-event-envoy-chain-1');
+
+interface LoadRecord {
+    readonly capture_format: number;
+    readonly owners_word: { readonly decision: number; readonly command: string };
+    readonly game: { readonly build: string; readonly executable_sha256: string };
+    readonly options: readonly string[];
+    readonly mods: readonly { readonly name: string }[];
+    readonly ended: string;
+    readonly exit_code: number | null;
+    readonly crashes: readonly unknown[];
+    readonly logs: readonly {
+        readonly name: string;
+        readonly bytes: number;
+        readonly sha256: string;
+    }[];
+    readonly dlc_load: { readonly identical: boolean; readonly time_identical: boolean };
+    readonly descriptors_removed: boolean;
+}
+
+function loadLog(side: string, log: string): Buffer {
+    const plain = path.join(LOADED, side, 'logs', log);
+    return existsSync(plain) ? readFileSync(plain) : gunzipSync(readFileSync(`${plain}.gz`));
+}
+
+test('the in-game load of decision 212: both launches the bytes their records name, on 1.21.1.1, and the grade held', () => {
+    for (const side of ['without', 'with']) {
+        const raw = readFileSync(path.join(LOADED, side, 'capture.json'), 'utf8');
+        assert.doesNotMatch(raw, /[A-Za-z]:[\\/]|"\/|\\\\/, side);
+        const record = JSON.parse(raw) as LoadRecord;
+        assert.equal(record.capture_format, 4, side);
+        assert.deepEqual(record.owners_word, { decision: 212, command: 'scored:in-game-load' });
+        assert.equal(record.game.build, '1.21.1.1');
+        assert.deepEqual(record.options, ['-debug_mode']);
+        assert.deepEqual(
+            record.mods.map((m) => m.name),
+            ['Fixture: authoring request (empty mod)'],
+        );
+        assert.equal(record.ended, 'quiet', side);
+        assert.equal(record.exit_code, null, side);
+        assert.deepEqual(record.crashes, [], side);
+        assert.ok(record.dlc_load.identical && record.dlc_load.time_identical, side);
+        assert.ok(record.descriptors_removed, side);
+        assert.equal(record.logs.length, 16, side);
+        for (const log of record.logs) {
+            const bytes = loadLog(side, log.name);
+            assert.equal(bytes.length, log.bytes, `${side}/${log.name}`);
+            assert.equal(
+                createHash('sha256').update(bytes).digest('hex'),
+                log.sha256,
+                `${side}/${log.name}`,
+            );
+        }
+    }
+    const grade = JSON.parse(readFileSync(path.join(LOADED, 'grade.json'), 'utf8')) as {
+        readonly owners_word: { readonly decision: number };
+        readonly game: { readonly build: string };
+        readonly grade: unknown;
+    };
+    assert.equal(grade.owners_word.decision, 212);
+    assert.equal(grade.game.build, '1.21.1.1');
+    const result = path.join(FIXTURE, 'event-envoy-chain-1');
+    const files = contentFiles(path.join(result, 'base'), path.join(result, 'result'));
+    const again = inGameLoadGrade(
+        openSpec(path.join(root, 'spec')),
+        loadLog('without', 'error.log'),
+        loadLog('with', 'error.log'),
+        files,
+        { ended: 'quiet', exit_code: null, crashes: 0 },
+        loadLog('with', 'debug.log'),
+    );
+    assert.deepEqual(again, grade.grade);
+    assert.equal(again.held, true);
+    assert.equal(again.loaded, true);
+    assert.deepEqual(again.events_loaded, [
+        { file: 'events/authoring_envoy_events.txt', line: 2915 },
+    ]);
+    // The one entry the result's log adds names its first event, not a file: the game finds
+    // nothing that fires it. The grade counts lines naming the content's files (item 11.8).
+    const entries = (side: string): string[] =>
+        loadLog(side, 'error.log')
+            .toString('latin1')
+            .split('\r\n')
+            .map((l) => l.replace(/^\[\d\d:\d\d:\d\d\]/, ''));
+    const added = entries('with').filter((l) => !entries('without').includes(l));
+    assert.deepEqual(added, [
+        '[E][jomini_eventmanager.cpp:369]: Event authoring_envoy.0001 is orphaned',
+    ]);
 });
