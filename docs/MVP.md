@@ -68,7 +68,9 @@ game's real format, entries of one line or several, with its line prefix and pla
 load reached, open question 2 (decision 209); the capture keeps the mod list's time exactly since
 (decision 208). On his word of 2026-11-28 (decisions 210 to 216) step 11's "Done when" 1 is met,
 the 55 recognised entries that name no place listed as such; the planted-defect mod is corrected
-from the game's log, and three check rows for what pychivalry missed are proposed, not built; an
+from the game's log, and three check rows for what pychivalry missed are proposed, then built in
+part on his word for exactly what the log and the base game prove (decision 219), the release run's
+kept results graded again by them with no test session (decision 220); an
 entry no catalogue message matches is tied by the place it writes (tool schema version 9); a
 capture keeps the game's crash reports and says how far loading got; and three more launches may
 be made on the analysis machine, a ninth capture of the planted mod without its flooding defect

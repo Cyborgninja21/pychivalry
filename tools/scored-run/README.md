@@ -1992,10 +1992,67 @@ the third preview was published the same day on the owner's word, also before hi
 and his checklist (decision 180;
 [docs/preview-release-0.3.0.md](../../docs/preview-release-0.3.0.md)).
 
+### The release run graded again (decision 220)
+
+Real game logs captured after the release show the game refusing at load what 100 of its results
+write, a negative `add_gold`, which the checker did not flag then; the owner appended a correction
+to the 0.3.0 notes (decision 218), kept the requests as they are (decision 217) and had the three
+checks the log proved built (decision 219). The kept results were then graded again by them, with
+`task scored:regrade` ([Re-grading kept results](#re-grading-kept-results)), **starting no test
+session**: `records/scored/authoring-regrade-1.json`, beside the unchanged `authoring.json`. The
+sessions, the harness and the judge's answers are the release run's; the judge was given the
+checker's report of then and was not run again.
+
+Two things about how it was made (decision 220). The record's note says the checkout had uncommitted
+changes: they were documents and tests, and the checker and the tool were committed. And Steam updated
+the analysis machine's game from 1.21.0.3 to 1.21.1.1 while the regrade ran, after it had checked the
+game's manifest; every result was therefore checked again over an empty game stub, and the three new
+codes' counts are the record's in all 240 trials (they read only the result's own files). The record
+cannot be made again on that machine while its game is 1.21.1.1.
+
+| Target (decision 127) | Release run as recorded | Graded again | Needs | Met |
+| --- | ---: | ---: | ---: | --- |
+| Every result with no error | 240 of 240 | **140 of 240** (58.3%) | 100% | no |
+| Every result with no warning | 240 of 240 | **177 of 240** (73.8%) | 100% | no |
+| Every result in pychivalry's format | 240 of 240 | 240 of 240 | 100% | yes |
+| Results meeting every expectation | 240 of 240 | 240 of 240 | 95% | yes |
+| Each judged dimension, yes | 100% | 100% (not run again) | 95% | yes |
+
+Without the expert requests: no error 90 of 120, no warning 98 of 120. **2 of the 4 targets are
+not met.** By request, the results with an error or a warning (10 trials each):
+
+| Request | Base | No error | No warning | Why |
+| --- | --- | ---: | ---: | --- |
+| `event-sleepless-night` | empty | 0 | 8 | the result's own `add_gold = -25`; 2 results wrote their event without a theme |
+| `decision-give-alms` | empty | 0 | 10 | the result's own negative `add_gold` |
+| `decision-hold-banquet` | banquet | 0 | 0 | the result's own negative `add_gold`; the base's `banquet.0001` has no theme |
+| `trigger-banquet-guest` | banquet | 10 | 0 | the base's `banquet.0001` has no theme |
+| `event-granary-inspection` | granary | 0 | 0 | the base's `granary_pay_effect`; the base's `granary.0001` and the result's own event have no theme |
+| `event-envoy-chain` | empty | 10 | 9 | 1 result wrote its second event without a theme |
+| `event-county-unrest` | empty | 0 | 10 | the result's own negative `add_gold` |
+| `decision-fund-granaries` | granary | 0 | 0 | the base's `granary_pay_effect` and `granary.0001` |
+| `decision-pardon-prisoners` | empty | 0 | 10 | the result's own negative `add_gold` |
+| `decision-house-feast` | empty | 0 | 10 | the result's own negative `add_gold` |
+| `effect-granary-gift-edit` | granary | 0 | 0 | the base's `granary_pay_effect` and `granary.0001` |
+| `trigger-granary-patron` | granary | 0 | 0 | the base's `granary_pay_effect` and `granary.0001` |
+
+The other twelve requests are clean in all 10 results. **How many fail, and why**: 111 of the 240
+results draw a finding they did not before; 129 are clean. The 100 with an error each hold one
+negative `add_gold`. Of those, 60 wrote it themselves in a decision or an event, as the six
+requests that ask to take gold "(`add_gold`)" lead them to: the place the game's log proves. The
+other 40 wrote none: the `granary` base's own scripted effect writes `add_gold = -150`, and the
+check judges a scripted effect's body, an agent's choice the captures neither prove nor refute
+(decisions.md, Awaiting confirmation); without it no error would be 180 of 240. The 63 with a
+warning each have a shown character event without a theme: 60 because of the base's own event
+(`banquet.0001` or `granary.0001`), and 13 because of an event the result wrote. So 100 of the 111
+come from the request list itself, its texts or its bases, which the owner kept (decision 217): no
+result of those six requests can meet its expectations without the negative amount, and no result
+on those two bases is clean while the base is not.
+
 ## What the next run is given: tool schema version 9, new skills and a corrected planted mod (decisions 193, 203, 207, 214 and 215)
 
-Since the release run, what a session is given changed six times, and the next scored run is
-the first made on all six:
+Since the release run, what a session is given and what grades it changed seven times, and the next scored run is
+the first made on all seven:
 
 1. **Tool schema version 6** (decision 188, #171): the agent server's tenth tool, `call_graph`,
    which says for each name where it is defined, what calls it and what it calls, answered by
@@ -2039,14 +2096,22 @@ the first made on all six:
    load reports none of the look-alikes as an error. Its 37 defects and 30 look-alikes are the same
    in kind, but lines of three files moved, and the manifest with them; the agent-use test's record
    (`records/scored/agent-use.json`) was made on the mod before.
+7. **Three more checks** (decision 219): `fields/missing-event-theme`, `fields/negative-amount` and
+   `fields/value-where-block-expected`, proven from the game's log. A result the release run's
+   checker called clean may now have an error or a warning (decision 220), and the planted mod
+   plants each once more: 40 defects. **A run refuses the six requests on the bases `banquet` and
+   `granary`** (`decision-hold-banquet`, `trigger-banquet-guest`, `event-granary-inspection`,
+   `decision-fund-granaries`, `effect-granary-gift-edit`, `trigger-granary-patron`): each base now
+   draws a fault of its own (`baseProblems`), kept by decision 217, until the owner decides.
 
 So **the next scored run is measured on these skills, tool schema version 9 and, for the
-agent-use test, the corrected planted mod**, and is not
-compared with `authoring.json`, or any committed record, without saying so: `SCORED_CONTINUE=true`
-refuses a record of another server version or of other skills, so no record holds sessions given
-both. What a trial is graded by does not change: the authoring grade, the requests' expectations
-and the judge's prompt and questions are the same. No run has been made on them; one starts only
-on the owner's word.
+agent-use test, the planted mod with its 40 defects**, graded by a checker with three more
+checks, and is not compared with `authoring.json`, or any committed record, without saying so
+(`authoring-regrade-1.json` is the release run's results under the same checker, its sessions
+still of version 5): `SCORED_CONTINUE=true` refuses a record of another server version or of other
+skills, so no record holds sessions given both. The requests' expectations and the judge's prompt
+and questions are the same. No run has been made on them; one starts only on the owner's word,
+and a run of all 24 requests refuses to start until the owner decides on the two bases.
 
 ## Re-judging kept results
 
@@ -2090,6 +2155,43 @@ judge's prompt; its `tool` and `made_at` stay the record's, as a continued recor
 say what made the sessions and the results. `rejudge.test.ts` holds it with the stand-in: a kept
 run whose judge said no, judged again with no authoring session, every trial the record's but its
 judge; and each refusal before any session.
+
+## Re-grading kept results
+
+When the checker gains checks, the results a run kept can be graded again by it, **starting no
+test session**: neither an authoring session nor a judge. Grade one (the checker's validity) and
+the expectations checked in code are made again by this checkout's checker; nothing else is. It
+reads the game, so it runs only where the game is, never in CI, and it needs no word of the
+owner's, since it starts nothing:
+
+```sh
+SCORED_FROM=records/scored/<record>.json SCORED_KEPT=<kept folder>[:<another>] CK3_GAME_PATH=<game dir> task scored:regrade
+```
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `SCORED_FROM` | The authoring record whose results are graded again: a `.json` file directly in `records/scored/` | none: it must be given |
+| `SCORED_KEPT` | The folders its run kept its trials in, as for `task scored:rejudge` | none: it must be given |
+| `SCORED_RECORD` | Where the record is written: a `.json` file directly in `records/scored/`, never the record read | `<record>-regrade-<n>.json` beside it, `<n>` the first number not taken |
+
+**Before grading** it refuses, naming every reason, unless the record is an authoring record whose
+figures agree; the request list, the base mods and the spec package are the ones it was made with
+(their hashes); `CK3_GAME_PATH` is the game it read (its manifest); and every trial has its kept
+folder, whose stream is the record's session (its tool calls, turns, time, start and end). Unlike
+re-judging it does not ask that a result graded again has the record's grades: that they may
+differ is what it is for.
+
+**The record**: the record read, with each trial's validity, expectations and `expectations_met`
+anew, its session, `harness_held` and judge's answers unchanged, the measures summed again, this
+run's command, and a note saying what was graded again, when, at which commit, and which trials
+were graded otherwise, by code before and after. The judge is not run again: its answers were
+given on the checker's report of the record's own run, which said less than the checker now says,
+and the note says so. Its `tool` and `made_at` stay the record's. `regrade.test.ts` holds it with
+the stand-in: a kept run of `decision-give-alms` whose record says what a checker before decision
+219 said (no error), graded again to the negative `add_gold` error, with nothing started; graded
+again once more, unchanged; and each refusal. A record graded again is the one to re-judge: re-judging
+asks the kept results' grades to be the record's to the letter, which the record before them no
+longer has.
 
 ## Calibrating the judge (item 9.6)
 

@@ -25,6 +25,7 @@ enforces and this page is fixed.
 | `scored/authoring-run-<n>.json` | An earlier authoring run's record, kept unchanged when a later run replaced `authoring.json`: `authoring-run-1.json` is the first run's, `authoring-run-2.json` the second's ([below](#authoring-records-scoredauthoring)) |
 | `scored/authoring-<set>-run-<n>.json` | A run of some requests only, filed beside `authoring.json`: `authoring-expert-run-1.json` is the expert requests' first development run, `authoring-expert-run-2.json` their second, the first made on tool schema version 5 ([below](#authoring-records-scoredauthoring)) |
 | `scored/<record>-judge-<version>.json` | `task scored:rejudge`: an authoring record's kept results judged again with version `<version>` of the judge's prompt, written beside the record, never over it ([below](#authoring-records-scoredauthoring)) |
+| `scored/<record>-regrade-<n>.json` | `task scored:regrade`: an authoring record's kept results graded again by a later checker (grade one and the expectations), starting no test session, written beside the record, never over it ([below](#authoring-records-scoredauthoring)). `authoring-regrade-1.json` is the release run graded with the three checks proven from the game's log (decision 220) |
 | `scored/calibration.json`, or the file of `scored/` that `SCORED_RECORD` names | `task scored:calibrate`, the judge's calibration against hand grades, in test sessions of the same; one record per sheet graded (`calibration-hand-made.json`, `calibration-run-2.json`) ([below](#calibration-records-scoredcalibration)) |
 | `corpus/MANIFEST.tsv` | `task corpus:manifest`; the pinned corpus, not a record ([corpus/README.md](corpus/README.md)) |
 
@@ -419,6 +420,17 @@ again ([tools/scored-run/README.md](../tools/scored-run/README.md#re-judging-kep
 record names the judge's prompt it was judged with by its hash (`judge_prompt_sha256`), and
 `task scored:targets` names its version. The first is `authoring-expert-run-1-judge-2.json`: the
 expert requests' development run judged again with version 2 (decision 139).
+
+**A re-graded record** (`task scored:regrade`) is an authoring record whose kept results were
+graded again by a later checker, starting no test session at all: written beside the record it
+read, never over it, as `<record>-regrade-<n>.json`, `<n>` the first number not taken (or the file
+`SCORED_RECORD` names). Its trials keep the record's sessions, harness and judge's answers, with
+each validity, expectations and `expectations_met` anew and the measures summed again; its `tool`
+and `made_at` are the record's, and a note says when, at which commit, and which trials were
+graded otherwise, by code ([tools/scored-run/README.md](../tools/scored-run/README.md#re-grading-kept-results)).
+The judge is not run again, so its answers were given on the record's own checker report. The
+first is `authoring-regrade-1.json`: the release run graded with the three checks proven from the
+game's log (decision 220).
 
 **The agent server a record's sessions were given.** Since tool schema version 4 (decision 140) a
 scored record names the agent server's tool schema version in `server.schema_version`; a record

@@ -184,9 +184,10 @@ check pairs still.
 
 [`fixtures/defects/`](../fixtures/defects/README.md), written by hand in build step 6 (items 6.7
 to 6.9) and made harder after the first test sessions (decision 83): a "Harvest Festival" mod,
-`mod/`, of 17 files and 563 lines, in pychivalry's format but for its defects, with 37 planted
-defects (since step 10, a picture in a folder that does not exist, `graphics/missing-file`), every check code of this build that is an error or a warning at least once (21 errors
-and 10 warnings, the `style/` family's two among them, `structure/triggered-desc-other-field` since
+`mod/`, of 17 files and 586 lines, in pychivalry's format but for its defects, with 40 planted
+defects (since step 10, a picture in a folder that does not exist, `graphics/missing-file`; since
+decision 219, the three codes proven from the game's log, each as the planted capture showed it), every check code of this build that is an error or a warning at least once (23 errors
+and 11 warnings, the `style/` family's two among them, `structure/triggered-desc-other-field` since
 format 9; four codes twice; and the hint of the planted formatting defect), and 30
 lines that look wrong and are not; `manifest.json`, which gives each defect's code, the line the
 checker reports it at, the text of that line and the lines a fix may change, and each

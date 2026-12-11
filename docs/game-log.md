@@ -300,11 +300,16 @@ categories).
 **The mod is corrected since** (decision 214, [fixtures/defects/](../fixtures/defects/README.md)):
 it writes no negative `add_gold` (the look-alike is `add_prestige = -10`, a negative amount the
 game takes, and the rest `remove_short_term_gold`), `change_fervor` as the block the game takes
-(`{ value = <n> desc = <key> }`, as the base game writes it all 158 times), and a theme for each
-shown event but `harvest.0010`, whose planted defect is that it is shown. The decisions' tooltip
-and confirmation keys are left, the spec package marking those keys neither required nor optional.
-No pychivalry check finds the first three; a check row for each is proposed, not built
-([checks.md](checks.md#proposed-from-the-games-log)). The ninth capture loads the corrected mod.
+(`{ value = <n> desc = <key> }`, as the base game writes it all 158 times by a count of its text,
+159 by the parser's), and a theme for each shown event but `harvest.0010`, whose planted defect is
+that it is shown. The decisions' tooltip and confirmation keys are left, the spec package marking
+those keys neither required nor optional. No pychivalry check found the first three; a check row
+for each was proposed (decision 214), and each is built since for exactly what this capture and
+the base game prove (decision 219; [checks.md](checks.md#checks-proven-from-the-games-log)):
+`fields/missing-event-theme` for shown character events, `fields/negative-amount` for `add_gold`
+and `fields/value-where-block-expected` for `change_fervor`. Each is planted once again in the mod
+since, as this capture showed the game reporting it, in the unflooded copy too: the ninth
+capture, not yet made, loads them with the rest.
 
 So **the game does report, at load, defects in content that never runs**: 18 of the 37, among them
 every kind of unknown name, wrong scope and bad syntax the capture reached, and the planted mod's

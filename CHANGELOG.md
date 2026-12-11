@@ -718,10 +718,31 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
 - **Three check rows proposed, not built** (decision 214; `docs/checks.md`, "Proposed from the
   game's log"): `fields/missing-event-theme`, `fields/negative-amount` and
   `fields/value-where-block-expected`, each with the captured lines it rests on.
+- **The three checks proven from the game's log, built in part** (decision 219; `docs/checks.md`,
+  "Checks proven from the game's log"), each for exactly what the planted capture's `error.log` and
+  the base game prove, from a data file whose every entry cites its captured line
+  (`packages/core/src/check/log-evidence.json`): `fields/missing-event-theme` (warning) on a shown
+  character event without a theme, letter events exempt and court and activity events not judged;
+  `fields/negative-amount` (error) on `add_gold` given a negative number, with a suggestion of
+  `remove_short_term_gold` and the amount made positive; `fields/value-where-block-expected`
+  (error) on `change_fervor` given a bare value, with a suggestion of the block. 0 findings of each
+  on the base game and in the five mods. Fix basis `log-evidence`; tool schema version 9 unchanged.
+- **`task scored:regrade`** (decision 220): grade one and the expectations made again by this
+  checkout's checker over an authoring record's kept results, starting no test session; the record
+  is written beside the one read. The release run graded again:
+  `records/scored/authoring-regrade-1.json`.
+- **The correction appended to 0.3.0's notes** (decision 218), recorded in
+  `docs/preview-release-0.3.0.md`.
 
 ### Changed
 
 - The planted-defect mod plants `graphics/missing-file` (37 defects, 30 look-alikes); its game stub holds the texture the decisions show. The language server checks the mod again when a texture is added or removed.
+- The planted-defect mod plants the three codes proven from the game's log (decision 219): 40
+  defects, 30 look-alikes; `harvest.0010` keeps no theme, `add_gold = -10` is back in the court
+  event, and a new hidden faith event `harvest.0014` writes `change_fervor = 1`. The request
+  fixtures' events (examples, first drafts, hand-made calibration results) have a theme; the bases
+  `banquet` and `granary` are kept as the release run had them (decision 217), so a scored run
+  refuses their six requests until the owner decides.
 - GUI files are read since build step 10: a GUI file's findings are the GUI parser's alone (no
   engine check, no `style/` rule, no fix), and the formatter leaves GUI files as they are, which
   Format Document, `pychivalry format` (a folder's counted in one line) and the agent server's
