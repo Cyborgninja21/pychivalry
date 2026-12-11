@@ -12,6 +12,7 @@ import { notUtf8Fix } from './encoding.js';
 import { redundantConditionFix } from './redundant-condition.js';
 import { unusualFieldOrderFix } from './field-order.js';
 import { localizationStubFix } from './localization-stub.js';
+import { negativeAmountFix, valueWhereBlockFix } from './log-evidence.js';
 import { bareValueFix, eventShownFix, missingRequiredFieldFix, rangeSwapFix } from './records.js';
 import { linkOnWrongScopeFix, wrongScopeFix } from './scope-links.js';
 import { missingClosingBraceFix, unexpectedClosingBraceFix } from './syntax-braces.js';
@@ -166,6 +167,20 @@ export const FIX_ROWS: Readonly<Record<Code, FixRow>> = {
         offer: 'suggestion',
         what: 'The values the base game writes in the field, where they are a small set.',
         fixer: wrongKindFix,
+    },
+    'fields/missing-event-theme': {
+        offer: 'none',
+        what: "None: which theme fits the event is the author's choice; the themes are the keys of common/event_themes that the base game and the mod define, which lookup and completion list.",
+    },
+    'fields/negative-amount': {
+        offer: 'suggestion',
+        what: 'The effect the base game takes the amount away with, the amount made positive (add_gold = -50 gives remove_short_term_gold = 50): a suggestion, as the two are not shown to do the same.',
+        fixer: negativeAmountFix,
+    },
+    'fields/value-where-block-expected': {
+        offer: 'suggestion',
+        what: "The value written as the block the base game writes, the amount as its value (change_fervor = 5 gives change_fervor = { value = 5 }); the desc the base game writes beside it is a localization key of the author's to choose.",
+        fixer: valueWhereBlockFix,
     },
     'fields/usually-present': {
         offer: 'none',

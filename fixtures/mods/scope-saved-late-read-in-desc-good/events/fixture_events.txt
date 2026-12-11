@@ -11,6 +11,7 @@ fixture.0001 = {
 			fallback = { desc = fixture.0001.plain }
 		}
 	}
+	theme = diplomacy
 	immediate = {
 		random_courtier = { save_scope_as = fixture_mood }
 	}

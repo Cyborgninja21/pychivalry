@@ -2,7 +2,7 @@
     "findings": [
         {
             "file": "events/fixture_events.txt",
-            "line": 11,
+            "line": 12,
             "column": 2,
             "code": "style/option-without-ai-weight",
             "severity": "hint",

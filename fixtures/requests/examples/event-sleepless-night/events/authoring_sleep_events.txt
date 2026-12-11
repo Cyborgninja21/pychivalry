@@ -5,7 +5,7 @@ authoring_sleep.0001 = {
 	type = character_event
 	title = authoring_sleep.0001.t
 	desc = authoring_sleep.0001.desc
-
+	theme = mental_health
 	trigger = {
 		is_adult = yes
 		is_imprisoned = no

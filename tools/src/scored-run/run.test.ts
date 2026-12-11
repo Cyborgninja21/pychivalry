@@ -375,7 +375,7 @@ test('a run whose agent changes nothing: the trials fail on the checker graders'
         target: { run: 'development', needs: 1, met: false },
     });
     // Every error code, some planted more than once, the clash reported at both definitions.
-    assert.equal(trial.findings_left.error, 26);
+    assert.equal(trial.findings_left.error, 28);
 });
 
 test("the test session's environment drops every key and token variable, and a surrounding session's", (t) => {

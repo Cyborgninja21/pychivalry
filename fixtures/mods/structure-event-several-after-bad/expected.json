@@ -2,7 +2,7 @@
     "findings": [
         {
             "file": "events/fixture_events.txt",
-            "line": 9,
+            "line": 10,
             "column": 2,
             "code": "structure/event-several-after",
             "severity": "information",

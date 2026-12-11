@@ -2,7 +2,7 @@
     "findings": [
         {
             "file": "events/fixture_events.txt",
-            "line": 10,
+            "line": 11,
             "column": 3,
             "code": "scope/wrong-scope-for-effect",
             "severity": "error",
@@ -23,7 +23,7 @@
         },
         {
             "file": "events/fixture_events.txt",
-            "line": 15,
+            "line": 16,
             "column": 4,
             "code": "scope/wrong-scope-for-effect",
             "severity": "error",
@@ -44,7 +44,7 @@
         },
         {
             "file": "events/fixture_events.txt",
-            "line": 16,
+            "line": 17,
             "column": 4,
             "code": "scope/wrong-scope-for-effect",
             "severity": "error",
@@ -65,7 +65,7 @@
         },
         {
             "file": "events/fixture_events.txt",
-            "line": 25,
+            "line": 26,
             "column": 24,
             "code": "scope/wrong-scope-for-effect",
             "severity": "error",

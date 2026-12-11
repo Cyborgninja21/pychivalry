@@ -3,7 +3,7 @@ granary.0002 = {
 	type = character_event
 	title = granary.0002.t
 	desc = granary.0002.desc
-
+	theme = stewardship
 	option = {
 		name = granary.0002.a
 		every_vassal = {

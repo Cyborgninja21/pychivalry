@@ -27,7 +27,7 @@ harvest.0004 = {
 	option = {
 		name = harvest.0004.b
 		ai_chance = { base = 50 }
-		remove_short_term_gold = 10
+		add_gold = -10
 		add_stress = -5
 	}
 }

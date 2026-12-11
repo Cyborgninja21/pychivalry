@@ -1,0 +1,40 @@
+﻿namespace = fixture
+
+# A shown character event with no theme: reported.
+fixture.0001 = {
+	type = character_event
+	title = fixture.0001.t
+	desc = fixture.0001.desc
+	option = { name = fixture.0001.a }
+}
+
+# An event written with no type is a character event: reported.
+fixture.0002 = {
+	title = fixture.0002.t
+	desc = fixture.0002.desc
+	option = { name = fixture.0002.a }
+}
+
+# A hidden event needs no theme.
+fixture.0003 = {
+	type = character_event
+	hidden = yes
+	immediate = { add_prestige = 10 }
+}
+
+# A letter event needs none: the base game shows 705 without one.
+fixture.0004 = {
+	type = letter_event
+	title = fixture.0004.t
+	desc = fixture.0004.desc
+	sender = root
+	option = { name = fixture.0004.a }
+}
+
+# A court event is not judged: no capture shows one without a theme.
+fixture.0005 = {
+	type = court_event
+	title = fixture.0005.t
+	desc = fixture.0005.desc
+	option = { name = fixture.0005.a }
+}

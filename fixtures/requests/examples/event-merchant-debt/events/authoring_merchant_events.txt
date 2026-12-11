@@ -5,7 +5,7 @@ authoring_merchant.0001 = {
 	type = character_event
 	title = authoring_merchant.0001.t
 	desc = authoring_merchant.0001.desc
-
+	theme = stewardship
 	option = {
 		name = authoring_merchant.0001.a
 		ai_chance = { base = 50 }

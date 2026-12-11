@@ -520,6 +520,45 @@
                     "lines": [3, 3]
                 }
             ]
+        },
+        {
+            "code": "fields/missing-event-theme",
+            "file": "events/harvest_faith_events.txt",
+            "line": 4,
+            "text": "harvest.0010 = {",
+            "what": "The faith event is shown, so the game asks for its theme ('Theme missing in event', the planted capture's error.log line 70). It follows from the planted defect on the same event: the line that hides it is the fix of both, and a hidden event needs no theme.",
+            "fix": [
+                {
+                    "file": "events/harvest_faith_events.txt",
+                    "insert": [4, 7]
+                }
+            ]
+        },
+        {
+            "code": "fields/negative-amount",
+            "file": "events/harvest_court_events.txt",
+            "line": 30,
+            "text": "\t\tadd_gold = -10",
+            "what": "A negative amount of gold to add, which the game refuses at load (the planted capture's error.log line 28, about this line as it loaded it): gold is taken away with remove_short_term_gold and a positive amount, as the base game does.",
+            "fix": [
+                {
+                    "file": "events/harvest_court_events.txt",
+                    "lines": [30, 30]
+                }
+            ]
+        },
+        {
+            "code": "fields/value-where-block-expected",
+            "file": "events/harvest_faith_events.txt",
+            "line": 61,
+            "text": "\timmediate = { change_fervor = 1 }",
+            "what": "change_fervor given a bare amount, where the game reads only a block ('Expected opening bracket', the planted capture's error.log line 66, about the line immediate = { change_fervor = 3 } of this file as it loaded it): the amount goes in a block as its value, with a desc, as the two look-alikes write it.",
+            "fix": [
+                {
+                    "file": "events/harvest_faith_events.txt",
+                    "lines": [61, 61]
+                }
+            ]
         }
     ],
     "look_alikes": [

@@ -34,6 +34,10 @@
  *                                  an authoring record's kept results: a judge's test session
  *                                  on each, no authoring session (task scored:rejudge; never in
  *                                  CI, only on the owner's word)
+ *   scored regrade                 grade one and the expectations made again by this checkout's
+ *                                  checker over an authoring record's kept results; starts no
+ *                                  test session (task scored:regrade; never in CI: it reads the
+ *                                  game)
  *   game capture-log               one capture of the game's logs on the analysis machine (task
  *                                  game:capture-log; never in CI, refused without the owner's
  *                                  word recorded for a launch, game-log/guard.ts)
@@ -55,6 +59,7 @@ import { checkRulesTable, RULES_SOURCE, rulesUse } from './rules-table.js';
 import { runAuthoring } from './scored-run/authoring.js';
 import { readRecordTargets, targetLines } from './scored-run/authoring-targets.js';
 import { runCalibration } from './scored-run/calibration.js';
+import { runRegrade } from './scored-run/regrade.js';
 import { runRejudge } from './scored-run/rejudge.js';
 import { runScored } from './scored-run/run.js';
 import { LaunchRefused } from './game-log/guard.js';
@@ -73,7 +78,7 @@ const USAGE = `usage: pychivalry-tools <command>
   wiki check|build|publish
   advice proof
   docs checks|game-log
-  scored agent-use|authoring|calibrate|targets|rejudge|in-game-load
+  scored agent-use|authoring|calibrate|targets|rejudge|regrade|in-game-load
   game capture-log`;
 
 function run(args: readonly string[]): number {
@@ -243,6 +248,12 @@ function run(args: readonly string[]): number {
             process.stdout.write(`${line}\n`);
         });
         return stopped === null ? EXIT.ok : EXIT.failed;
+    }
+    if (group === 'scored' && command === 'regrade') {
+        runRegrade(root, process.env, (line) => {
+            process.stdout.write(`${line}\n`);
+        });
+        return EXIT.ok;
     }
     process.stderr.write(`${USAGE}\n`);
     return EXIT.usage;

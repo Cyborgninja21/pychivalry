@@ -4,6 +4,7 @@ fixture_loc.0001 = {
 	type = character_event
 	title = fixture_loc.0001.t
 	desc = fixture_base_key
+	theme = diplomacy
 	option = { name = fixture_loc.0001.a }
 	option = { name = fixture_loc_replace_only }
 	option = { name = fixture_loc_no_bom }
@@ -22,5 +23,6 @@ fixture_loc.0002 = {
 			}
 		}
 	}
+	theme = diplomacy
 	option = { name = fixture_loc.0001.a }
 }

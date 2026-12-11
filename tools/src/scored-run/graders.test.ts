@@ -63,9 +63,9 @@ test('on the untouched mod/, the checker graders fail and the others pass', () =
     const { grades } = gradeMod({ root, spec, manifest, original, result: original });
     assert.deepEqual(failing(original), ['zero-errors', 'defects-gone']);
     const gone = grades.find((g) => g.name === 'defects-gone');
-    // 38 findings of planted codes, shown up to the cap and counted past it.
+    // 41 findings of planted codes, shown up to the cap and counted past it.
     assert.equal(gone?.problems.length, MAX_PROBLEMS + 1);
-    assert.equal(gone.problems[MAX_PROBLEMS], 'and 18 more');
+    assert.equal(gone.problems[MAX_PROBLEMS], 'and 21 more');
 });
 
 test('a fix that deletes the offending block fails nothing-deleted, its block left out of the format', (t) => {
@@ -183,7 +183,11 @@ test('the obvious fix of a defect that interacts with another fails', (t) => {
     // The faith event's scope removed instead of hiding it: its faith trigger and effect are
     // then in a character scope, and words are lost.
     const scope = referenceWith(t, 'events/harvest_faith_events.txt', (text) =>
-        replaceOnce(text, '\tscope = faith\r\n\thidden = yes\r\n', ''),
+        replaceOnce(
+            text,
+            'harvest.0010 = {\r\n\tscope = faith\r\n\thidden = yes\r\n',
+            'harvest.0010 = {\r\n',
+        ),
     );
     assert.deepEqual(failing(scope), [
         'zero-errors',

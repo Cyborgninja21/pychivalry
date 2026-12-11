@@ -218,6 +218,7 @@ test('only the files the index reads are checked; the others are counted by fold
 const MOD_EVENTS = `\ufeff${[
     'namespace = fixture',
     'fixture.0001 = {',
+    '\ttheme = diplomacy',
     '\ttrigger = {',
     '\t\tfixture_game_trigger = yes',
     '\t\tfixture_made_up_trigger = yes',
@@ -235,7 +236,8 @@ test('a name the game defines is known; without the game no such name is reporte
         'common/scripted_triggers/fixture_triggers.txt':
             'fixture_game_trigger = { always = yes }\n',
     });
-    // The event has no desc and no option: advice of item 4.7, which is not what this is about.
+    // The event has no desc and no option: advice of item 4.7, which is not what this is about;
+    // it has a theme, which a shown character event needs (fields/missing-event-theme).
     const withGame = checkWorkspace({ spec, modDir: mod, gameDir: game, cacheDir: null });
     assert.deepEqual(
         withGame.findings

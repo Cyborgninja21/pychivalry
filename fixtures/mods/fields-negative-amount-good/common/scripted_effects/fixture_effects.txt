@@ -1,0 +1,5 @@
+﻿# Pays for the fixture's works.
+fixture_pay_effect = {
+	remove_short_term_gold = 15
+	add_stress = -5
+}

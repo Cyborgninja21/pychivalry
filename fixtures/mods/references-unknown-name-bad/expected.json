@@ -2,7 +2,7 @@
     "findings": [
         {
             "file": "events/fixture_events.txt",
-            "line": 10,
+            "line": 11,
             "column": 15,
             "code": "references/unknown-name",
             "severity": "information",

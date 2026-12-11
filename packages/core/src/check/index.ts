@@ -21,6 +21,9 @@ import { bareValuesInRecords } from './fields-bare-value-in-record.js';
 import { missingRequiredFields } from './fields-missing-required-field.js';
 import { unknownFields } from './fields-unknown-field.js';
 import { wrongKindsOfValue } from './fields-wrong-kind-of-value.js';
+import { missingEventThemes } from './fields-missing-event-theme.js';
+import { negativeAmounts } from './fields-negative-amount.js';
+import { valuesWhereBlockExpected } from './fields-value-where-block-expected.js';
 import { unknownKeys } from './references-unknown-key.js';
 import { missingFiles } from './graphics-missing-file.js';
 import { nonCharacterShownEvents } from './structure-event-non-character-shown.js';
@@ -240,6 +243,9 @@ export function checkFile(input: CheckInput): CheckFinding[] {
         ...bareValuesInRecords(reading, context, records),
         ...missingRequiredFields(reading, context, records),
         ...wrongKindsOfValue(reading, context, { ...records, names: input.names }),
+        ...missingEventThemes(context, { ...records, names: input.names }),
+        ...negativeAmounts(reading, context),
+        ...valuesWhereBlockExpected(reading, context),
         ...unknownKeys(reading, context, { ...records, names: input.names }),
         ...undeclaredNamespaces(context, records),
         ...rangesMinAboveMax(reading, context, records),

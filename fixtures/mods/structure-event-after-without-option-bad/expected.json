@@ -14,7 +14,7 @@
         },
         {
             "file": "events/fixture_events.txt",
-            "line": 7,
+            "line": 8,
             "column": 2,
             "code": "structure/event-after-without-option",
             "severity": "information",

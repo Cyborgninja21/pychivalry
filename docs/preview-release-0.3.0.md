@@ -156,3 +156,21 @@ The release's notes, as drafted here and published unchanged:
 > pychivalry holds no API key, token or login and makes no network or model call. The skills are
 > instructions for the AI you already use, which reads them and does the writing; pychivalry only
 > answers its questions about the game. Please report what goes wrong on the issues page.
+
+## The correction appended to the notes
+
+On 2026-11-28 the owner appended a correction to the release's notes on GitHub
+([decisions.md](decisions.md), decision 218), after real game logs showed the game refusing at
+load what 100 of the release run's results write ([game-log.md](game-log.md)). The notes above are
+as first published; the correction follows them on the release page, as appended:
+
+> Correction (2026-11-28): real game logs captured after this release show that 100 of the 240
+> scored results (those of 10 of the 24 requests) take gold with a negative add_gold, which the
+> game rejects at load. pychivalry's checker did not flag it, so 'every target met' above
+> overstates how many results the game would accept. A check for this is planned before the next
+> preview.
+
+The check is built since (`fields/negative-amount`, decision 219), and the release run's kept
+results are graded again by it, starting no test session
+(`records/scored/authoring-regrade-1.json`, decision 220;
+[tools/scored-run/README.md](../tools/scored-run/README.md#the-release-run-graded-again-decision-220)).

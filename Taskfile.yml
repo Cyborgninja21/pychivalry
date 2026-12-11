@@ -210,6 +210,12 @@ tasks:
     cmds:
       - node tools/dist/cli.js scored rejudge
 
+  scored:regrade:
+    desc: 'Grade one and the expectations made again over an authoring record''s kept results (tools/scored-run/README.md, "Re-grading kept results"), starting no test session: for the record SCORED_FROM names (a file of records/scored/) and the folders its run kept its trials in (SCORED_KEPT), checks that the request list, the base mods, the spec package and the game (CK3_GAME_PATH) are the record''s and that every kept result is the record''s session, then checks each result with this checkout''s checker and expectations, keeping the sessions and the judge''s answers; writes the record beside the one read (SCORED_RECORD, or <record>-regrade-<n>.json), never over it. Reads the game, so never in task ci'
+    deps: [build]
+    cmds:
+      - node tools/dist/cli.js scored regrade
+
   scored:targets:
     desc: "An authoring record read against the owner's targets for the scored authoring test (docs/decisions.md, decision 127; tools/scored-run/README.md): the committed records/scored/authoring.json, or the record SCORED_RECORD names; prints each target met or not, and exits 1 when one is not. Reads the record only: starts no test session"
     deps: [build]

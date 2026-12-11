@@ -1,0 +1,32 @@
+{
+    "findings": [
+        {
+            "file": "events/fixture_events.txt",
+            "line": 4,
+            "column": 1,
+            "code": "fields/missing-event-theme",
+            "severity": "warning",
+            "message": "Theme missing in event 'fixture.0001'",
+            "data": {
+                "event": "fixture.0001",
+                "kind": "character_event",
+                "theme_key": "theme",
+                "kinds_judged": ["character_event"]
+            }
+        },
+        {
+            "file": "events/fixture_events.txt",
+            "line": 12,
+            "column": 1,
+            "code": "fields/missing-event-theme",
+            "severity": "warning",
+            "message": "Theme missing in event 'fixture.0002'",
+            "data": {
+                "event": "fixture.0002",
+                "kind": "character_event",
+                "theme_key": "theme",
+                "kinds_judged": ["character_event"]
+            }
+        }
+    ]
+}

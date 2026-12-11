@@ -18,7 +18,14 @@ import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { tempDir } from '../testing.js';
-import { committedDrafts, DRAFTS_DIR, emptyGame, exampleDir, root } from './authoring-testing.js';
+import {
+    committedDrafts,
+    DRAFTS_DIR,
+    emptyGame,
+    exampleDir,
+    keptFault,
+    root,
+} from './authoring-testing.js';
 import { filesIn } from './graders.js';
 import { baseDir, committedRequests } from './requests.js';
 import { mcpConfig, scoredOptions, SERVER_NAME } from './run.js';
@@ -82,14 +89,19 @@ test(
             assert.ok(entry !== undefined);
 
             // The check after writing the draft: the trap, as the session would see it.
+            // What the request list itself brings is left out (decision 217, `keptFault`).
+            const own = (out: CheckOutput): CheckOutput['findings'] =>
+                out.findings.filter((f) => !keptFault(request, f.file, f.line, f.code));
             const before = await checkOnce(entry);
             assert.deepEqual(
-                before.findings.map((f) => `${f.severity} ${f.code}`).sort(),
+                own(before)
+                    .map((f) => `${f.severity} ${f.code}`)
+                    .sort(),
                 [...draft.checker].sort(),
                 draft.request,
             );
             const written = new Set(filesIn(draftDir));
-            for (const f of before.findings) {
+            for (const f of own(before)) {
                 assert.ok(written.has(f.file), `${draft.request}: ${f.file} is a file it wrote`);
                 assert.ok(f.line >= 1, `${draft.request}: lines count from 1`);
             }
@@ -102,9 +114,7 @@ test(
             }
             cpSync(exampleDir(draft.request), mod, { recursive: true });
             const after = await checkOnce(entry);
-            assert.deepEqual(after.findings, [], draft.request);
-            assert.equal(after.totals.by_severity['error'] ?? 0, 0, draft.request);
-            assert.equal(after.totals.by_severity['warning'] ?? 0, 0, draft.request);
+            assert.deepEqual(own(after), [], draft.request);
         }
     },
 );

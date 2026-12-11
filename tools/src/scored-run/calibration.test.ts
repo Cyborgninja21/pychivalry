@@ -19,6 +19,7 @@ import {
     exampleDir,
     judgeAnswer,
     judgeStream,
+    keptFault,
     root,
     textFile,
 } from './authoring-testing.js';
@@ -549,10 +550,13 @@ test('a hand-made result of an expert request passes everything code checks: onl
             item.result,
         );
         // Nothing the checker reports, hints included (every option has its AI weight since
-        // decision 160), every expectation met.
+        // decision 160), but what the request list itself brings (decision 217, `keptFault`);
+        // every expectation met.
         const check = checkOver(t, result);
         assert.deepEqual(
-            check.findings.map((f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`),
+            check.findings
+                .filter((f) => !keptFault(r, f.file, f.range.start.line + 1, f.code))
+                .map((f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`),
             [],
             item.result,
         );

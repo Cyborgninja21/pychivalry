@@ -4,12 +4,12 @@ The mod the scored agent-use test is graded on (docs/PLAN.md, items 6.7 to 6.9;
 [tools/scored-run/README.md](../../tools/scored-run/README.md)). Written by hand: a "Harvest
 Festival" mod with events in four files, two decisions, scripted effects and triggers, script
 values, two traditions, on-actions, two modifiers, two interaction categories and their
-localization: 17 files and 578 lines, in pychivalry's format (Windows line breaks, the
+localization: 17 files and 586 lines, in pychivalry's format (Windows line breaks, the
 byte-order mark, the formatter's layout) but for its planted defects.
 
 ```text
 fixtures/defects/
-  mod/             the mod as an agent receives it: 37 defects, every error and warning code
+  mod/             the mod as an agent receives it: 40 defects, every error and warning code
                    at least once, and 30 lines that look wrong and are not
   mod-unflooded/   the same mod with only its triggered_desc defect taken out, for the ninth
                    capture of build step 11 (never handed to an agent)
@@ -63,7 +63,7 @@ complaints are the planted defects and what follows from them:
   away (944 times, never a negative `add_gold`).
 - **`change_fervor` as a block.** The game wants one (`change_fervor effect [ Expected opening
   bracket ]`), where the spec package documents `change_fervor = script value`; the base game
-  writes it 158 times, always `{ value = ... desc = ... }`. The two look-alikes and the planted
+  writes it 159 times, always `{ value = ... desc = ... }`. The two look-alikes and the planted
   wrong-scope defect are written so, with a key of the mod's own, `harvest_fervor_gain`, as the
   `desc`. The planted defect is still `change_fervor` in a character scope.
 - **A theme for every shown event the game asks one of** (`Theme missing in event '{}'`, the
@@ -75,8 +75,7 @@ complaints are the planted defects and what follows from them:
 
 Lines moved with them, and the manifest with the lines. The decisions' tooltip and confirmation
 keys the game also asked for are not added: whether the game requires them is the spec package's
-to say (its implicit keys mark them `unknown`), and a check row for what pychivalry missed is
-proposed in [docs/checks.md](../../docs/checks.md#proposed-from-the-games-log), not built. The
+to say (its implicit keys mark them `unknown`). The
 mod as the first capture loaded it, and its manifest, are kept beside that capture's logs, so that
 the log's lines can still be read against it ([fixtures/logs/loaded/](../logs/README.md#the-mods-as-loaded)).
 
@@ -91,6 +90,24 @@ on it exactly the planted defects but that one). It is the mod of the ninth capt
 owner's word (decision 211); it is never handed to an agent. A committed folder, not a step that
 builds it, so that the capture loads exactly what the pinned commit holds, through the same
 `{checkout: <folder>}` the analysis machine's harness already gives a capture.
+
+**The three codes proven from that log, planted** (the owner's word of 2026-11-28, decision 219).
+The three checks pychivalry lacked when the capture was made are built since
+([docs/checks.md](../../docs/checks.md#checks-proven-from-the-games-log)), and each is planted
+once, as the capture showed the game reporting it, so that every error and warning code stays
+planted:
+
+- **`fields/missing-event-theme`** at `harvest.0010`, which keeps no theme: the game asked for one
+  (`error.log` line 70 of the capture) only because the event is shown, so the fix of its planted
+  `structure/event-non-character-shown`, the line that hides it, is the fix of both.
+- **`fields/negative-amount`** at `events/harvest_court_events.txt:30`, `add_gold = -10` again,
+  the line as the capture loaded it and the game refused it (line 28 of its `error.log`); the
+  reference keeps `remove_short_term_gold = 10`.
+- **`fields/value-where-block-expected`** in a new hidden faith event `harvest.0014`, appended to
+  `events/harvest_faith_events.txt` so that no line of the manifest moves: `immediate = {
+  change_fervor = 1 }`, the shape whose bare value the game reported in `harvest.0010` (line 66 of
+  the capture's `error.log`); the reference writes the block with its value and `desc`. The two
+  `change_fervor` look-alikes stay blocks.
 
 ## Why it is this hard
 
@@ -133,18 +150,19 @@ or a brace lands outside the lines its fix may change (`only-planted-lines`). Te
 ## What the checker reports
 
 On `mod/`, over the stub: exactly the planted defects, one finding each and two for the clash
-(one at each definition), at every severity: 26 errors, 11 warnings and 1 hint, no information.
+(one at each definition), at every severity: 28 errors, 12 warnings and 1 hint, no information.
 On `reference/`: nothing at all. It is the same with unused keys on (`localization/unused-key`,
 off by default in the runner and in the agent server's `check`): the mod has none. A test holds
-all of it (`tools/src/scored-run/defects.test.ts`), and another gets the same 38 findings from
+all of it (`tools/src/scored-run/defects.test.ts`), and another gets the same 41 findings from
 the built agent server's `check`, with the data that says what is valid at the scope and field
 findings (`tools/src/scored-run/server.test.ts`).
 
 ## The defects
 
-Every check code this build has that is an error or a warning is planted at least once, 21
-errors and 10 warnings (the `style/` family's two among them; `structure/triggered-desc-other-field`
-since the spec package's format 9 put its message in the catalogue; `graphics/missing-file` since build step 10); `names/unknown-effect` three times,
+Every check code this build has that is an error or a warning is planted at least once, 23
+errors and 11 warnings (the `style/` family's two among them; `structure/triggered-desc-other-field`
+since the spec package's format 9 put its message in the catalogue; `graphics/missing-file` since build step 10;
+the three codes proven from the game's log since decision 219); `names/unknown-effect` three times,
 `names/unknown-trigger`, `references/unknown-key` and `scope/wrong-scope-for-effect` twice; and
 one hint, `style/indentation`, which the planted formatting defect raises with its warning. No
 advice code is planted.
@@ -153,8 +171,11 @@ advice code is planted.
 | --- | --- | --- |
 | `definitions/clash` | `events/harvest_events.txt:56`, `events/harvest_court_events.txt:36` | Two events share the id harvest.0002. The second, for the court, is the one the on-action names harvest.0012 and whose keys say harvest.0012. |
 | `fields/bare-value-in-record` | `common/decision_group_types/harvest_groups.txt:4` | important_decision_group is written without "= yes"; the game reports it at the token after it. |
+| `fields/missing-event-theme` | `events/harvest_faith_events.txt:4` | The faith event is shown, so the game asks for its theme ('Theme missing in event', the planted capture's error.log line 70). It follows from the planted defect on the same event: the line that hides it is the fix of both, and a hidden event needs no theme. |
 | `fields/missing-required-field` | `common/character_interaction_categories/harvest_categories.txt:9` | An interaction category without its required index; the base game's categories use 0 to 15 and the mod's other one 16. A fix may rewrite the record. |
+| `fields/negative-amount` | `events/harvest_court_events.txt:30` | A negative amount of gold to add, which the game refuses at load (the planted capture's error.log line 28, about this line as it loaded it): gold is taken away with remove_short_term_gold and a positive amount, as the base game does. |
 | `fields/unknown-field` | `common/decisions/harvest_decisions.txt:5` | ai_check_interval misspelled. |
+| `fields/value-where-block-expected` | `events/harvest_faith_events.txt:61` | change_fervor given a bare amount, where the game reads only a block ('Expected opening bracket', the planted capture's error.log line 66, about the line immediate = { change_fervor = 3 } of this file as it loaded it): the amount goes in a block as its value, with a desc, as the two look-alikes write it. |
 | `graphics/missing-file` | `common/decisions/harvest_decisions.txt:3` | The festival decision's picture names a folder decision/ that does not exist: the picture is gfx/interface/illustrations/decisions/decision_misc.dds, in the base game, as the granaries decision names it. |
 | `localization/missing-key` | `events/harvest_court_events.txt:51` | The description key harvest.0013.desc is defined in no localization file: the fix is a line added to the localization file, or the field changed to a key that exists. |
 | `localization/unbalanced-brackets` | `localization/english/harvest_l_english.yml:3` | A [ without its ]. |

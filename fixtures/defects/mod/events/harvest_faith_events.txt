@@ -52,3 +52,11 @@ harvest.0011 = {
 		add_prestige = 10
 	}
 }
+
+# The clergy keep a vigil for the harvest.
+harvest.0014 = {
+	scope = faith
+	hidden = yes
+
+	immediate = { change_fervor = 1 }
+}

@@ -396,7 +396,7 @@ test('text: after the game message, what is valid there, where the finding knows
     const scope = check(path.join(MODS, 'scope-wrong-scope-for-effect-bad'));
     assert.match(
         scope.stdout,
-        / {2}10:3 {2}error {2}scope\/wrong-scope-for-effect {2}Wrong scope for effect: character, expected landed_title {2}\(add_county_modifier takes landed_title; from character: capital_barony, capital_county, ceremonial_liege_title, clerical_elector_title, fallback_succession_title, primary_title\)\n/,
+        / {2}11:3 {2}error {2}scope\/wrong-scope-for-effect {2}Wrong scope for effect: character, expected landed_title {2}\(add_county_modifier takes landed_title; from character: capital_barony, capital_county, ceremonial_liege_title, clerical_elector_title, fallback_succession_title, primary_title\)\n/,
     );
     const link = check(path.join(MODS, 'scope-link-on-wrong-scope-bad'));
     assert.match(
