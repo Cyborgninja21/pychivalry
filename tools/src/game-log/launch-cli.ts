@@ -135,7 +135,7 @@ export async function inGameLoadFromEnv(root: string, env: Env): Promise<number>
         printLaunch(record);
     }
     process.stdout.write(
-        `in-game load: ${g.held ? 'held' : 'did not hold'}: ${String(g.added.length)} lines naming the result's ${String(g.files.length)} files added; the result's launch ${g.loaded ? 'loaded' : 'ended by itself or left a crash report'}\n`,
+        `in-game load: ${g.held ? 'held' : 'did not hold'}: ${String(g.added.length)} lines naming the result's ${String(g.files.length)} files or ${String(g.events.length)} events added; the result's launch ${g.loaded ? 'loaded' : 'ended by itself or left a crash report'}\n`,
     );
     for (const e of g.events_loaded) {
         process.stdout.write(
@@ -144,7 +144,7 @@ export async function inGameLoadFromEnv(root: string, env: Env): Promise<number>
     }
     for (const line of g.added) {
         process.stdout.write(
-            `  ${line.file}: log line ${String(line.line)}: ${line.messages.join(' or ') || 'no catalogue message'}\n`,
+            `  ${line.file ?? `event ${line.event ?? ''}`}: log line ${String(line.line)}: ${line.messages.join(' or ') || 'no catalogue message'}\n`,
         );
     }
     // Each capture put the mod list back, with its time, and took its descriptors away, as one

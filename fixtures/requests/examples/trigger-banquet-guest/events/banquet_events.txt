@@ -5,7 +5,7 @@ banquet.0001 = {
 	type = character_event
 	title = banquet.0001.t
 	desc = banquet.0001.desc
-
+	theme = feast_activity
 	trigger = {
 		is_adult = yes
 		authoring_banquet_guest_trigger = yes

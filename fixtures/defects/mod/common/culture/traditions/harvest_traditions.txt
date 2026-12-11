@@ -3,14 +3,14 @@
 	layers = {
 		0 = steward
 		1 = western
-		4 = harvest.dds
+		4 = food.dds
 	}
 	is_shown = { always = yes }
 	can_pick = { always = yes }
 	parameters = { harvest_feasts_bonus = yes }
 	character_modifier = {
 		monthly_prestige_gain_multi = 0.1
-		bowmen_damage_mult = 0.05
+		archers_damage_mult = 0.05
 	}
 	county_modifier = {
 		baron_tax_contribution_mult = 0.05
@@ -26,7 +26,7 @@ tradition_harvest_markets = {
 	layers = {
 		0 = steward
 		1 = western
-		4 = harvest.dds
+		4 = artisan.dds
 	}
 	is_shown = { always = yes }
 	can_pick = { always = yes }

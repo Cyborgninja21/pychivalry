@@ -11,7 +11,7 @@ authoring_house_feast_decision = {
 	}
 
 	effect = {
-		add_gold = -75
+		remove_short_term_gold = 75
 		every_house_member = {
 			limit = { is_adult = yes }
 			add_prestige = 10

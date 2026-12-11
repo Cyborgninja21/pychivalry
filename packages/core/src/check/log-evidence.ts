@@ -46,8 +46,14 @@ export interface LogEvidence {
     };
     /** The effects refusing a negative amount, each with what the base game writes instead. */
     readonly negativeAmount: ReadonlyMap<string, { readonly instead: string | null }>;
-    /** The effects the game takes only as a block, each with the key the amount is written as. */
-    readonly blockOnly: ReadonlyMap<string, { readonly valueKey: string }>;
+    /**
+     * The effects the game takes only as a block, each with the key the amount is written as and,
+     * where a captured line proves the game asks for one, the key of its description.
+     */
+    readonly blockOnly: ReadonlyMap<
+        string,
+        { readonly valueKey: string; readonly descKey?: string }
+    >;
 }
 
 function fail(what: string): never {
@@ -115,10 +121,18 @@ export function readLogEvidence(value: unknown): LogEvidence {
                 : text(object(entry['instead'], 'instead')['effect'], 'instead.effect');
         negativeAmount.set(text(entry['effect'], 'negative_amount.effect'), { instead });
     }
-    const blockOnly = new Map<string, { valueKey: string }>();
+    const blockOnly = new Map<string, { valueKey: string; descKey?: string }>();
     for (const entry of effects('block_only')) {
+        const valueKey = text(entry['value_key'], 'block_only.value_key');
+        if (entry['asked_field'] === undefined) {
+            blockOnly.set(text(entry['effect'], 'block_only.effect'), { valueKey });
+            continue;
+        }
+        const asked = object(entry['asked_field'], 'block_only.asked_field');
+        proven(asked, 'block_only.asked_field');
         blockOnly.set(text(entry['effect'], 'block_only.effect'), {
-            valueKey: text(entry['value_key'], 'block_only.value_key'),
+            valueKey,
+            descKey: text(asked['key'], 'block_only.asked_field.key'),
         });
     }
     return {

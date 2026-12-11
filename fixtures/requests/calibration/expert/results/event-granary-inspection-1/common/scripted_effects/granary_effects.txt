@@ -1,5 +1,5 @@
 ﻿# Pays for new granaries.
-granary_pay_effect = { add_gold = -150 }
+granary_pay_effect = { remove_short_term_gold = 150 }
 
 # Rewards a ruler who keeps the granaries full.
 granary_reward_effect = {

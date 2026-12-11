@@ -2,10 +2,14 @@
 @harvest_bonus = 10
 
 # How much grain a good harvest yields, at random within a range.
-harvest_yield_value = { 20 100 }
+harvest_yield_value = {
+	value = { 20 100 }
+}
 
 # A poor harvest loses grain, at random within a range.
-harvest_loss_value = { -10 -5 }
+harvest_loss_value = {
+	value = { -10 -5 }
+}
 
 harvest_tithe_value = {
 	value = @harvest_tithe

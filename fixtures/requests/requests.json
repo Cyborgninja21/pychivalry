@@ -186,7 +186,8 @@
                     "kind": "uses",
                     "database": "events",
                     "name": "authoring_sleep.0001",
-                    "uses": "add_gold"
+                    "uses": "add_gold",
+                    "or": ["remove_short_term_gold"]
                 },
                 {
                     "kind": "uses",
@@ -407,7 +408,8 @@
                     "kind": "uses",
                     "database": "common/decisions",
                     "name": "authoring_alms_decision",
-                    "uses": "add_gold"
+                    "uses": "add_gold",
+                    "or": ["remove_short_term_gold"]
                 },
                 {
                     "kind": "uses",
@@ -604,7 +606,8 @@
                     "kind": "uses",
                     "database": "common/decisions",
                     "name": "authoring_hold_banquet_decision",
-                    "uses": "add_gold"
+                    "uses": "add_gold",
+                    "or": ["remove_short_term_gold"]
                 },
                 {
                     "kind": "uses",
@@ -1448,7 +1451,8 @@
                     "kind": "uses",
                     "database": "events",
                     "name": "authoring_unrest.0001",
-                    "uses": "add_gold"
+                    "uses": "add_gold",
+                    "or": ["remove_short_term_gold"]
                 },
                 {
                     "kind": "uses",
@@ -1679,6 +1683,7 @@
                     "database": "common/decisions",
                     "name": "authoring_pardon_decision",
                     "uses": "add_gold",
+                    "or": ["remove_short_term_gold"],
                     "within": "effect"
                 },
                 {
@@ -1810,6 +1815,7 @@
                     "database": "common/decisions",
                     "name": "authoring_house_feast_decision",
                     "uses": "add_gold",
+                    "or": ["remove_short_term_gold"],
                     "within": "effect"
                 },
                 {

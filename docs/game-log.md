@@ -46,6 +46,14 @@ last `Loaded ...` entry, held on these eight by `tools/src/game-log/capture.test
 What it shows is [below](#the-ninth-capture-the-planted-mod-unflooded). The in-game load's two
 launches (decision 212), on the same build, are [at the end](#the-captures-and-the-in-game-load).
 
+**The scripted-effect capture**, on game 1.21.1.1 (decision 223, 2026-12-11):
+
+| Capture | Options | Mods | How the wait ended | `error.log` | What the game reached |
+| --- | --- | --- | --- | --- | --- |
+| `scripted-effect-gold` | `-debug_mode` | the scripted-effect mod, `fixtures/defects/mod-scripted-gold/` | Quiet logs, 93 s | 270 lines, 3 entries | The main menu (`debug.log:4505`) |
+
+What it shows is [below](#the-scripted-effect-capture).
+
 ## What the captures show
 
 ### The logs, and when they are cleared
@@ -343,8 +351,9 @@ The capture of decision 211, made on the analysis machine on 2026-12-11 and comm
 same check as the eight (decision 225): `planted-defects-unflooded`, the planted mod with only its
 flooding `triggered_desc` defect taken out (`fixtures/defects/mod-unflooded/`), at pychivalry
 commit `1824be3`, `-debug_mode`, **on game 1.21.1.1** (its record's `game.build`; the eight were
-made on 1.21.0.3). The mod has not changed since that commit, so **the files and lines below are
-the committed copy's**. Its logs went quiet after 102 s **at the main menu**
+made on 1.21.0.3). **The files and lines below are those of the copy it loaded**, kept with the
+manifest of then in `fixtures/logs/loaded/planted-defects-unflooded/`: the mod was corrected from
+this capture since (decision 228), and `fixtures/defects/mod-unflooded/` made again from it. Its logs went quiet after 102 s **at the main menu**
 (`planted-defects-unflooded/logs/debug.log.gz:4575`, "Held the main menu"), with no crash report
 and the mod list put back as it was: the load the first planted capture never finished. Its
 `error.log` holds 340 lines, 64 entries; every line number below is of it.
@@ -420,24 +429,31 @@ clash); and the three of decision 219 are reported, each at its line.
   `Unknown effect: ruler_feast_gift_effect, near line: 38` (`:16`); only the planted-defects
   stand-in of the base game (`fixtures/game/planted-defects/`) defines it, and no file of the base
   game 1.21.1.1 names it. The first capture showed the second too, read then as a follow-on of the
-  unclosed effect before it.
+  unclosed effect before it. **Corrected since** (decision 228): `archers_damage_mult`, and
+  `disburse_activity_stress_loss`, a scripted effect 1.21.1.1 defines, which the stub now defines
+  in place of the other.
 - **The range-min-above-max defect is reported, but not for its inversion**: the game writes the
   same message for the range in order at line 8 (`:44`), one of the manifest's look-alikes ("a
   range of negative numbers, low first: right"). No script value of the base game is written as a
   bare range; whether the form, or the missing `=` of line 2 before it, draws the message, the
-  capture does not tell.
+  capture does not tell. **Corrected since** (decision 228): both ranges are now a script value's
+  `value` (`value = { 100 20 }` at line 6, the look-alike `value = { -10 -5 }` at line 11), the
+  form the base game writes a range in, so that only the order is wrong.
 - **The traditions' icon** `4 = harvest.dds` (`harvest_traditions.txt:6`, `:29`), a file neither
   the mod nor the base game holds: `Missing on demand texture
   'gfx/interface/icons/culture_tradition/4-items/harvest.dds'` and `Failed to load file ... in
   object tradition_harvest_feasts` (`:326` to `:329`), for both traditions. Not planted, and no
-  check reports it.
+  check reports it. **Corrected since** (decision 228): `food.dds` and `artisan.dds`, icons the
+  base game has.
 - **The decisions' tooltip and confirm keys**, as in the first capture (`:8`, `:9`, `:11`, `:12`).
+  **Added since** (decision 228).
 - **The bare `change_fervor` of line 61** draws two more: `change_fervor effect [ No desc field ]`
   (`:333` to `:335`), and `PostValidate of effect 'change_fervor' returned false` (`:337`). The
-  game wants its `desc` as well as its block.
+  game wants its `desc` as well as its block. `fields/value-where-block-expected`'s suggested fix
+  writes one since (decision 229), on this line as its evidence.
 - **Three events no content calls**: `Event harvest.0010 is orphaned`, and `harvest.0011`,
   `harvest.0014` (`:338` to `:340`), written as the load ends. The in-game load's result draws the
-  same message ([below](#the-captures-and-the-in-game-load)).
+  same message, which its grade counts since (decision 230; [below](#the-captures-and-the-in-game-load)).
 - **Follow-ons of planted defects**: the unset AI interval (`:10`); the values file's line 12,
   whose `@harvest_bonus` line 2 never defined (`:45` to `:47`); `Failed to read 'add_gold' for
   'add_character_modifier'` in the unclosed reward effect (`:322`); the interaction category with no
@@ -446,8 +462,9 @@ clash); and the three of decision 219 are reported, each at its line.
 The base game's own two entries (`:49`, `:182`, its game rules read with no file named) are those
 of every capture.
 
-**The matcher on it**, over the real base game 1.21.1.1 and the unflooded mod (`pychivalry log
-... --vanilla <game> --mod fixtures/defects/mod-unflooded --json`, measured on 2026-12-11; a test
+**The matcher on it**, over the real base game 1.21.1.1 and the unflooded mod as it loaded it
+(`pychivalry log ... --vanilla <game> --mod <the copy, then fixtures/defects/mod-unflooded> --json`,
+measured on 2026-12-11; a test
 holds the same figures over the planted-defects stand-in, `captured.test.ts`): 340 lines, 3 empty,
 64 entries; **46 matched, 0 ambiguous, 18 unmatched**; 41 matched tied to the mod, none to the base
 game only, 5 matched with no place (the two game-rules entries, `Cannot read [=] as a script value`
@@ -460,7 +477,42 @@ layout or encoding**: 33 of 39, every unknown name, wrong scope, syntax fault, d
 field, and each of the three checks of decision 219. It does not report a `?=` after a value, a
 bare value in a record or a missing picture, at load. What the checker plants that the game takes
 (two look-alikes) and what the game reports that the checker does not (the icon, the `desc` of
-`change_fervor`, the orphaned events) are questions for the owner (docs/decisions.md, Asked).
+`change_fervor`, the orphaned events) were put to the owner, and are answered: the mod corrected
+(decision 228), the fix writing a `desc` (decision 229), the in-game load's grade counting a line
+that names an event of the content (decision 230).
+
+## The scripted-effect capture
+
+The capture of decision 223, made on the analysis machine on 2026-12-11 and committed after the
+same check (decision 231): `scripted-effect-gold`, the mod `fixtures/defects/mod-scripted-gold/`
+alone, at pychivalry commit `ba9410f`, `-debug_mode`, **on game 1.21.1.1**, one launch. Its logs
+went quiet after 93 s at the main menu (`scripted-effect-gold/logs/debug.log.gz:4505`), with no
+crash report and the mod list put back as it was; the twelve empty logs are empty on the machine
+too. The copy it loaded is kept in `fixtures/logs/loaded/scripted-effect-gold/`, byte for byte the
+mod as committed. The mod's only fault is `add_gold = -10` in the body of the scripted effect
+`fixture_gold_take_effect` (`common/scripted_effects/fixture_gold_effects.txt:2`), called by the
+hidden event `fixture_gold.0001`, which `on_game_start` runs.
+
+**The game refuses it**. The event manager read the event (`debug.log.gz:2903`, `Loaded [1] events
+from 'events/fixture_gold_events.txt'`), and `error.log`, 270 lines, holds three entries: the base
+game's two game-rules entries of every capture (`:1`, `:134`), and
+
+```text
+[21:41:09][E][jomini_script_system.cpp:307]: Script system error!
+  Error: add_gold effect [ Negative value in: {}. {} ]
+  Script location: file: common/scripted_effects/fixture_gold_effects.txt line: 2 (fixture_gold_take_effect)
+```
+
+(`:267` to `:269`), the message of the planted captures' negative `add_gold` in a decision's
+effect and an event's option, now with the scripted effect's file, line and name (`debug.log.gz`
+repeats it, `:3737`). So **a negative `add_gold` in a scripted effect's body is refused at load**,
+as `fields/negative-amount` judges it (decision 219, Awaiting confirmation, now proven): the 40
+results of the regrade whose only negative `add_gold` was the `granary` base's
+`granary_pay_effect` were judged right (decision 220). The planted mod's two negative `add_gold`
+in `harvest_effects.txt` drew no line in the first capture, its load stopped before that pass; they
+are `remove_short_term_gold` since decision 214. The evidence file cites the line
+(`log-evidence.json`), and `captured.test.ts` ties it to the scripted effect's line over the copy
+it loaded (the matcher: 270 lines, 3 matched, 1 tied to the mod, 2 with no place, none unmatched).
 
 ## Why rice's game ended
 
@@ -747,8 +799,13 @@ the base mod alone and then the result, both ending on quiet logs at the main me
 files are named by no line of either `error.log`, the launch loaded, and the event manager read the
 events file (`with/logs/debug.log.gz:2915`). The base mod's `error.log` on 1.21.1.1 holds only the
 base game's two game-rules entries; the result's adds one, `Event authoring_envoy.0001 is orphaned`
-(`with/logs/error.log:267`), which names the event and no file, so the grade does not count it: the
-same message the ninth capture writes for the planted mod's three uncalled events. **Its result was
+(`with/logs/error.log:267`), which names the event and no file, so the grade as it was run did not
+count it: the same message the ninth capture writes for the planted mod's three uncalled events.
+**Since decision 230 the grade counts a line that names one of the content's events** (the events
+its `events/` files define, as the index reads them) as it counts one naming its files, so counted
+again from the committed logs **the grade does not hold**: 1 line added, naming
+`authoring_envoy.0001`, and none naming a file; the launch loaded. `grade.json` is kept as the run
+wrote it; `in-game-load-fixture.test.ts` holds both. **Its result was
 recovered by a fetch-only run** of the analysis machine's harness, with no launch more: the first
 fetch was cut when the controlling workstation went down, and the files were fetched again and
 checked by size and SHA-256 against the machine's copy. `in-game-load-fixture.test.ts` holds each
@@ -756,8 +813,8 @@ log to its record and computes the grade again from the committed files. "Done w
 is met by it.
 
 The scripted-effect capture of decision 223 (`scripted-effect-gold`, the mod
-`fixtures/defects/mod-scripted-gold/`) is on the owner's word and not yet made; what the analysis
-machine's harness runs for it is in [game-log-capture.md](game-log-capture.md#what-the-harness-runs). The spec work is asked for the source file of the
+`fixtures/defects/mod-scripted-gold/`) was made on 2026-12-11 on game 1.21.1.1 and is committed
+(decision 231; [above](#the-scripted-effect-capture)); every launch decision 223 covers is used. The spec work is asked for the source file of the
 executable each catalogue message is written from (decision 204): every captured entry names the
 source file and line it was written from in its prefix, so with that data the 17 ambiguous groups
 could be told apart by it.

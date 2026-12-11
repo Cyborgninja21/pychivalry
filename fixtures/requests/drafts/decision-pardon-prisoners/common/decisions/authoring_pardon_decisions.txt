@@ -13,7 +13,7 @@ authoring_pardon_decision = {
 	cooldown = { years = 5 }
 
 	effect = {
-		add_gold = -25
+		remove_short_term_gold = 25
 		every_prisoner = {
 			limit = { is_adult = yes }
 			release_prisoner = yes

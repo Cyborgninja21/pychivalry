@@ -5,7 +5,7 @@ granary.0001 = {
 	type = character_event
 	title = granary.0001.t
 	desc = granary.0001.desc
-
+	theme = stewardship
 	trigger = { granary_can_travel_trigger = yes }
 
 	option = {

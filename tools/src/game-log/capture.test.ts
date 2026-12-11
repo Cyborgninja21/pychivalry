@@ -36,7 +36,7 @@ import {
     ownersWord,
     type LaunchCommand,
 } from './guard.js';
-import { contentFiles, inGameLoad, inGameLoadGrade } from './in-game-load.js';
+import { contentEvents, contentFiles, inGameLoad, inGameLoadGrade } from './in-game-load.js';
 import { repoRoot } from '../util.js';
 
 const STAND_IN = fileURLToPath(new URL('./stand-in-game.js', import.meta.url));
@@ -641,6 +641,41 @@ test("the in-game load grade: a result's log may add no line naming its files", 
     assert.equal(failed.added[0].line, 2);
     // A file named as often without the content adds nothing.
     assert.equal(inGameLoadGrade(spec, without, without, ['events/a.txt']).held, true);
+});
+
+test("the in-game load grade: a result's log may add no line naming its events (decision 230)", (t) => {
+    const s = setUp(t);
+    const spec = openSpec(SPEC);
+    writeFileSync(path.join(s.result, 'events', 'b.txt'), 'namespace = b\nb.1 = { }\nb.2 = { }\n');
+    const events = contentEvents(spec, s.result, ['events/b.txt']);
+    assert.deepEqual(events, ['b.1', 'b.2']);
+    const without = Buffer.from('[jomini_eventmanager.cpp:369]: Event b.10 is orphaned\n');
+    const orphaned = Buffer.concat([
+        without,
+        Buffer.from('[jomini_eventmanager.cpp:369]: Event b.1 is orphaned\r\n'),
+        Buffer.from('[x.cpp:1]: Event xb.2 and b.2a and b.2.1 are other names\n'),
+    ]);
+    const failed = inGameLoadGrade(
+        spec,
+        without,
+        orphaned,
+        ['events/b.txt'],
+        undefined,
+        undefined,
+        events,
+    );
+    assert.equal(failed.held, false);
+    assert.deepEqual(failed.counts, [{ file: 'events/b.txt', without: 0, with: 0, added: 0 }]);
+    assert.deepEqual(failed.event_counts, [
+        { event: 'b.1', without: 0, with: 1, added: 1 },
+        { event: 'b.2', without: 0, with: 0, added: 0 },
+    ]);
+    assert.deepEqual(
+        failed.added.map((l) => [l.event, l.line]),
+        [['b.1', 2]],
+    );
+    // Without the events, the same logs grade as the files alone do.
+    assert.equal(inGameLoadGrade(spec, without, orphaned, ['events/b.txt']).held, true);
 });
 
 test('the in-game load end to end on the stand-in: two captures, the grade', async (t) => {

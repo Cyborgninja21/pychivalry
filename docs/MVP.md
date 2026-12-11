@@ -82,7 +82,15 @@ grade held on its one result (decision 226), so step 11's "Done when" 1 to 3 hol
 game's and the five mods' records are made again on 1.21.1.1, with the 1.21.0.3 spec, the
 findings that rest on what 1.21.1.1 adds classified as spec-package faults; one more capture may be
 made, of a negative `add_gold` in a scripted effect's body; and a development authoring run of 200
-test sessions is approved, not started. What waits on the owner or on the spec work is in
+test sessions is approved, not started. **That capture was made on 2026-12-11** and the game
+refuses the negative amount in the scripted effect's body (decision 231). On his answers of
+2026-12-10 (decisions 227 to 233) the two bases are fixed after all and the six gold-taking
+requests' expectations accept `remove_short_term_gold`, so the development run can start all ten
+requests, 200 test sessions (decision 227, superseding 221; not started); the planted mod is
+corrected from the ninth capture; the `change_fervor` fix writes a `desc`; the in-game load's
+grade counts a line naming one of the content's events, under which its one result no longer holds;
+the spec's re-derivation for 1.21.1.1 is asked of the spec work; and **build step 11 is done**
+(decision 233). Build step 12 is not started. What waits on the owner or on the spec work is in
 [decisions.md](decisions.md). Nothing else in this document is built yet.
 
 The build plan, step by step, is in [PLAN.md](PLAN.md).
@@ -229,7 +237,7 @@ content is therefore scored three ways:
 2. **Does what was asked.** A model reads the request and the result and scores the match.
 3. **Loads in the game.** The content is loaded in CK3 on the analysis machine and the game's error log is
    compared with a log of the same game build without it. The content must add no lines that
-   name its files. This proves "no new errors at load". The game does report at load many
+   name its files or its events (decision 230). This proves "no new errors at load". The game does report at load many
    defects in content that never runs, but not every kind (see [Open questions](#open-questions),
    question 2).
 
@@ -814,8 +822,9 @@ The MVP is done when all of these hold, each proved by a suite in the repository
    grading; the third measure still waits for build step 11 (not yet met). *2026-12-10:*
    graded again with step 11's three checks, the release run no longer meets the first measure
    (no error 140 of 240, decision 220). *2026-12-11:* the third measure has run once, on one
-   result, and held (decision 226); where it goes in the authoring record is asked of the owner
-   (not yet met).
+   result, and held (decision 226); counted since decision 230, a line naming one of the content's
+   events too, it does not hold on that result. Where it goes in the authoring record is asked of
+   the owner (not yet met).
 7. **Speed.** Within tolerance of the 2.3.0 medians recorded in build step 1.
    *2026-11-23, after build step 7:* the editor reaches its first full result faster than 2.3.0
    on all five mods; the language server's peak memory is higher on four ([Speed](#speed)).

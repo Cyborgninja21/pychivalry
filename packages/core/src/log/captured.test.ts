@@ -578,13 +578,16 @@ test("the base game's own entries: one over nine lines tied to its file and line
 
 /**
  * The ninth capture, `planted-defects-unflooded` (docs/decisions.md, decisions 211 and 225): the
- * planted mod with only its flooding defect taken out, `fixtures/defects/mod-unflooded/`, made on
- * the analysis machine on 2026-12-11 on game **1.21.1.1** (Steam updated it on 2026-12-10), at
- * pychivalry commit `1824be3`, which the mod has not changed since: the log's lines are the
- * committed copy's. Its load reached the main menu.
+ * planted mod with only its flooding defect taken out, made on the analysis machine on 2026-12-11
+ * on game **1.21.1.1** (Steam updated it on 2026-12-10), at pychivalry commit `1824be3`. Its load
+ * reached the main menu. The planted mod has been corrected since (decision 228), so the log's
+ * lines are those of the copy as it loaded it, kept with its manifest in
+ * `fixtures/logs/loaded/planted-defects-unflooded/` (fixtures/logs/README.md, "The mods as
+ * loaded").
  */
 const NINTH = 'planted-defects-unflooded';
-const UNFLOODED = path.join(REPO_ROOT, 'fixtures', 'defects', 'mod-unflooded');
+const NINTH_LOADED = path.join(REPO_ROOT, 'fixtures', 'logs', 'loaded', NINTH);
+const UNFLOODED = path.join(NINTH_LOADED, 'mod');
 const PLANTED_GAME = path.join(REPO_ROOT, 'fixtures', 'game', 'planted-defects', 'game');
 
 test('the ninth capture: its logs are the bytes its record names, on game 1.21.1.1, decision 211', () => {
@@ -829,9 +832,9 @@ test('the ninth capture: 33 of the 39 planted defects reported at load, each tie
         cacheDir: null,
     });
     const report = analyzeLog({ spec, index: workspace.index, log: logOf(NINTH, 'error.log') });
-    const manifest = JSON.parse(
-        readFileSync(path.join(REPO_ROOT, 'fixtures', 'defects', 'manifest.json'), 'utf8'),
-    ) as { defects: Defect[] };
+    const manifest = JSON.parse(readFileSync(path.join(NINTH_LOADED, 'manifest.json'), 'utf8')) as {
+        defects: Defect[];
+    };
     // The unflooded copy's defects: the planted mod's 40 less the flooding one.
     const defects = manifest.defects.filter(
         (d) => d.code !== 'structure/triggered-desc-other-field',
@@ -917,4 +920,100 @@ test('the ninth capture: 33 of the 39 planted defects reported at load, each tie
     // The bare change_fervor: refused for its bracket and for its missing desc, then its check.
     assert.match(raw, /change_fervor effect \[ Expected opening bracket \]/);
     assert.match(raw, /change_fervor effect \[ No desc field \]/);
+});
+
+/**
+ * The scripted-effect capture, `scripted-effect-gold` (docs/decisions.md, decisions 223 and 231):
+ * `fixtures/defects/mod-scripted-gold/`, one scripted effect whose body gives `add_gold` a
+ * negative amount and an event that calls it, made on the analysis machine on 2026-12-11 on game
+ * **1.21.1.1**, at pychivalry commit `ba9410f`. The copy it loaded is kept in
+ * `fixtures/logs/loaded/scripted-effect-gold/`. Its load reached the main menu.
+ */
+const GOLD = 'scripted-effect-gold';
+const GOLD_LOADED = path.join(REPO_ROOT, 'fixtures', 'logs', 'loaded', GOLD, 'mod');
+
+test('the scripted-effect capture: its logs the bytes its record names, on 1.21.1.1, decision 223', () => {
+    const raw = readFileSync(path.join(CAPTURED, GOLD, 'capture.json'), 'utf8');
+    assert.doesNotMatch(raw, /[A-Za-z]:[\\/]|"\/|\\\\/);
+    const record = JSON.parse(raw) as CaptureRecord & {
+        readonly dlc_load: { readonly time_identical: boolean };
+        readonly crashes: readonly unknown[];
+        readonly reached: { readonly last_entry: { readonly line: number; readonly text: string } };
+    };
+    assert.equal(record.capture_format, 4);
+    assert.deepEqual(record.owners_word, { decision: 223, command: 'game:capture-log' });
+    assert.equal(record.game.build, '1.21.1.1');
+    assert.equal(
+        record.game.executable_sha256,
+        '15c966f3133490915d540c141a7bbb1f3ec08d67e8ba55ae922c86ec8347a48a',
+    );
+    assert.deepEqual(record.options, ['-debug_mode']);
+    assert.deepEqual(
+        record.mods.map((m) => m.name),
+        ['Fixture: negative add_gold in a scripted effect'],
+    );
+    for (const dir of [
+        GOLD_LOADED,
+        path.join(REPO_ROOT, 'fixtures', 'defects', 'mod-scripted-gold'),
+    ]) {
+        assert.ok(
+            readFileSync(path.join(dir, 'descriptor.mod'), 'utf8')
+                .split('\n')
+                .includes(`name="${record.mods[0]?.name ?? ''}"`),
+            dir,
+        );
+    }
+    assert.equal(record.ended, 'quiet');
+    assert.equal(record.exit_code, null);
+    assert.deepEqual(record.crashes, []);
+    assert.ok(
+        record.dlc_load.restored && record.dlc_load.identical && record.dlc_load.time_identical,
+    );
+    assert.ok(record.descriptors_removed);
+    assert.equal(record.reached.last_entry.line, 4505);
+    assert.match(record.reached.last_entry.text, /Held the main menu/);
+    assert.equal(record.logs.length, 16);
+    for (const log of record.logs) {
+        const bytes = logOf(GOLD, log.name);
+        assert.equal(bytes.length, log.bytes, log.name);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), log.sha256, log.name);
+    }
+    // The event file was read: the event manager's line for it.
+    assert.match(
+        logOf(GOLD, 'debug.log').toString('latin1'),
+        /Loaded \[1\] events from 'events\/fixture_gold_events\.txt'/,
+    );
+});
+
+test("the scripted-effect capture: the game refuses a negative add_gold in a scripted effect's body, tied to its line", () => {
+    const workspace = openWorkspace({
+        spec,
+        modDir: GOLD_LOADED,
+        gameDir: PLANTED_GAME,
+        cacheDir: null,
+    });
+    const report = analyzeLog({ spec, index: workspace.index, log: logOf(GOLD, 'error.log') });
+    const raw = logOf(GOLD, 'error.log').toString('latin1');
+    assert.match(raw, /add_gold effect \[ Negative value in: \{\}\. \{\} \]/);
+    assert.match(
+        raw,
+        /Script location: file: common\/scripted_effects\/fixture_gold_effects\.txt line: 2 \(fixture_gold_take_effect\)/,
+    );
+    assert.ok(
+        placesOf(report, 'script_system_error').has(
+            'common/scripted_effects/fixture_gold_effects.txt:2',
+        ),
+    );
+    // Its line in the copy it loaded is the negative add_gold.
+    const effects = readFileSync(
+        path.join(GOLD_LOADED, 'common', 'scripted_effects', 'fixture_gold_effects.txt'),
+        'utf8',
+    ).split(/\r?\n/);
+    assert.match(effects[1] ?? '', /add_gold = -/);
+    // The figures docs/game-log.md gives: the two game-rule entries of every capture, and this one.
+    const x = report.totals;
+    assert.deepEqual(
+        [report.lines.total, x.matched, x.ambiguous, x.unmatched, x.tied_to_mod, x.not_tied],
+        [270, 3, 0, 0, 1, 2],
+    );
 });

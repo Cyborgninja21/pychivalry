@@ -35,7 +35,7 @@ harvest.0001 = {
 		ai_chance = { base = 50 }
 		add_piety = 25
 		add_prestige = -10
-		ruler_feast_gift_effect = yes
+		disburse_activity_stress_loss = yes
 		harvest_give_alms_effect = yes
 	}
 	option = {

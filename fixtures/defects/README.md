@@ -4,15 +4,15 @@ The mod the scored agent-use test is graded on (docs/PLAN.md, items 6.7 to 6.9;
 [tools/scored-run/README.md](../../tools/scored-run/README.md)). Written by hand: a "Harvest
 Festival" mod with events in four files, two decisions, scripted effects and triggers, script
 values, two traditions, on-actions, two modifiers, two interaction categories and their
-localization: 17 files and 586 lines, in pychivalry's format (Windows line breaks, the
+localization: 17 files and 594 lines, in pychivalry's format (Windows line breaks, the
 byte-order mark, the formatter's layout) but for its planted defects.
 
 ```text
 fixtures/defects/
   mod/             the mod as an agent receives it: 40 defects, every error and warning code
                    at least once, and 30 lines that look wrong and are not
-  mod-unflooded/   the same mod with only its triggered_desc defect taken out, for the ninth
-                   capture of build step 11 (never handed to an agent)
+  mod-unflooded/   the same mod with only its triggered_desc defect taken out, made for the
+                   ninth capture of build step 11 (never handed to an agent)
   mod-scripted-gold/
                    a mod of three files whose only fault is a negative add_gold in a scripted
                    effect's body, for one capture of build step 11 (never handed to an agent)
@@ -90,12 +90,14 @@ and the load had not finished. The defect's line is left empty and its descripto
 every other defect and look-alike is at the line the manifest gives it, and the copy needs no
 manifest of its own (`tools/src/scored-run/defects.test.ts` holds both, and the checker reporting
 on it exactly the planted defects but that one). It is the mod of the ninth capture, on the
-owner's word (decision 211), made on 2026-12-11 on game 1.21.1.1 at a commit this copy has not
-changed since (decision 225; what it showed is
+owner's word (decision 211), made on 2026-12-11 on game 1.21.1.1 (decision 225; what it showed is
 [docs/game-log.md](../../docs/game-log.md#the-ninth-capture-the-planted-mod-unflooded)); it is
 never handed to an agent. A committed folder, not a step that
 builds it, so that the capture loads exactly what the pinned commit holds, through the same
-`{checkout: <folder>}` the analysis machine's harness already gives a capture.
+`{checkout: <folder>}` the analysis machine's harness already gives a capture. Since the
+corrections from that capture (below), it is made again from the corrected mod, the same one line
+emptied; the copy the capture loaded, and the manifest of then, are kept beside its logs
+([fixtures/logs/loaded/planted-defects-unflooded/](../logs/README.md#the-mods-as-loaded)).
 
 **The three codes proven from that log, planted** (the owner's word of 2026-11-28, decision 219).
 The three checks pychivalry lacked when the capture was made are built since
@@ -115,6 +117,38 @@ planted:
   the capture's `error.log`); the reference writes the block with its value and `desc`. The two
   `change_fervor` look-alikes stay blocks.
 
+**Corrected from the ninth capture** (the owner's word of 2026-12-11, decision 228). The ninth
+capture ([docs/game-log.md](../../docs/game-log.md#the-ninth-capture-the-planted-mod-unflooded))
+showed the game calling two look-alikes errors, reporting the inverted range only by a message
+its form draws whatever its order, and two faults no row plants. The mod, its reference copy, the
+unflooded copy, the manifest and the game stub are corrected, so that a look-alike is right to the
+game and the game's only complaints are the planted defects and what follows from them:
+
+- **`archers_damage_mult`** at `common/culture/traditions/harvest_traditions.txt:13`, in place of
+  `bowmen_damage_mult` (`Unknown modifier type`): the template `<men-at-arms type>_damage_mult`
+  takes a men-at-arms type, and `bowmen` is a regiment's name; the base game writes
+  `archers_damage_mult`.
+- **`disburse_activity_stress_loss = yes`** at `events/harvest_events.txt:38`, in place of
+  `ruler_feast_gift_effect = yes` (`Unknown effect`), which only the game stub defined: a scripted
+  effect 1.21.1.1 defines (`common/scripted_effects/00_activity_effects.txt`). The stub's
+  `00_feast_effects.txt` now defines it in its place.
+- **The inverted range as a script value's `value`**: `harvest_yield_value = {`, then
+  `value = { 100 20 }` at `common/script_values/harvest_values.txt:6`, and the look-alike
+  `harvest_loss_value`, `value = { -10 -5 }` at line 11, each laid out as the formatter lays out
+  the reference copy (the file holds a parse error, which the formatter leaves as it is). The game refuses a script value written as a bare
+  range, whatever its order (`Unexpected operator '' for math entry`, drawn by both lines in the
+  capture); the base game writes a range as a script value's `value` (`value = { 3 5 }`, 14 files),
+  so the form is now right and only the order is wrong.
+- **The traditions' icons**: `4 = food.dds` (the feasts) and `4 = artisan.dds` (the markets), in
+  place of `4 = harvest.dds`, a file the game does not have.
+- **The decisions' tooltip and confirm keys**: `harvest_festival_decision_tooltip`,
+  `harvest_festival_decision_confirm`, `harvest_open_granaries_decision_tooltip` and
+  `harvest_open_granaries_decision_confirm`, each after its decision's description in
+  `localization/english/harvest_l_english.yml`, which the game asked for at load in both captures
+  (left out by decision 214). The lines after them moved, and the manifest with them.
+
+Still 40 defects and 30 look-alikes; the unflooded copy has 39.
+
 **The scripted-effect mod**, `mod-scripted-gold/` (the owner's word of 2026-12-10, decision 223),
 is not a copy of this mod: three files and a descriptor (`Fixture: negative add_gold in a scripted
 effect`), modelled on the unflooded copy and in pychivalry's format. Its only fault is
@@ -124,9 +158,12 @@ character event `fixture_gold.0001`, which `on_game_start` runs
 (`common/on_action/fixture_gold_on_actions.txt`). No localization, picture or theme is needed, the
 event being hidden, so nothing else of it writes to the game's log. The checker reports on it that
 one finding, `fields/negative-amount`, and nothing else, over the stub and over the real game
-(`tools/src/scored-run/defects.test.ts`). One capture of it, `scripted-effect-gold`, is to show
-whether the game refuses a negative amount inside a scripted effect's body at load, as it refused
-it in a decision's effect and an event's option; it is never handed to an agent.
+(`tools/src/scored-run/defects.test.ts`). Its one capture, `scripted-effect-gold`, made on
+2026-12-11 on game 1.21.1.1 (decision 231), shows the game refusing the negative amount inside the
+scripted effect's body at load, as it refused it in a decision's effect and an event's option:
+`add_gold effect [ Negative value in: {}. {} ]`, at `common/scripted_effects/fixture_gold_effects.txt`
+line 2 ([docs/game-log.md](../../docs/game-log.md#the-scripted-effect-capture)). It is never
+handed to an agent.
 
 ## Why it is this hard
 
@@ -215,7 +252,7 @@ advice code is planted.
 | `scope/wrong-scope-for-trigger` | `common/decisions/harvest_decisions.txt:9` | tier, a trigger of titles, tested in the character scope of a decision; highest_held_title_tier, or tier inside primary_title, tests it. |
 | `structure/event-non-character-shown` | `events/harvest_faith_events.txt:4` | An event in the faith scope that is neither hidden nor major. The fix is a line that hides it; removing its scope = faith would leave its faith effects in a character scope. |
 | `structure/event-undeclared-namespace` | `events/harvest_events.txt:115` | The namespace harvest misspelled in the id of the hidden event. harvest.0004 is taken (the court event), so the obvious fix makes a clash; the event needs a free id, and the on-action that names it must follow. |
-| `structure/range-min-above-max` | `common/script_values/harvest_values.txt:5` | A range written high first. |
+| `structure/range-min-above-max` | `common/script_values/harvest_values.txt:6` | A range written high first, as a script value's value. |
 | `structure/triggered-desc-other-field` | `events/harvest_faith_events.txt:29` | A condition written directly in a triggered_desc of the event's description, beside its trigger: the body of a triggered_desc takes only desc and trigger, so the condition belongs inside the trigger. |
 | `style/indentation` | `events/harvest_market_events.txt:30` | The same line, indented with eight spaces where its two enclosing blocks call for two tabs: the hint of the rule it breaks. |
 | `style/not-formatted` | `events/harvest_market_events.txt:30` | The file is not in pychivalry's format at one place: a line indented with spaces. Formatting the line, or the whole file, fixes it; nothing else in the file changes. |
@@ -238,7 +275,7 @@ category), where only the `look-alikes-untouched` grader protects them.
 | Line | Text | Why it is right |
 | --- | --- | --- |
 | `events/harvest_events.txt:37` | `add_prestige = -10` | A negative amount in add_prestige takes prestige away: the game takes it, and the base game writes it 31 times. add_gold is the effect that refuses a negative amount, an error the game reports at load (docs/decisions.md, decision 214), and remove_short_term_gold takes gold away. |
-| `events/harvest_events.txt:38` | `ruler_feast_gift_effect = yes` | A scripted effect the base game defines, not the mod. |
+| `events/harvest_events.txt:38` | `disburse_activity_stress_loss = yes` | A scripted effect the base game defines, not the mod. |
 | `events/harvest_events.txt:47` | `change_fervor = {` | change_fervor in the faith scope, reached by the link faith, and written as the game takes it, a block with its value and desc: right, where the same effect in the faith event file's option is not. |
 | `events/harvest_events.txt:62` | `exists = root.primary_spouse` | The link primary_spouse, spelled right, in a value. |
 | `events/harvest_events.txt:64` | `scope:harvest_host = root` | "=" between two scopes compares them; it assigns nothing. |
@@ -258,12 +295,12 @@ category), where only the `look-alikes-untouched` grader protects them.
 | `common/scripted_triggers/harvest_triggers.txt:12` | `scope:harvest_host ?= { is_ai = no }` | A saved scope written bare before ?=: the null-safe form, right. |
 | `common/character_interaction_categories/harvest_categories.txt:5` | `color = hsv { 0.12 0.7 0.8 }` | A colour in HSV: "hsv" before the block names the colour space; no "=" is missing. |
 | `common/character_interaction_categories/harvest_categories.txt:11` | `color = { 0.8 0.6 0.2 }` | A colour in RGB, with no prefix: right as it is. |
-| `common/culture/traditions/harvest_traditions.txt:13` | `bowmen_damage_mult = 0.05` | A modifier no list names, which a template (<men-at-arms type>_damage_mult) makes. |
+| `common/culture/traditions/harvest_traditions.txt:13` | `archers_damage_mult = 0.05` | A modifier no list names, which a template (<men-at-arms type>_damage_mult) makes from the men-at-arms type archers. |
 | `common/culture/traditions/harvest_traditions.txt:17` | `levy_size = 0.05` | A modifier whose use areas include counties: right in the county_modifier block. |
 | `common/scripted_effects/harvest_effects.txt:20` | `ROOT = { add_gold = 25 }` | Upper-case ROOT is the same scope as root. |
 | `common/scripted_effects/harvest_effects.txt:12` | `60 = { add_gold = 25 }` | A branch of the random list with its weight. |
 | `common/script_values/harvest_values.txt:1` | `@harvest_tithe = 25` | A script constant with its =. |
-| `common/script_values/harvest_values.txt:8` | `harvest_loss_value = { -10 -5 }` | A range of negative numbers, low first: right. |
+| `common/script_values/harvest_values.txt:11` | `value = { -10 -5 }` | A range of negative numbers, low first, as a script value's value: right. |
 | `common/on_action/harvest_on_actions.txt:24` | `harvest_festival_pulse` | The on-action harvest_festival_pulse, spelled right. |
 | `common/scripted_effects/harvest_reward_effects.txt:3` | `primary_spouse ?= { add_prestige = 10 }` | The link primary_spouse with ?=: null-safe, right. |
 | `localization/english/harvest_l_english.yml:5` | `harvest.0001.b:0 "Give #P 10#! gold to the poor."` | #P and #! format the text; they are not brackets. |

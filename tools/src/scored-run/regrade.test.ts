@@ -7,7 +7,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -44,8 +44,23 @@ function request(id: string): ContentRequest {
     return found;
 }
 
-/** A request whose text asks for gold taken with add_gold: its example writes `add_gold = -100`. */
+/**
+ * A request whose text asks for gold taken with add_gold. Its example takes it with
+ * `remove_short_term_gold = 100` since decision 227; the results here write `add_gold = -100` in
+ * its place, as the release run's did.
+ */
 const r = request('decision-give-alms');
+
+/** The request's example as the release run's results wrote it: the gold taken by `add_gold = -100`. */
+function releaseResult(t: TestContext): string {
+    const dir = path.join(tempDir(t), 'result');
+    cpSync(exampleDir(r.id), dir, { recursive: true });
+    const file = path.join(dir, 'common', 'decisions', 'authoring_alms_decisions.txt');
+    const text = readFileSync(file, 'utf8');
+    assert.ok(text.includes('remove_short_term_gold = 100'));
+    writeFileSync(file, text.replace('remove_short_term_gold = 100', 'add_gold = -100'));
+    return dir;
+}
 
 interface Kept {
     readonly game: string;
@@ -54,7 +69,7 @@ interface Kept {
 }
 
 /**
- * An authoring run of `decision-give-alms`, two trials writing its example result, kept, its
+ * An authoring run of `decision-give-alms`, two trials writing the release run's result, kept, its
  * record then given the grades a checker without `fields/negative-amount` gave the release run:
  * no error, no warning, the measures summed again so that its figures agree.
  */
@@ -73,7 +88,7 @@ function keptRun(t: TestContext): Kept {
             SCORED_SKILLS: skillsFolder(t),
             SCORED_KEEP: 'true',
             CK3_GAME_PATH: game,
-            FAKE_CLAUDE_APPLY: exampleDir(r.id),
+            FAKE_CLAUDE_APPLY: releaseResult(t),
             FAKE_CLAUDE_STREAM: textFile(
                 t,
                 'stream.jsonl',

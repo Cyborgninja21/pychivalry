@@ -1,0 +1,2 @@
+﻿# The only fault of this mod: gold taken with a negative add_gold, in a scripted effect's body.
+fixture_gold_take_effect = { add_gold = -10 }

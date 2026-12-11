@@ -7,5 +7,6 @@ with `fields-value-where-block-expected-good`, from which it differs only in the
 Expected opening bracket ]`).
 
 A correct tool reports one error. The block form the base game writes, `{ value = 2 desc = ... }`,
-is not reported. `expected.json` holds the finding. The fix, a suggestion, writes the value as
-the block's `value`, as the good half does.
+is not reported. `expected.json` holds the finding, with the key of the description the game
+asks for beside the value (`desc_key`, decision 229). The fix, a suggestion, writes the value as
+the block's `value` and a `desc` named after the event and the effect, as the good half's second option writes one.

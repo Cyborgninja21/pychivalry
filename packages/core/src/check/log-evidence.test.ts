@@ -62,6 +62,7 @@ interface Items {
             readonly effect: string;
             readonly evidence: readonly LogLine[];
             readonly base_game: { readonly uses: number; readonly blocks: number };
+            readonly asked_field?: { readonly key: string; readonly evidence: readonly LogLine[] };
         }[];
     };
 }
@@ -76,6 +77,7 @@ function logItems(): LogLine[] {
         ...theme.needs_theme.flatMap((k) => k.evidence),
         ...items.negative_amount.effects.flatMap((e) => e.evidence),
         ...items.block_only.effects.flatMap((e) => e.evidence),
+        ...items.block_only.effects.flatMap((e) => e.asked_field?.evidence ?? []),
     ] as unknown as Record<string, unknown>[];
     return all.filter(
         (e) => typeof e['capture'] === 'string' && typeof e['line'] === 'number',
@@ -94,7 +96,11 @@ test('the evidence data reads, each entry proven, and lists exactly the facts th
         [...LOG_EVIDENCE.negativeAmount],
         [['add_gold', { instead: 'remove_short_term_gold' }]],
     );
-    assert.deepEqual([...LOG_EVIDENCE.blockOnly], [['change_fervor', { valueKey: 'value' }]]);
+    // Since decision 229 the block's desc too, which the ninth capture shows the game asking for.
+    assert.deepEqual(
+        [...LOG_EVIDENCE.blockOnly],
+        [['change_fervor', { valueKey: 'value', descKey: 'desc' }]],
+    );
     assert.throws(() => readLogEvidence({ ...data, format: 2 }), /format/);
     assert.throws(
         () =>
@@ -108,7 +114,9 @@ test('the evidence data reads, each entry proven, and lists exactly the facts th
 
 test('every log line the data cites is the line the capture wrote, about the line of the mod it loaded', () => {
     const lines = logItems();
-    assert.equal(lines.length, 15);
+    // The fifteen of the eight captures, the ninth capture's missing desc (decision 229) and the
+    // scripted-effect capture's negative amount in a scripted effect's body (decision 231).
+    assert.equal(lines.length, 17);
     for (const item of lines) {
         const log = logLines(item.capture, item.log);
         assert.equal(
@@ -142,7 +150,7 @@ test('every log line the data cites is the line the capture wrote, about the lin
         }
     }
     for (const effect of items.block_only.effects) {
-        for (const item of effect.evidence) {
+        for (const item of [...effect.evidence, ...(effect.asked_field?.evidence ?? [])]) {
             const written = loadedLine(item.capture, item.loaded, item.loaded_line);
             assert.match(written, new RegExp(`(^|[{ ])${effect.effect} = [^{\\s]`));
         }
@@ -173,11 +181,16 @@ test('on the mod the planted capture loaded, the three checks report every place
         of('fields/missing-event-theme').sort(),
         [...logged(themes), 'events/harvest_faith_events.txt:17'].sort(),
     );
-    // The two in scripted effects: no line of the log is about a scripted effect's body.
+    // The two in scripted effects: no line of this log is about a scripted effect's body (the
+    // scripted-effect capture's line, decision 231, is of another mod).
     assert.deepEqual(
         of('fields/negative-amount').sort(),
         [
-            ...logged(items.negative_amount.effects.flatMap((e) => e.evidence)),
+            ...logged(
+                items.negative_amount.effects
+                    .flatMap((e) => e.evidence)
+                    .filter((l) => l.capture === 'planted-defects'),
+            ),
             'common/scripted_effects/harvest_effects.txt:9',
             'common/scripted_effects/harvest_effects.txt:25',
         ].sort(),

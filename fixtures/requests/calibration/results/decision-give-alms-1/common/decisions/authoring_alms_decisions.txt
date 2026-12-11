@@ -8,7 +8,7 @@ authoring_alms_decision = {
 	is_valid = { gold >= 100 }
 
 	effect = {
-		add_gold = -100
+		remove_short_term_gold = 100
 		add_piety = 50
 	}
 

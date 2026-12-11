@@ -17,13 +17,10 @@ import { test } from 'node:test';
 import { folderTableFromSpec, formatKindOf, formatText } from '@pychivalry/core';
 import { tempDir } from '../testing.js';
 import {
-    BASE_FAULTS,
     checkOver,
     committedDrafts,
     DRAFTS_DIR,
     exampleResult,
-    GOLD_TAKEN_WITH_ADD_GOLD,
-    keptFault,
     root,
     spec,
 } from './authoring-testing.js';
@@ -269,52 +266,95 @@ test('a retired id is never used again, and the requests the first run named and
     ]);
 });
 
-test('each base mod is in the format, and the checker reports on it only the faults decision 217 keeps', (t) => {
+test('each base mod is clean: the checker reports nothing on it, hints included (decision 227)', (t) => {
     for (const base of [...new Set(list.requests.map((r) => r.base))]) {
-        const dir = baseDir(root, base);
-        // Since decision 219, banquet and granary each draw what BASE_FAULTS lists, and no more.
+        // Since decision 227 banquet and granary are clean too: each shown event has its theme,
+        // and granary takes its gold with remove_short_term_gold.
         assert.deepEqual(
-            checkOver(t, dir).findings.map(
+            checkOver(t, baseDir(root, base)).findings.map(
                 (f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`,
             ),
-            [...(BASE_FAULTS[base] ?? [])],
+            [],
             base,
         );
     }
-    assert.deepEqual(Object.keys(BASE_FAULTS).sort(), ['banquet', 'granary']);
 });
 
-test('the requests that ask for gold taken with add_gold are the ones GOLD_TAKEN_WITH_ADD_GOLD lists', () => {
+/** The requests whose text asks to take gold "(`add_gold`)" (decision 217 keeps the texts). */
+const GOLD_TAKEN = [
+    'event-sleepless-night',
+    'decision-give-alms',
+    'decision-hold-banquet',
+    'event-county-unrest',
+    'decision-pardon-prisoners',
+    'decision-house-feast',
+];
+
+test('a request that asks to take gold (`add_gold`) accepts remove_short_term_gold in its place, and no other request does (decision 227)', () => {
     assert.deepEqual(
         list.requests
             .filter((r) => /takes \d+ gold from the \w+ \(`add_gold`\)/.test(r.request))
             .map((r) => r.id)
             .sort(),
-        [...GOLD_TAKEN_WITH_ADD_GOLD].sort(),
+        [...GOLD_TAKEN].sort(),
     );
+    for (const request of list.requests) {
+        const alternatives = request.expect.flatMap((e) =>
+            e.kind === 'uses' && e.or !== undefined ? [`${e.uses} or ${e.or.join(' or ')}`] : [],
+        );
+        assert.deepEqual(
+            alternatives,
+            GOLD_TAKEN.includes(request.id) ? ['add_gold or remove_short_term_gold'] : [],
+            request.id,
+        );
+        // The text is the one decision 217 kept: it names add_gold, not what it accepts instead.
+        assert.ok(!writes(request.request, 'remove_short_term_gold'), request.id);
+    }
+    // A name accepted in place of another is checked like a name relied on: of the same bucket.
+    const first = firstRequest();
+    const broken: RequestList = {
+        ...list,
+        requests: [
+            {
+                ...first,
+                relies_on: [{ bucket: 'effects', name: 'add_gold' }],
+                expect: [
+                    {
+                        kind: 'uses',
+                        database: 'events',
+                        name: 'x',
+                        uses: 'add_gold',
+                        or: ['remove_short_term_gold', 'take_gold_away'],
+                    },
+                    { kind: 'uses', database: 'events', name: 'x', uses: 'gold', or: ['is_rich'] },
+                ],
+            },
+        ],
+    };
+    assert.deepEqual(reliedOnProblems(spec, root, broken), [
+        `${first.id}: take_gold_away, in place of add_gold, is not a name of the spec package's effects`,
+        `${first.id}: gold has names in its place, but is not a name it relies on in a bucket`,
+    ]);
 });
 
-test('every request can be met: its example result meets every expectation, and the checker reports nothing on it but what the request list keeps', (t) => {
+test('every request can be met: its example result meets every expectation, and the checker reports nothing on it', (t) => {
     let gold = 0;
     for (const request of list.requests) {
         const mod = exampleResult(t, request);
-        // Hints included: every option has its AI weight since decision 160. What the request
-        // list itself brings is kept (decision 217): its base's faults, and the negative
-        // add_gold a request asks for, which no result can avoid and meet its expectations.
+        // Hints included: every option has its AI weight since decision 160. Since decision 227
+        // nothing is kept: no base has a fault, and the examples of the requests that take gold
+        // take it with remove_short_term_gold, which the game takes.
         const check = checkOver(t, mod);
-        const found = check.findings.map((f) => ({
-            at: `${f.file}:${String(f.range.start.line + 1)} ${f.code}`,
-            kept: keptFault(request, f.file, f.range.start.line + 1, f.code),
-        }));
         assert.deepEqual(
-            found.filter((f) => !f.kept).map((f) => f.at),
+            check.findings.map((f) => `${f.file}:${String(f.range.start.line + 1)} ${f.code}`),
             [],
             request.id,
         );
-        if (GOLD_TAKEN_WITH_ADD_GOLD.includes(request.id)) {
+        if (GOLD_TAKEN.includes(request.id)) {
             assert.ok(
-                found.some((f) => f.kept && f.at.endsWith(' fields/negative-amount')),
-                `${request.id}: its example takes the gold with a negative add_gold`,
+                check.index.references('remove_short_term_gold').some((u) => u.layer === 'mod') &&
+                    !check.index.references('add_gold').some((u) => u.layer === 'mod'),
+                `${request.id}: its example takes the gold with remove_short_term_gold`,
             );
             gold++;
         }
@@ -359,11 +399,9 @@ test("each expert request's first draft fails the code-checked side, for the rea
         const check = checkOver(t, mod);
         // Exactly the errors and warnings given, and nothing of the `style/` family: a draft is
         // in the format, so that what fails it is the mistake and nothing else.
-        // What the request list itself brings is left out (decision 217, `keptFault`).
         assert.deepEqual(
             check.findings
                 .filter((f) => f.severity === 'error' || f.severity === 'warning')
-                .filter((f) => !keptFault(request, f.file, f.range.start.line + 1, f.code))
                 .map((f) => `${f.severity} ${f.code}`)
                 .sort(),
             [...draft.checker].sort(),

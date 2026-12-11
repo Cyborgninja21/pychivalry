@@ -2041,8 +2041,10 @@ results draw a finding they did not before; 129 are clean. The 100 with an error
 negative `add_gold`. Of those, 60 wrote it themselves in a decision or an event, as the six
 requests that ask to take gold "(`add_gold`)" lead them to: the place the game's log proves. The
 other 40 wrote none: the `granary` base's own scripted effect writes `add_gold = -150`, and the
-check judges a scripted effect's body, an agent's choice the captures neither prove nor refute
-(decisions.md, Awaiting confirmation); without it no error would be 180 of 240. The 63 with a
+check judges a scripted effect's body, an agent's choice the captures then neither proved nor
+refuted (decisions.md, Awaiting confirmation); without it no error would be 180 of 240. The
+capture of decision 231 has since proven it right: the game refuses a negative `add_gold` in a
+scripted effect's body at load. The 63 with a
 warning each have a shown character event without a theme: 60 because of the base's own event
 (`banquet.0001` or `granary.0001`), and 13 because of an event the result wrote. So 100 of the 111
 come from the request list itself, its texts or its bases, which the owner kept (decision 217): no
@@ -2051,8 +2053,8 @@ on those two bases is clean while the base is not.
 
 ## What the next run is given: tool schema version 9, new skills and a corrected planted mod (decisions 193, 203, 207, 214 and 215)
 
-Since the release run, what a session is given and what grades it changed seven times, and the next scored run is
-the first made on all seven:
+Since the release run, what a session is given and what grades it changed nine times, and the next scored run is
+the first made on all nine:
 
 1. **Tool schema version 6** (decision 188, #171): the agent server's tenth tool, `call_graph`,
    which says for each name where it is defined, what calls it and what it calls, answered by
@@ -2099,15 +2101,22 @@ the first made on all seven:
 7. **Three more checks** (decision 219): `fields/missing-event-theme`, `fields/negative-amount` and
    `fields/value-where-block-expected`, proven from the game's log. A result the release run's
    checker called clean may now have an error or a warning (decision 220), and the planted mod
-   plants each once more: 40 defects. **The bases `banquet` and `granary` stay as they are**
-   (decision 221, the owner's word of 2026-12-10), and each draws a fault of its own over the game
-   (`baseProblems`: `banquet.0001` and `granary.0001` with no theme, `granary_pay_effect`'s
-   `add_gold = -150`). Before any test session `runAuthoring` checks the base of every request it
-   plans and, on any error or warning, **stops the whole run with a usage error, starting no
-   session at all**, not only the six requests on those bases (`decision-hold-banquet`,
-   `trigger-banquet-guest`, `event-granary-inspection`, `decision-fund-granaries`,
-   `effect-granary-gift-edit`, `trigger-granary-patron`). A run starts only if it leaves all six out
-   (`SCORED_REQUESTS`).
+   plants each once more: 40 defects. Before any test session `runAuthoring` checks the base of
+   every request it plans and, on any error or warning, **stops the whole run with a usage error,
+   starting no session at all**. Decision 221 kept the bases `banquet` and `granary` as they were,
+   each drawing a fault of its own, so that no run naming one of their six requests could start;
+   **decision 227 superseded it**: the bases are fixed (a theme for `banquet.0001` and
+   `granary.0001`, `remove_short_term_gold = 150` in `granary_pay_effect`) and `baseProblems` finds
+   nothing in any of the three over game 1.21.1.1.
+8. **Expectations that accept `remove_short_term_gold`** (decision 227): the six requests whose
+   text asks to take gold "(`add_gold`)" keep their text, and their `uses add_gold` expectation
+   accepts `remove_short_term_gold` in its place (`or`). A result may now take the gold the way
+   the game accepts and still meet every expectation.
+9. **The planted mod corrected from the ninth capture** (decision 228): two look-alikes the game
+   refused replaced by names it takes, the inverted range written in a form the game takes, the
+   traditions' icons and the decisions' tooltip and confirm keys; still 40 defects and 30
+   look-alikes. And `fields/value-where-block-expected`'s suggestion writes a `desc` (decision
+   229).
 
 So **the next scored run is measured on these skills, tool schema version 9 and, for the
 agent-use test, the planted mod with its 40 defects**, graded by a checker with three more
@@ -2115,18 +2124,23 @@ checks, and is not compared with `authoring.json`, or any committed record, with
 (`authoring-regrade-1.json` is the release run's results under the same checker, its sessions
 still of version 5): `SCORED_CONTINUE=true` refuses a record of another server version or of other
 skills, so no record holds sessions given both. The requests' expectations and the judge's prompt
-and questions are the same. No run has been made on them; one starts only on the owner's word,
-and a run of all 24 requests cannot start while the two bases are kept.
+and questions are the same but for the six `or`s of decision 227. No run has been made on them;
+one starts only on the owner's word.
 
-**The development run of decision 224** (the owner's word of 2026-12-10, not started): 200 test
-sessions approved for the ten requests the regrade found an error in, 10 trials each. Five of the
-ten are on the kept bases (`decision-hold-banquet`; `event-granary-inspection`,
-`decision-fund-granaries`, `effect-granary-gift-edit`, `trigger-granary-patron`), so **a run of
-the ten as approved starts 0 test sessions**. The five on the base `empty` alone
-(`event-sleepless-night`, `decision-give-alms`, `event-county-unrest`, `decision-pardon-prisoners`,
-`decision-house-feast`) would be 50 trials, 50 authoring and 50 judge test sessions: 100 in all.
-Each of those five asks to take gold "(`add_gold`)", so a result meets its expectations only with
-what `fields/negative-amount` calls an error. Whether to run them is asked of the owner.
+**The development run of decisions 224 and 227** (the owner's word, not started): the ten
+requests the regrade found an error in, `event-sleepless-night`, `decision-give-alms`,
+`decision-hold-banquet`, `event-granary-inspection`, `event-county-unrest`,
+`decision-fund-granaries`, `decision-pardon-prisoners`, `decision-house-feast`,
+`effect-granary-gift-edit` and `trigger-granary-patron`, 10 trials each: **100 authoring and 100
+judge test sessions, 200 in all**. Under decision 221 it would have started 0 (five of the ten are
+on the bases it kept, and the run refuses the whole run before any session); with the bases fixed
+and the six `or`s (decision 227), `runAuthoring` accepts the bases of all ten, every example meets
+every expectation with no finding, and a result can take gold the way the game accepts. Proved
+with no session; the command, as the release run's:
+
+```text
+SCORED_MODEL=claude-opus-5-5 SCORED_JUDGE_MODEL=claude-fable-5-2 SCORED_TRIALS=10 SCORED_SESSION_LIMIT=3 SCORED_REQUESTS=event-sleepless-night,decision-give-alms,decision-hold-banquet,event-granary-inspection,event-county-unrest,decision-fund-granaries,decision-pardon-prisoners,decision-house-feast,effect-granary-gift-edit,trigger-granary-patron SCORED_RECORD=records/scored/authoring-gold-run-1.json SCORED_KEEP=true SCORED_CLAUDE=<another Claude Code> CK3_GAME_PATH=<game dir> task scored:authoring
+```
 
 ## Re-judging kept results
 

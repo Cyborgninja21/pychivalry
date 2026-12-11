@@ -8,7 +8,7 @@
  * own layer (`mod`) holds it; a name a `resolves` expectation follows may be defined by the mod
  * or by the base game. A `field` is a pair written directly in the definition's block; a `uses`
  * is a name the index lists as used between the start of the definition and the end of its
- * block, or, with `through`, inside a definition of the mod in that database that the first
+ * block (with `or`, it or any one of the names listed in its place), or, with `through`, inside a definition of the mod in that database that the first
  * reaches through names used inside each, one after another (`reaches`), or, with `within`,
  * between the braces of a block of the definition written with that key, at any depth. A `kept`
  * definition is compared with the base's as text, from its name to the end of its block.
@@ -261,15 +261,22 @@ function holds(input: ExpectationInput, e: Expectation): string | null {
             if (definitions.length === 0) {
                 return `the mod does not define ${e.name} in ${e.database}`;
             }
+            // The names that meet it: the one it uses, or one it accepts in its place.
+            const names = [e.uses, ...(e.kind === 'uses' ? (e.or ?? []) : [])];
+            const used = names.join(' or ');
             if (e.within !== undefined) {
                 const within = e.within;
-                if (!definitions.some((d) => usedWithin(index, modDir, d, e.uses, within))) {
-                    return `${e.name} does not use ${e.uses} inside ${within}`;
+                if (
+                    !names.some((name) =>
+                        definitions.some((d) => usedWithin(index, modDir, d, name, within)),
+                    )
+                ) {
+                    return `${e.name} does not use ${used} inside ${within}`;
                 }
-            } else if (!reaches(index, definitions, e.uses, e.through)) {
+            } else if (!names.some((name) => reaches(index, definitions, name, e.through))) {
                 return e.through === undefined
-                    ? `${e.name} does not use ${e.uses}`
-                    : `${e.name} does not use ${e.uses}, directly or through the mod's ${e.through}`;
+                    ? `${e.name} does not use ${used}`
+                    : `${e.name} does not use ${used}, directly or through the mod's ${e.through}`;
             }
             if (
                 e.kind === 'resolves' &&
