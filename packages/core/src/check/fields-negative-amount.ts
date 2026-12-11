@@ -14,7 +14,8 @@
  * effect block, as that effect of the package's effects (a key in other letter case as the
  * effect it folds to), a scripted effect's body among them: the game's message is the effect's
  * own, written for it in an event's option, an event's `immediate` and a decision's `effect`
- * alike. The amount: a value written as a number below zero (`-10`, `-0.5`); a script value, a
+ * alike, and in a scripted effect's body too, which the capture `scripted-effect-gold` proves
+ * (`fixtures/logs/captured/scripted-effect-gold/logs/error.log:267` to `:269`, decision 231). The amount: a value written as a number below zero (`-10`, `-0.5`); a script value, a
  * constant, a parameter or a block is not judged, since what it amounts to is not written.
  */
 

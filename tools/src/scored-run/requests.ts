@@ -51,7 +51,12 @@
  *       database, never a keyword); with `within`, inside a block of the definition written with
  *       that key (an iterator, a scope link, a saved scope such as `scope:envoy`), at any depth:
  *       how code tells that an effect or a condition was written in the scope the request names.
- *       `within` and `through` are not given together;
+ *       `within` and `through` are not given together. With `or`, a list of other names of the
+ *       same bucket of the spec package as `uses`, any one of them written there meets it instead:
+ *       a name the result may write in place of the one the text names, which the text does not
+ *       write (`add_gold` or `remove_short_term_gold` to take gold, docs/decisions.md, decision
+ *       227); `reliedOnProblems` proves each is a name of that bucket. The amount written is the
+ *       judge's (`effects-as-asked`), as it is for `uses` itself;
  *     - `resolves` (`database`, `name`, `uses`, `to`, `through?`, `within?`): it is, and the mod
  *       or the base game defines it in the database `to`;
  *     - `localization` (`key`): the mod's English localization defines the key;
@@ -133,6 +138,8 @@ export type Expectation =
           readonly database: string;
           readonly name: string;
           readonly uses: string;
+          /** Other names of the same bucket, any one of which written there meets it instead. */
+          readonly or?: readonly string[];
           readonly through?: string;
           readonly within?: string;
       }
@@ -259,7 +266,7 @@ const EXPECTATION_FIELDS: Readonly<
     'top-level': { required: ['folder', 'key', 'value'], optional: [] },
     defines: { required: ['database', 'name'], optional: ['count'] },
     field: { required: ['database', 'name', 'field'], optional: ['value', 'count'] },
-    uses: { required: ['database', 'name', 'uses'], optional: ['through', 'within'] },
+    uses: { required: ['database', 'name', 'uses'], optional: ['or', 'through', 'within'] },
     resolves: { required: ['database', 'name', 'uses', 'to'], optional: ['through', 'within'] },
     localization: { required: ['key'], optional: [] },
     unchanged: { required: ['file'], optional: [] },
@@ -288,6 +295,16 @@ function expectationShape(value: unknown): boolean {
         return false;
     }
     if (value['through'] !== undefined && !text(value['through'])) {
+        return false;
+    }
+    const or = value['or'];
+    if (
+        or !== undefined &&
+        (!Array.isArray(or) ||
+            or.length === 0 ||
+            !or.every((name: unknown) => text(name)) ||
+            new Set([value['uses'], ...or]).size !== or.length + 1)
+    ) {
         return false;
     }
     if (
@@ -582,6 +599,28 @@ export function reliedOnProblems(spec: Spec, root: string, list: RequestList): s
                 }
             }
         }
+        // A name an expectation accepts instead of the one it uses is of the same bucket.
+        for (const e of request.expect) {
+            if (e.kind !== 'uses' || e.or === undefined) {
+                continue;
+            }
+            const uses = e.uses;
+            const named = request.relies_on.find(
+                (entry): entry is Extract<ReliedOn, { bucket: BucketName }> =>
+                    'bucket' in entry && entry.name === uses,
+            );
+            if (named === undefined) {
+                say(`${uses} has names in its place, but is not a name it relies on in a bucket`);
+                continue;
+            }
+            for (const name of e.or) {
+                if (!vocabulary.has(named.bucket, name)) {
+                    say(
+                        `${name}, in place of ${uses}, is not a name of the spec package's ${named.bucket}`,
+                    );
+                }
+            }
+        }
     }
     return problems;
 }
@@ -606,7 +645,7 @@ export function describeExpectation(e: Expectation): string {
         case 'field':
             return `${e.name} (${e.database}) has ${e.field}${e.value !== undefined ? ` = ${e.value}` : ''}${e.count !== undefined ? ` ${String(e.count)} time${e.count === 1 ? '' : 's'}` : ''}`;
         case 'uses':
-            return `${e.name} (${e.database}) uses ${e.uses}${throughWords(e.through, e.within)}`;
+            return `${e.name} (${e.database}) uses ${[e.uses, ...(e.or ?? [])].join(' or ')}${throughWords(e.through, e.within)}`;
         case 'resolves':
             return `${e.name} (${e.database}) uses ${e.uses}${throughWords(e.through, e.within)}, defined in ${e.to}`;
         case 'localization':

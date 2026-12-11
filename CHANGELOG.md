@@ -755,6 +755,15 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
 - **The check and mods records say when the spec is another build's** (decision 222):
   `specBuildCheckNote` in `tools/src/suites.ts` adds a note naming both builds when the game is not
   the spec package's.
+- **The capture of decision 223, on game 1.21.1.1** (decision 231): `scripted-effect-gold`, made on
+  the analysis machine on 2026-12-11 and committed in `fixtures/logs/captured/scripted-effect-gold/`
+  after the check of each file, `debug.log` gzipped, the mod as loaded in `fixtures/logs/loaded/`.
+  **The game refuses a negative `add_gold` in a scripted effect's body at load**
+  (`error.log:267` to `:269`), so `fields/negative-amount` judging such a body is proven right; the
+  line is `add_gold`'s evidence in `log-evidence.json`, and `captured.test.ts` ties it.
+- **An expectation may accept names in the place of the one it uses** (`or`, decision 227): the six
+  requests that ask to take gold "(`add_gold`)" accept `remove_short_term_gold` too, their texts
+  unchanged.
 
 ### Changed
 
@@ -771,6 +780,24 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   200 test sessions is approved for the ten requests the regrade found an error in (decision 224),
   not started; as approved it would start none, and its five requests on the `empty` base would be
   50 trials and 100 test sessions.
+- **The bases `banquet` and `granary` are fixed** (decision 227, superseding 221): a theme for
+  their events and `remove_short_term_gold = 150` in `granary_pay_effect`, and the same in every
+  example, first draft and hand-made calibration result, whose negative `add_gold`s become
+  `remove_short_term_gold`. Every base, example, draft and hand-made result is clean again, and
+  `runAuthoring` accepts all ten requests of the development run: 100 authoring and 100 judge test
+  sessions, not started.
+- **The planted-defect mod is corrected from the ninth capture** (decision 228): `archers_damage_mult`
+  and `disburse_activity_stress_loss` in place of the two look-alikes the game refused (the game
+  stub defines the second in place of `ruler_feast_gift_effect`), the inverted range as a script
+  value's `value`, the base game's form, the traditions' icons the base game has, and the decisions'
+  tooltip and confirm keys; still 40 defects and 30 look-alikes, the unflooded copy made again.
+  The copy the ninth capture loaded is kept in `fixtures/logs/loaded/planted-defects-unflooded/`.
+- **`fields/value-where-block-expected`'s suggestion writes a `desc`** (decision 229), the field the
+  ninth capture shows the game asking for: `change_fervor = { value = 5 desc = x.0001_change_fervor }`.
+- **The in-game load's grade counts a line naming one of the content's events** (decision 230), not
+  only its files. Counted so from the committed logs, item 11.8's one result does not hold: its
+  `error.log` adds `Event authoring_envoy.0001 is orphaned`. `grade.json` is kept as written.
+- **Build step 11 is done** (decision 233).
 - The planted-defect mod plants `graphics/missing-file` (37 defects, 30 look-alikes); its game stub holds the texture the decisions show. The language server checks the mod again when a texture is added or removed.
 - The planted-defect mod plants the three codes proven from the game's log (decision 219): 40
   defects, 30 look-alikes; `harvest.0010` keeps no theme, `add_gold = -10` is back in the court
@@ -1308,12 +1335,10 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   keywords' letter case; and a ninth (decision 191), the GUI grammar's structural words as data,
   which the parser then reads from the package. Questions for the owner are in
   `docs/decisions.md`.
-- Build step 11's capture of decision 223 (`scripted-effect-gold`) is to be made on the analysis
-  machine, through its harness, which needs an entry for it (`docs/game-log-capture.md`, "What the
-  harness runs"). Waiting on the owner: whether step 11 is done, where the in-game load's grade
-  goes in the authoring record, a spec package for 1.21.1.1, the planted mod's correction from the
-  ninth capture, a request to the spec work for the messages the catalogue lacks, and whether to
-  start the development run of decision 224 (`docs/decisions.md`, Asked).
+- Waiting on the owner after build step 11: where the in-game load's grade goes in the authoring
+  record and a request to the spec work for the messages the catalogue lacks (`docs/decisions.md`,
+  Asked). The development run of decision 227 starts only on the owner's word. The spec package for
+  1.21.1.1 is asked of the spec work (decision 232).
 - Build step 11's matcher goes back to the spec work in one point (decision 204): the source file
   of the executable each catalogue message is written from, as data, so that the 17 groups of
   entries that match one another's lines equally well can be told apart and the log's line prefix

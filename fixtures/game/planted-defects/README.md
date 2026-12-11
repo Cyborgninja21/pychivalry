@@ -10,7 +10,9 @@ It holds only what the mod uses and does not define itself, each a look-alike of
 - `game/common/culture/traditions/00_traditions.txt` defines the tradition `tradition_agrarian`,
   which the mod's scripted trigger tests for;
 - `game/common/scripted_effects/00_feast_effects.txt` defines the scripted effect
-  `ruler_feast_gift_effect`, which one of the mod's events calls.
+  `disburse_activity_stress_loss`, which one of the mod's events calls, as the real game does in
+  `common/scripted_effects/00_activity_effects.txt` (until decision 228 it defined
+  `ruler_feast_gift_effect`, which the real game does not have).
 - `game/gfx/interface/illustrations/decisions/decision_misc.dds`, a placeholder of the texture both of the mod's decisions show (the festival decision's misspelled folder is a planted defect).
 
 `launcher/launcher-settings.json` states the build, `1.21.0.3`.

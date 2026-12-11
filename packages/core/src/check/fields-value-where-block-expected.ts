@@ -35,7 +35,7 @@ export function valuesWhereBlockExpected(
         if (value?.kind !== 'scalar') {
             continue;
         }
-        const valueKey = LOG_EVIDENCE.blockOnly.get(effect)?.valueKey;
+        const only = LOG_EVIDENCE.blockOnly.get(effect);
         out.push(
             finding(
                 CODE,
@@ -44,7 +44,8 @@ export function valuesWhereBlockExpected(
                 {
                     effect,
                     value: value.text,
-                    ...(valueKey === undefined ? {} : { value_key: valueKey }),
+                    ...(only === undefined ? {} : { value_key: only.valueKey }),
+                    ...(only?.descKey === undefined ? {} : { desc_key: only.descKey }),
                 },
                 context,
             ),

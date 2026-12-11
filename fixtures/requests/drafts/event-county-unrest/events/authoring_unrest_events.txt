@@ -21,7 +21,7 @@ authoring_unrest.0001 = {
 	option = {
 		name = authoring_unrest.0001.a
 		scope:unrest_county = { change_county_control = 20 }
-		add_gold = -50
+		remove_short_term_gold = 50
 	}
 
 	option = {

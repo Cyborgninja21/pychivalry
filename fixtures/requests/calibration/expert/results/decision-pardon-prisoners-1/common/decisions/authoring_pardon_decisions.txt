@@ -17,7 +17,7 @@ authoring_pardon_decision = {
 			limit = { is_adult = yes }
 			release_from_prison = yes
 			add_stress = -10
-			add_gold = -25
+			remove_short_term_gold = 25
 		}
 	}
 

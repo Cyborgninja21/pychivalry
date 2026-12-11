@@ -16,7 +16,7 @@ import { openSpec } from '@pychivalry/core';
 import { folderSha256 } from '../scored-run/authoring.js';
 import { filesIn } from '../scored-run/graders.js';
 import { repoRoot } from '../util.js';
-import { contentFiles, inGameLoadGrade } from './in-game-load.js';
+import { contentEvents, contentFiles, inGameLoadGrade, type LoadGrade } from './in-game-load.js';
 
 const root = repoRoot();
 const FIXTURE = path.join(root, 'fixtures', 'requests', 'in-game-load');
@@ -158,8 +158,11 @@ test('the result writes none of what the planted-defect capture shows the game r
  * `fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226): `without/` (the base
  * mod alone), `with/` (the result) and `grade.json`. Its result came home by a fetch-only run of
  * the analysis machine's harness, after the first fetch was cut, with no launch more. Every log is
- * the bytes its capture's record names, and the grade, computed again here from the two committed
- * `error.log`s and the result's `debug.log` over the committed result, is the one `grade.json` holds.
+ * the bytes its capture's record names. `grade.json` is kept as the run wrote it: the grade held,
+ * counting only lines that name the content's files. The grade is computed again here from the two
+ * committed `error.log`s and the result's `debug.log` over the committed result, as it now counts
+ * (decision 230): a line that names one of the content's events counts too, so the entry the
+ * result's log adds, `Event authoring_envoy.0001 is orphaned`, counts, and the grade does not hold.
  */
 const LOADED = path.join(root, 'fixtures', 'logs', 'captured', 'in-game-load-event-envoy-chain-1');
 
@@ -186,7 +189,7 @@ function loadLog(side: string, log: string): Buffer {
     return existsSync(plain) ? readFileSync(plain) : gunzipSync(readFileSync(`${plain}.gz`));
 }
 
-test('the in-game load of decision 212: both launches the bytes their records name, on 1.21.1.1, and the grade held', () => {
+test('the in-game load of decision 212: both launches the bytes their records name, on 1.21.1.1; the grade, counted again, does not hold', () => {
     for (const side of ['without', 'with']) {
         const raw = readFileSync(path.join(LOADED, side, 'capture.json'), 'utf8');
         assert.doesNotMatch(raw, /[A-Za-z]:[\\/]|"\/|\\\\/, side);
@@ -218,28 +221,49 @@ test('the in-game load of decision 212: both launches the bytes their records na
     const grade = JSON.parse(readFileSync(path.join(LOADED, 'grade.json'), 'utf8')) as {
         readonly owners_word: { readonly decision: number };
         readonly game: { readonly build: string };
-        readonly grade: unknown;
+        readonly grade: LoadGrade;
     };
     assert.equal(grade.owners_word.decision, 212);
     assert.equal(grade.game.build, '1.21.1.1');
     const result = path.join(FIXTURE, 'event-envoy-chain-1');
     const files = contentFiles(path.join(result, 'base'), path.join(result, 'result'));
+    const spec = openSpec(path.join(root, 'spec'));
+    const events = contentEvents(spec, path.join(result, 'result'), files);
+    assert.deepEqual(events, ['authoring_envoy.0001', 'authoring_envoy.0002']);
     const again = inGameLoadGrade(
-        openSpec(path.join(root, 'spec')),
+        spec,
         loadLog('without', 'error.log'),
         loadLog('with', 'error.log'),
         files,
         { ended: 'quiet', exit_code: null, crashes: 0 },
         loadLog('with', 'debug.log'),
+        events,
     );
-    assert.deepEqual(again, grade.grade);
-    assert.equal(again.held, true);
+    // What the run wrote: it held, no line naming a file added. Counted by files alone, the same.
+    assert.equal(grade.grade.held, true);
+    assert.deepEqual(grade.grade.added, []);
+    assert.deepEqual(
+        [again.loaded, again.files, again.counts, again.events_loaded],
+        [grade.grade.loaded, grade.grade.files, grade.grade.counts, grade.grade.events_loaded],
+    );
+    assert.ok(again.counts.every((c) => c.added === 0));
+    // Counted as the grade now counts (decision 230): the orphaned first event counts, and the
+    // grade does not hold.
+    assert.deepEqual(again.event_counts, [
+        { event: 'authoring_envoy.0001', without: 0, with: 1, added: 1 },
+        { event: 'authoring_envoy.0002', without: 0, with: 0, added: 0 },
+    ]);
+    assert.equal(again.added.length, 1);
+    assert.equal(again.added[0]?.event, 'authoring_envoy.0001');
+    assert.equal(again.added[0].file, undefined);
+    assert.match(again.added[0].text, /Event authoring_envoy\.0001 is orphaned$/);
+    assert.equal(again.held, false);
     assert.equal(again.loaded, true);
     assert.deepEqual(again.events_loaded, [
         { file: 'events/authoring_envoy_events.txt', line: 2915 },
     ]);
     // The one entry the result's log adds names its first event, not a file: the game finds
-    // nothing that fires it. The grade counts lines naming the content's files (item 11.8).
+    // nothing that fires it. The grade counts it (decision 230).
     const entries = (side: string): string[] =>
         loadLog(side, 'error.log')
             .toString('latin1')

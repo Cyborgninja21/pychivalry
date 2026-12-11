@@ -10,7 +10,7 @@ authoring_hold_banquet_decision = {
 	cooldown = { years = 5 }
 
 	effect = {
-		add_gold = -100
+		remove_short_term_gold = 100
 		banquet_host_reward_effect = yes
 		trigger_event = {
 			id = banquet.0001

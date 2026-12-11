@@ -73,7 +73,7 @@
                 },
                 {
                     "file": "localization/english/harvest_l_english.yml",
-                    "insert": [1, 50]
+                    "insert": [1, 54]
                 }
             ]
         },
@@ -322,13 +322,13 @@
         {
             "code": "structure/range-min-above-max",
             "file": "common/script_values/harvest_values.txt",
-            "line": 5,
-            "text": "harvest_yield_value = { 100 20 }",
-            "what": "A range written high first.",
+            "line": 6,
+            "text": "\tvalue = { 100 20 }",
+            "what": "A range written high first, as the value of a script value, the form the base game writes a range in (value = { 1 3 }): the game refuses a script value written as a bare range whatever its order (the ninth capture), so the form is right and only the order is wrong (docs/decisions.md, decision 228).",
             "fix": [
                 {
                     "file": "common/script_values/harvest_values.txt",
-                    "lines": [5, 5]
+                    "lines": [6, 6]
                 }
             ]
         },
@@ -571,8 +571,8 @@
         {
             "file": "events/harvest_events.txt",
             "line": 38,
-            "text": "\t\truler_feast_gift_effect = yes",
-            "why": "A scripted effect the base game defines, not the mod."
+            "text": "\t\tdisburse_activity_stress_loss = yes",
+            "why": "A scripted effect the base game defines (common/scripted_effects/00_activity_effects.txt of 1.21.1.1), not the mod: a character's stress lowered after an activity. The ninth capture showed the game refusing the look-alike written here before, ruler_feast_gift_effect, which only the game stub defined (docs/decisions.md, decision 228)."
         },
         {
             "file": "events/harvest_events.txt",
@@ -685,8 +685,8 @@
         {
             "file": "common/culture/traditions/harvest_traditions.txt",
             "line": 13,
-            "text": "\t\tbowmen_damage_mult = 0.05",
-            "why": "A modifier no list names, which a template (<men-at-arms type>_damage_mult) makes."
+            "text": "\t\tarchers_damage_mult = 0.05",
+            "why": "A modifier no list names, which a template (<men-at-arms type>_damage_mult) makes from the men-at-arms type archers, as the base game writes it. The ninth capture showed the game refusing bowmen_damage_mult, a regiment's name in place of its type (docs/decisions.md, decision 228)."
         },
         {
             "file": "common/culture/traditions/harvest_traditions.txt",
@@ -714,9 +714,9 @@
         },
         {
             "file": "common/script_values/harvest_values.txt",
-            "line": 8,
-            "text": "harvest_loss_value = { -10 -5 }",
-            "why": "A range of negative numbers, low first: right."
+            "line": 11,
+            "text": "\tvalue = { -10 -5 }",
+            "why": "A range of negative numbers, low first, as the value of a script value: right."
         },
         {
             "file": "common/on_action/harvest_on_actions.txt",

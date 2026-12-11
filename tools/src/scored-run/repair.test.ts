@@ -18,14 +18,7 @@ import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { tempDir } from '../testing.js';
-import {
-    committedDrafts,
-    DRAFTS_DIR,
-    emptyGame,
-    exampleDir,
-    keptFault,
-    root,
-} from './authoring-testing.js';
+import { committedDrafts, DRAFTS_DIR, emptyGame, exampleDir, root } from './authoring-testing.js';
 import { filesIn } from './graders.js';
 import { baseDir, committedRequests } from './requests.js';
 import { mcpConfig, scoredOptions, SERVER_NAME } from './run.js';
@@ -88,10 +81,9 @@ test(
             const entry = config.mcpServers[SERVER_NAME];
             assert.ok(entry !== undefined);
 
-            // The check after writing the draft: the trap, as the session would see it.
-            // What the request list itself brings is left out (decision 217, `keptFault`).
-            const own = (out: CheckOutput): CheckOutput['findings'] =>
-                out.findings.filter((f) => !keptFault(request, f.file, f.line, f.code));
+            // The check after writing the draft: the trap, as the session would see it. Since
+            // decision 227 the request list brings no fault of its own to leave out.
+            const own = (out: CheckOutput): CheckOutput['findings'] => out.findings;
             const before = await checkOnce(entry);
             assert.deepEqual(
                 own(before)

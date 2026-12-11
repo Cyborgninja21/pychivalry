@@ -110,6 +110,32 @@ test('uses: the name must be written inside the definition, not elsewhere in its
     ]);
 });
 
+test('uses with or: the name, or any one listed in its place, meets it; neither does not (decision 227)', (t) => {
+    const file = 'common/decisions/authoring_alms_decisions.txt';
+    const gold =
+        'authoring_alms_decision (common/decisions) uses add_gold or remove_short_term_gold';
+    // The example takes the gold with remove_short_term_gold: met.
+    assert.deepEqual(unmet(held(t, 'decision-give-alms', () => undefined)), []);
+    // With add_gold, the name the text writes: met too.
+    assert.deepEqual(
+        unmet(
+            held(t, 'decision-give-alms', (mod) => {
+                edit(mod, file, 'remove_short_term_gold = 100', 'add_gold = -100');
+            }),
+        ),
+        [],
+    );
+    // With neither: not met, both names said.
+    assert.deepEqual(
+        unmet(
+            held(t, 'decision-give-alms', (mod) => {
+                edit(mod, file, 'remove_short_term_gold = 100', 'add_prestige = -100');
+            }),
+        ),
+        [`${gold}: authoring_alms_decision does not use add_gold or remove_short_term_gold`],
+    );
+});
+
 test('resolves: the name must be defined in the database named, by the mod or the base game', (t) => {
     const results = held(t, 'event-letter-from-spouse', (mod) => {
         edit(
@@ -298,7 +324,7 @@ test('kept: a definition of the base changed, moved or removed is not met; one l
         'effect-granary-gift-edit',
         (mod) => {
             edit(mod, file, 'add_prestige = 40', 'add_prestige = 45');
-            edit(mod, file, 'granary_pay_effect = { add_gold = -150 }\r\n', '');
+            edit(mod, file, 'granary_pay_effect = { remove_short_term_gold = 150 }\r\n', '');
         },
         expect,
     );
@@ -311,10 +337,10 @@ test('kept: a definition of the base changed, moved or removed is not met; one l
         t,
         'effect-granary-gift-edit',
         (mod) => {
-            edit(mod, file, 'granary_pay_effect = { add_gold = -150 }\r\n', '');
+            edit(mod, file, 'granary_pay_effect = { remove_short_term_gold = 150 }\r\n', '');
             writeFileSync(
                 path.join(mod, 'common', 'scripted_effects', 'granary_pay.txt'),
-                '\uFEFFgranary_pay_effect = {\r\n\tadd_gold = -150\r\n}\r\n',
+                '\uFEFFgranary_pay_effect = {\r\n\tremove_short_term_gold = 150\r\n}\r\n',
             );
         },
         expect,

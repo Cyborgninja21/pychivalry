@@ -10,7 +10,8 @@
             "data": {
                 "effect": "change_fervor",
                 "value": "5",
-                "value_key": "value"
+                "value_key": "value",
+                "desc_key": "desc"
             }
         }
     ]

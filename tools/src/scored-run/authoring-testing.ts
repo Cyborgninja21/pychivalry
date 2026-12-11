@@ -25,54 +25,6 @@ export function exampleDir(id: string): string {
     return path.join(root, ...REQUESTS_DIR.split('/'), 'examples', id);
 }
 
-/**
- * What the checker finds, since the three checks proven from the game's log (docs/decisions.md,
- * decision 219), in what the request list itself gives: the bases `banquet` and `granary` each
- * write a shown character event without a theme, and `granary` a scripted effect that takes gold
- * with a negative `add_gold` (`<file>:<line> <code>`, lines from 1). The bases are kept as the
- * release run had them (the owner's word of 2026-11-28, decision 217): changing one would retire
- * its requests. A run refuses to start on them (`baseProblems`) until the owner decides.
- */
-export const BASE_FAULTS: Readonly<Record<string, readonly string[]>> = {
-    banquet: ['events/banquet_events.txt:4 fields/missing-event-theme'],
-    granary: [
-        'common/scripted_effects/granary_effects.txt:2 fields/negative-amount',
-        'events/granary_events.txt:4 fields/missing-event-theme',
-    ],
-};
-
-/**
- * The requests that ask for gold to be taken with `add_gold` ("takes 100 gold from the character
- * (`add_gold`)"): a result meets their expectations only with a negative amount the game
- * refuses at load (`fields/negative-amount`), so their examples, drafts and hand-made results
- * keep it. Kept as they are by the owner's word of 2026-11-28 (decision 217).
- */
-export const GOLD_TAKEN_WITH_ADD_GOLD: readonly string[] = [
-    'event-sleepless-night',
-    'decision-give-alms',
-    'decision-hold-banquet',
-    'event-county-unrest',
-    'decision-pardon-prisoners',
-    'decision-house-feast',
-];
-
-/**
- * Whether a finding (`file`, `line` from 1, `code`) on a result of `request` is one the request
- * list itself brings: its base's (`BASE_FAULTS`), or the negative `add_gold` its text asks for
- * (`GOLD_TAKEN_WITH_ADD_GOLD`).
- */
-export function keptFault(
-    request: Pick<ContentRequest, 'id' | 'base'>,
-    file: string,
-    line: number,
-    code: string,
-): boolean {
-    return (
-        (BASE_FAULTS[request.base] ?? []).includes(`${file}:${String(line)} ${code}`) ||
-        (GOLD_TAKEN_WITH_ADD_GOLD.includes(request.id) && code === 'fields/negative-amount')
-    );
-}
-
 /** The expert requests' first drafts: each a result with the mistake its request invites. */
 export const DRAFTS_DIR = 'fixtures/requests/drafts';
 

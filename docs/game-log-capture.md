@@ -13,10 +13,11 @@ launch of decision 200 is left. **On 2026-11-28 he gave it for three more launch
 launches of one command (decision 212, `task scored:in-game-load`). **Both were made on
 2026-12-11, on game 1.21.1.1**, and are committed after the check below: the ninth capture in
 `fixtures/logs/captured/planted-defects-unflooded/` (decision 225), the in-game load, its grade
-held, in `fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226), its result
+held as then counted, in `fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226), its result
 recovered by a fetch-only run of the harness with no launch more. **On 2026-12-10 he gave it for
 one more**: a capture of the scripted-effect mod `fixtures/defects/mod-scripted-gold/` (decision
-223, `task game:capture-log`), not yet made. What the analysis machine's harness runs for them is
+223, `task game:capture-log`), made on 2026-12-11 on game 1.21.1.1 and committed in
+`fixtures/logs/captured/scripted-effect-gold/` (decision 231). What the analysis machine's harness runs for them is
 [below](#what-the-harness-runs). The tooling refuses to start without a recorded word, and its
 tests run a stand-in, never the game.
 
@@ -168,7 +169,8 @@ The eight launches decision 200 gives the owner's word for, each a capture as ab
 | --- | --- | --- | --- |
 | `planted-defects-unflooded` | the planted-defect mod with only its flooding `triggered_desc` defect taken out, `fixtures/defects/mod-unflooded/` | `-debug_mode` | The rest of the planted mod's load, which the first stopped at 100,000 entries: the four defects whose files it never reached, and whether the fifteen it read without reporting are reported when a database's load ends (item 11.5); and, since the mod's correction (decision 214), whether its look-alikes and themes now draw nothing |
 
-**The scripted-effect capture**, on decision 223, not yet made:
+**The scripted-effect capture**, on decision 223, made on 2026-12-11 (decision 231: the game
+refuses it, [game-log.md](game-log.md#the-scripted-effect-capture)):
 
 | Name | Mods | Options | For |
 | --- | --- | --- | --- |
@@ -262,9 +264,11 @@ empty base.
 1. The guard, then a capture of the base mod alone (`without/`), then of the result (`with/`):
    the same build, the same options.
 2. **The content's files**: the result's files that are new or changed against its base mod.
-3. **The grade holds when the result's `error.log` adds no line that names one of them**: for each
-   file, the lines of the result's log naming it (its path inside the mod, either separator, any
-   letter case) less the lines of the base mod's log naming it. A file at a path the base mod or
+3. **The grade holds when the result's `error.log` adds no line that names one of them, or one of
+   the content's events** (decision 230; the events its `events/` files define, as the index reads
+   them): for each file, the lines of the result's log naming it (its path inside the mod, either
+   separator, any letter case) less the lines of the base mod's log naming it, and for each event
+   the same with its id, as written and not inside a longer name. A file at a path the base mod or
    the base game also has is named in both, and only the lines more count. **And the result's
    launch must have loaded** (decision 216): one that ended by itself, or left a crash report,
    adds no line because it stopped, and does not hold.
@@ -276,7 +280,7 @@ empty base.
    it got) and the grade. The command exits 0 when the grade holds and both captures put the mod
    list back as it was, 1 otherwise, 2 on bad usage or a refusal.
 
-What the grade proves is "no new error at load that names the content's files". Whether the game
+What the grade proves is "no new error at load that names the content's files or events". Whether the game
 reports at load a defect in content that never runs is what the planted-defect captures show (item
 11.5): the ninth, which reached the main menu, reported 33 of its 39 planted defects, none of them
 layout or encoding ([game-log.md](game-log.md#the-ninth-capture-the-planted-mod-unflooded)). So
@@ -287,7 +291,9 @@ match to the request) was to be set once a real in-game load had run. **It has r
 committed with its two captures and `grade.json` in
 `fixtures/logs/captured/in-game-load-event-envoy-chain-1/`
 ([game-log.md](game-log.md#the-captures-and-the-in-game-load)). Its result came home by a
-fetch-only run of the harness, with no launch more. Where the grade goes in the authoring record is
+fetch-only run of the harness, with no launch more. Counted as the grade counts since decision 230,
+a line naming one of the content's events too, the one result's grade does not hold: its `error.log`
+adds `Event authoring_envoy.0001 is orphaned`. Where the grade goes in the authoring record is
 asked of the owner (docs/decisions.md, Asked).
 
 ## What the harness runs

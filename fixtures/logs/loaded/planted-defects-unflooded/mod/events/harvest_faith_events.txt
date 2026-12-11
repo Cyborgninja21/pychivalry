@@ -1,0 +1,62 @@
+﻿namespace = harvest
+
+# The faith blesses the fields.
+harvest.0010 = {
+	scope = faith
+	title = harvest.0010.t
+	desc = harvest.0010.desc
+
+	trigger = { fervor <= 90 }
+
+	immediate = {
+		change_fervor = {
+			value = 3
+			desc = harvest_fervor_gain
+		}
+	}
+
+	option = { name = harvest.0010.a }
+}
+
+# The faithful give thanks for the harvest.
+harvest.0011 = {
+	type = character_event
+	title = harvest.0011.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { is_adult = yes }
+
+				desc = harvest.0011.desc
+			}
+			desc = harvest.0010.desc
+		}
+	}
+	theme = faith
+	trigger = {
+		faith = { fervor >= 30 }
+	}
+
+	option = {
+		name = harvest.0011.a
+		ai_chance = { base = 50 }
+		add_piety = 20
+		change_fervor = {
+			value = 2
+			desc = harvest_fervor_gain
+		}
+	}
+	option = {
+		name = harvest.0011.b
+		ai_chance = { base = 50 }
+		add_prestige = 10
+	}
+}
+
+# The clergy keep a vigil for the harvest.
+harvest.0014 = {
+	scope = faith
+	hidden = yes
+
+	immediate = { change_fervor = 1 }
+}

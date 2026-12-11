@@ -8,9 +8,12 @@
  *   data names one. The spec package documents that effect as taking from a budget first, which
  *   the refused one does not say, so the change is the author's to accept.
  * - `fields/value-where-block-expected`: the value written as the block the base game writes,
- *   the amount as the key the data names (`change_fervor = 5` gives
- *   `change_fervor = { value = 5 }`). The base game also writes a `desc` in every one, a
- *   localization key that is the author's to choose, so it is not written.
+ *   the amount as the key the data names, and beside it the description the game also asks for
+ *   where the data names its key (`change_fervor effect [ No desc field ]`, the ninth capture):
+ *   `change_fervor = 5` in the event `x.0001` gives
+ *   `change_fervor = { value = 5 desc = x.0001_change_fervor }`, on the owner's word
+ *   (docs/decisions.md, decision 229). The description is a localization key; the one written
+ *   is named after the definition it is in and the effect, for the author to localize or change.
  */
 
 import { dataText, type FixableFinding, type FixFile } from './file.js';
@@ -42,18 +45,36 @@ export function negativeAmountFix(finding: FixableFinding, file: FixFile): Findi
     ]);
 }
 
+/** The name of the top-level definition the offset is in, or null when it is in none. */
+function definitionAt(file: FixFile, offset: number): string | null {
+    for (const item of file.tree?.items ?? []) {
+        if (item.kind === 'pair' && item.start <= offset && offset < item.end) {
+            return item.key.text;
+        }
+    }
+    return null;
+}
+
 export function valueWhereBlockFix(finding: FixableFinding, file: FixFile): FindingFix | null {
     const effect = dataText(finding.data, 'effect');
     const key = dataText(finding.data, 'value_key');
+    const descKey = dataText(finding.data, 'desc_key');
     const pair = file.pairAt(finding.start);
     const value = pair?.value;
     if (effect === null || key === null || pair === undefined || value?.kind !== 'scalar') {
         return null;
     }
+    // The description the game asks for beside the amount: a localization key, named after the
+    // definition the effect is written in and the effect, for the author to localize.
+    const definition = definitionAt(file, pair.start);
+    const desc =
+        descKey === null
+            ? ''
+            : ` ${descKey} = ${definition === null ? effect : `${definition}_${effect}`}`;
     return suggestion('log-evidence', [
         {
-            title: `Write ${effect} = { ${key} = ${value.text} }, the block the base game writes`,
-            edits: [file.replace(value.start, value.end, `{ ${key} = ${value.text} }`)],
+            title: `Write ${effect} = { ${key} = ${value.text}${desc} }, the block the base game writes${desc === '' ? '' : `, and localize its ${descKey ?? ''}`}`,
+            edits: [file.replace(value.start, value.end, `{ ${key} = ${value.text}${desc} }`)],
         },
     ]);
 }

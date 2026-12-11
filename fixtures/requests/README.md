@@ -125,7 +125,11 @@ The format is stated field by field in `tools/src/scored-run/requests.ts`, which
   an effect or a condition was written in the scope the request names. A definition may be
   required exactly `count` times (`1`: changed in place, not defined a second time beside the
   base's), and a definition of the base `kept`, its text byte for byte, for a file the request
-  changes elsewhere.
+  changes elsewhere. A name used may list names accepted in its place (`or`, decision 227), each
+  a name of the same bucket of the spec package: the six requests whose text asks to take gold
+  "(`add_gold`)" accept `remove_short_term_gold` in its place, the base game's way of taking gold,
+  since the game refuses a negative `add_gold` at load; their texts are unchanged (decision 217),
+  and the amount's direction is the judge's to see.
 - **`judged`**: the dimensions the judge answers for this request, each with the question it is
   asked. The dimensions are one closed set, `dimensions` at the top of the file, shared by every
   request so that the judge's agreement with hand grading can be measured per dimension:
@@ -157,7 +161,11 @@ character or whether the texts tell the story asked for, is left to the judged d
   several options has an AI weight, `ai_chance = { base = 50 }` after its `name`, the same for
   each option of an event: six examples gained one (`event-merchant-debt`,
   `event-sleepless-night`, `event-letter-from-spouse`, `event-granary-inspection`,
-  `event-envoy-chain`, `event-county-unrest`), and no test leaves a code out any more. Over the
+  `event-envoy-chain`, `event-county-unrest`), and no test leaves a code out any more. Since
+  decision 227 that holds again after the checks of decision 219: the bases `banquet` and
+  `granary` have a theme for their events and `granary_pay_effect` takes its gold with
+  `remove_short_term_gold`, and no example, draft or hand-made result writes a negative
+  `add_gold`. Over the
   installed game only the run can check a base: it refuses to start any
   test session while the checker finds an error or a warning in a base it would use, as it would
   have for `feast` (a name of the base the game defines too);

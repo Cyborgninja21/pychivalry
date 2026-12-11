@@ -908,27 +908,13 @@ test('a base mod the checker faults over the installed game stops the run before
     );
     assert.ok(!existsSync(argvFile), 'Claude Code was never started');
     assert.ok(!existsSync(recordFile), 'no record was written');
-    // Since decision 219 the banquet base draws a fault of its own over any game, its shown event
-    // without a theme, kept as the release run had it (decision 217): the run refuses it over the
-    // empty game too, and goes on with a request whose base is clean.
-    assert.throws(
-        () =>
-            run(t, {
-                SCORED_REQUESTS: 'trigger-banquet-guest',
-                FAKE_CLAUDE_ARGV: argvFile,
-            }),
-        (e: unknown) =>
-            e instanceof CommandError &&
-            e.message.endsWith(
-                "\n  banquet: fields/missing-event-theme at events/banquet_events.txt:4: Theme missing in event 'banquet.0001'",
-            ),
-    );
-    assert.ok(!existsSync(argvFile), 'Claude Code was never started');
+    // Over the empty game the banquet base is clean since decision 227 (its event has a theme),
+    // and the same requests start.
     const { record } = run(t, {
-        SCORED_REQUESTS: 'effect-reward',
+        SCORED_REQUESTS: 'effect-reward,trigger-banquet-guest',
         FAKE_CLAUDE_APPLY: exampleDir('effect-reward'),
     });
-    assert.equal(record.results.trials.length, 1);
+    assert.equal(record.results.trials.length, 2);
 });
 
 test("an authoring session's arguments: the agent-use flags, file writing and skills, and no switch that turns the skills off", () => {
