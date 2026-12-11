@@ -179,7 +179,7 @@ export const FIX_ROWS: Readonly<Record<Code, FixRow>> = {
     },
     'fields/value-where-block-expected': {
         offer: 'suggestion',
-        what: 'The value written as the block the base game writes, the amount as its value (change_fervor = 5 gives change_fervor = { value = 5 }); the desc the base game writes beside it is a localization key of the author\'s to choose.',
+        what: "The value written as the block the base game writes, the amount as its value (change_fervor = 5 gives change_fervor = { value = 5 }); the desc the base game writes beside it is a localization key of the author's to choose.",
         fixer: valueWhereBlockFix,
     },
     'fields/usually-present': {

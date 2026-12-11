@@ -77,7 +77,9 @@ function logItems(): LogLine[] {
         ...items.negative_amount.effects.flatMap((e) => e.evidence),
         ...items.block_only.effects.flatMap((e) => e.evidence),
     ] as unknown as Record<string, unknown>[];
-    return all.filter((e) => typeof e['capture'] === 'string' && typeof e['line'] === 'number') as unknown as LogLine[];
+    return all.filter(
+        (e) => typeof e['capture'] === 'string' && typeof e['line'] === 'number',
+    ) as unknown as LogLine[];
 }
 
 test('the evidence data reads, each entry proven, and lists exactly the facts the eight captures prove', () => {
@@ -88,7 +90,10 @@ test('the evidence data reads, each entry proven, and lists exactly the facts th
         needsNoTheme: ['letter_event'],
         notJudged: ['court_event', 'activity_event'],
     });
-    assert.deepEqual([...LOG_EVIDENCE.negativeAmount], [['add_gold', { instead: 'remove_short_term_gold' }]]);
+    assert.deepEqual(
+        [...LOG_EVIDENCE.negativeAmount],
+        [['add_gold', { instead: 'remove_short_term_gold' }]],
+    );
     assert.deepEqual([...LOG_EVIDENCE.blockOnly], [['change_fervor', { valueKey: 'value' }]]);
     assert.throws(() => readLogEvidence({ ...data, format: 2 }), /format/);
     assert.throws(
@@ -106,7 +111,11 @@ test('every log line the data cites is the line the capture wrote, about the lin
     assert.equal(lines.length, 15);
     for (const item of lines) {
         const log = logLines(item.capture, item.log);
-        assert.equal(log[item.line - 1], item.text, `${item.capture}/${item.log}:${String(item.line)}`);
+        assert.equal(
+            log[item.line - 1],
+            item.text,
+            `${item.capture}/${item.log}:${String(item.line)}`,
+        );
         assert.ok(existsSync(path.join(LOADED, item.capture, 'mod', item.loaded)), item.loaded);
         const written = loadedLine(item.capture, item.loaded, item.loaded_line);
         if (item.event !== undefined) {
@@ -307,7 +316,11 @@ test("every count the data gives of the base game is the base game's (local: CK3
             walkPairs(tree, (pair: Pair) => {
                 const key = pair.key.text;
                 const value = pair.value;
-                if (key === negative.effect && value?.kind === 'scalar' && /^-\d/.test(value.text)) {
+                if (
+                    key === negative.effect &&
+                    value?.kind === 'scalar' &&
+                    /^-\d/.test(value.text)
+                ) {
                     add('negative');
                 } else if (key === negative.instead.effect) {
                     add('instead');
