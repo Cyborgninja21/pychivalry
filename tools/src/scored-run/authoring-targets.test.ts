@@ -13,6 +13,7 @@ import { tempDir } from '../testing.js';
 import { CommandError } from '../util.js';
 import {
     summarize,
+    type AuthoringRecord,
     type AuthoringResults,
     type AuthoringTask,
     type AuthoringTrial,
@@ -513,6 +514,46 @@ test("the third preview's release run, the committed record: every request 10 ti
         readFileSync(path.join(root, 'records', 'scored', 'authoring.json'), 'utf8'),
     ) as { results: AuthoringResults };
     assert.deepEqual(sumMeasures(record.results.tasks), record.results.overall);
+});
+
+test("the release run graded again with the checks proven from the game's log: two targets not met, the judge unchanged", () => {
+    // records/scored/authoring-regrade-1.json, written by task scored:regrade (decision 220):
+    // the release run's sessions and judge, graded again by the checker of decision 219.
+    const { reading } = readRecordTargets(root, {
+        SCORED_RECORD: 'records/scored/authoring-regrade-1.json',
+    });
+    assert.equal(reading.run, 'release');
+    assert.equal(reading.trials, 240);
+    assert.equal(reading.held, 240);
+    assert.deepEqual(met(reading), {
+        'no-error': false,
+        'no-warning-in-format': false,
+        expectations: true,
+        judged: true,
+    });
+    assert.deepEqual(partsOf(reading).slice(0, 4), [
+        'no error 140/240',
+        'no warning 177/240',
+        'in the format 240/240',
+        'every expectation met 240/240',
+    ]);
+    const regraded = JSON.parse(
+        readFileSync(path.join(root, 'records', 'scored', 'authoring-regrade-1.json'), 'utf8'),
+    ) as AuthoringRecord;
+    const source = JSON.parse(
+        readFileSync(path.join(root, 'records', 'scored', 'authoring.json'), 'utf8'),
+    ) as AuthoringRecord;
+    assert.deepEqual(sumMeasures(regraded.results.tasks), regraded.results.overall);
+    assert.deepEqual(regraded.results.overall.judged, source.results.overall.judged);
+    // Every error is a negative add_gold, every warning a shown event without a theme.
+    const codes = new Set(
+        regraded.results.trials.flatMap((x) => x.validity.by_code.map((c) => c.code)),
+    );
+    assert.deepEqual([...codes].sort(), ['fields/missing-event-theme', 'fields/negative-amount']);
+    for (const [i, trial] of regraded.results.trials.entries()) {
+        assert.deepEqual(trial.judge, source.results.trials[i]?.judge);
+        assert.deepEqual(trial.session, source.results.trials[i]?.session);
+    }
 });
 
 /** One trial of a record: held and clean unless given otherwise. */
