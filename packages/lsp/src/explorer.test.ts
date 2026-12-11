@@ -266,18 +266,28 @@ test('on the five test mods over the real game, the tree is the index (local: CK
         await t.test(slug, async (st) => {
             const mod = path.join(corpus, slug);
             assert.ok(existsSync(mod), mod);
-            const { client } = serverInProcess(st, { gamePath: gameDir }, { cache });
+            // The core's own answer first, so that its index is let go before the server's is
+            // built: the two together, each over the base game, outgrow Node's default heap on
+            // rice.
+            const expected = ((): string[] => {
+                const { index } = openWorkspace({
+                    spec,
+                    gameDir,
+                    cacheDir: path.join(cache, 'pychivalry', 'index'),
+                    modDir: mod,
+                });
+                const all = index.allFiles().flatMap((f) => index.definitionsIn(f.layer, f.path));
+                return indexedDefinitions(all, folders, 'localization');
+            })();
+            // No background check: the tree is answered from the index, not from findings.
+            const { client } = serverInProcess(
+                st,
+                { gamePath: gameDir, background: { fileLimit: 0 } },
+                { cache },
+            );
             await client.start([mod]);
             await client.settled();
             const tree = await walk(client);
-            const { index } = openWorkspace({
-                spec,
-                gameDir,
-                cacheDir: path.join(cache, 'pychivalry', 'index'),
-                modDir: mod,
-            });
-            const all = index.allFiles().flatMap((f) => index.definitionsIn(f.layer, f.path));
-            const expected = indexedDefinitions(all, folders, 'localization');
             const found = leaves(tree);
             const shown = found
                 .map((n) => {

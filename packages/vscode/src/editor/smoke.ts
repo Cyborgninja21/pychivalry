@@ -144,32 +144,6 @@ export function smokeCases(): readonly EditorCase[] {
             },
         },
         {
-            name: '12.1: the CK3 Explorer holds the definitions of the index, each opening at its key',
-            run: async () => {
-                const report = await assertExplorerIsIndex(
-                    theExt().exports,
-                    theExt().extensionPath,
-                    spec(),
-                    mod,
-                    game,
-                );
-                console.log(`  CK3 Explorer: ${JSON.stringify(report)}`);
-            },
-        },
-        {
-            name: "12.2: VS Code's call hierarchy is the core's call graph, for every definition of the mod",
-            run: async () => {
-                const report = await assertCallHierarchy(spec(), mod, game);
-                console.log(`  call hierarchy: ${JSON.stringify(report)}`);
-            },
-        },
-        {
-            name: '12.3: Expand Selection grows through the syntax tree, in a script and a localization file',
-            run: async () => {
-                await assertSelectionRanges(mod);
-            },
-        },
-        {
             name: "7.11: hover answers with the spec's description",
             run: async () => {
                 const file = path.join(mod, 'events', 'harvest_events.txt');
@@ -361,6 +335,34 @@ export function smokeCases(): readonly EditorCase[] {
                 );
                 assert.equal(edits.length, 1);
                 assert.equal(edits[0]?.newText, '');
+            },
+        },
+        // Build step 12's views last: the call hierarchy opens every file of the mod that defines
+        // something in the editor, and the cases before compare answers for files not open.
+        {
+            name: '12.1: the CK3 Explorer holds the definitions of the index, each opening at its key',
+            run: async () => {
+                const report = await assertExplorerIsIndex(
+                    theExt().exports,
+                    theExt().extensionPath,
+                    spec(),
+                    mod,
+                    game,
+                );
+                console.log(`  CK3 Explorer: ${JSON.stringify(report)}`);
+            },
+        },
+        {
+            name: "12.2: VS Code's call hierarchy is the core's call graph, for every definition of the mod",
+            run: async () => {
+                const report = await assertCallHierarchy(spec(), mod, game);
+                console.log(`  call hierarchy: ${JSON.stringify(report)}`);
+            },
+        },
+        {
+            name: '12.3: Expand Selection grows through the syntax tree, in a script and a localization file',
+            run: async () => {
+                await assertSelectionRanges(mod);
             },
         },
     ];
