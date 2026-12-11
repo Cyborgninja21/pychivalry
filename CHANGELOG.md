@@ -764,6 +764,20 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
 - **An expectation may accept names in the place of the one it uses** (`or`, decision 227): the six
   requests that ask to take gold "(`add_gold`)" accept `remove_short_term_gold` too, their texts
   unchanged.
+- `records/scored/authoring-gold-run-1.json`: **the development run of decisions 224 and 227**,
+  made on 2026-12-11 and committed as the run wrote it (decision 234): the ten requests the regrade
+  found an error in, 10 trials each, 200 test sessions (Opus 5.5 writing, Fable 5.2 judging with
+  version 2 of its prompt), session limit 3, on tool schema version 9, the skills of decision 203,
+  the fixed bases and game 1.21.1.1. **Its sessions ran on Claude Code 2.1.341**, not on the 2.1.330
+  of every earlier scored run: VS Code's Claude Code extension had updated itself and 2.1.330 was gone, and the
+  owner approved 2.1.341 on 2026-12-10. 100 of 100 trials held; no error, no warning, in the format
+  and every expectation 100 of 100; `conditions-as-asked` 90 of 90, `effects-as-asked` 90 of 90,
+  `text-as-asked` 80 of 80, `nothing-unasked` 49 of 50, `scope-as-asked` 60 of 60: every target met.
+  **The gold and granary requests now pass**: every result of the six gold-taking requests takes the
+  gold with `remove_short_term_gold`. The one answer not yes is a `cannot-tell`: the judge, shown a
+  changed base file but not the file as it was given, could not confirm that the result left its
+  two other effects as they were, which the expectations confirm
+  ([tools/scored-run/README.md](tools/scored-run/README.md#the-gold-and-granary-requests-development-run-decisions-224-227-and-234)).
 
 ### Changed
 
@@ -785,7 +799,7 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   example, first draft and hand-made calibration result, whose negative `add_gold`s become
   `remove_short_term_gold`. Every base, example, draft and hand-made result is clean again, and
   `runAuthoring` accepts all ten requests of the development run: 100 authoring and 100 judge test
-  sessions, not started.
+  sessions, made since (decision 234).
 - **The planted-defect mod is corrected from the ninth capture** (decision 228): `archers_damage_mult`
   and `disburse_activity_stress_loss` in place of the two look-alikes the game refused (the game
   stub defines the second in place of `ruler_feast_gift_effect`), the inverted range as a script
@@ -1337,7 +1351,7 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
   `docs/decisions.md`.
 - Waiting on the owner after build step 11: where the in-game load's grade goes in the authoring
   record and a request to the spec work for the messages the catalogue lacks (`docs/decisions.md`,
-  Asked). The development run of decision 227 starts only on the owner's word. The spec package for
+  Asked). The development run of decision 227 was made on 2026-12-11 (decision 234). The spec package for
   1.21.1.1 is asked of the spec work (decision 232).
 - Build step 11's matcher goes back to the spec work in one point (decision 204): the source file
   of the executable each catalogue message is written from, as data, so that the 17 groups of

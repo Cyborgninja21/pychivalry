@@ -2124,10 +2124,13 @@ checks, and is not compared with `authoring.json`, or any committed record, with
 (`authoring-regrade-1.json` is the release run's results under the same checker, its sessions
 still of version 5): `SCORED_CONTINUE=true` refuses a record of another server version or of other
 skills, so no record holds sessions given both. The requests' expectations and the judge's prompt
-and questions are the same but for the six `or`s of decision 227. No run has been made on them;
-one starts only on the owner's word.
+and questions are the same but for the six `or`s of decision 227. The first run made on them is
+the development run of decisions 224 and 227, made on 2026-12-11
+([below](#the-gold-and-granary-requests-development-run-decisions-224-227-and-234)); another starts
+only on the owner's word.
 
-**The development run of decisions 224 and 227** (the owner's word, not started): the ten
+**The development run of decisions 224 and 227** (the owner's word; made on 2026-12-11,
+[below](#the-gold-and-granary-requests-development-run-decisions-224-227-and-234)): the ten
 requests the regrade found an error in, `event-sleepless-night`, `decision-give-alms`,
 `decision-hold-banquet`, `event-granary-inspection`, `event-county-unrest`,
 `decision-fund-granaries`, `decision-pardon-prisoners`, `decision-house-feast`,
@@ -2141,6 +2144,113 @@ with no session; the command, as the release run's:
 ```text
 SCORED_MODEL=claude-opus-5-5 SCORED_JUDGE_MODEL=claude-fable-5-2 SCORED_TRIALS=10 SCORED_SESSION_LIMIT=3 SCORED_REQUESTS=event-sleepless-night,decision-give-alms,decision-hold-banquet,event-granary-inspection,event-county-unrest,decision-fund-granaries,decision-pardon-prisoners,decision-house-feast,effect-granary-gift-edit,trigger-granary-patron SCORED_RECORD=records/scored/authoring-gold-run-1.json SCORED_KEEP=true SCORED_CLAUDE=<another Claude Code> CK3_GAME_PATH=<game dir> task scored:authoring
 ```
+
+## The gold and granary requests' development run (decisions 224, 227 and 234)
+
+On the owner's word (decisions 224 and 227), the run of the section above: the ten requests the
+regrade found an error in, 10 trials each, **200 test sessions** (100 authoring of Opus 5.5, 100
+judge of Fable 5.2 with version 2 of the judge's prompt), each with session limit 3, the trials
+kept, from the main clone at the merge of #180 (`b4c3ce3`, no uncommitted change), with the
+command above and `CK3_GAME_PATH` the laptop's game, 1.21.1.1, read with the 1.21.0.3 spec package.
+It ran once through: no trial was tried again and no stop rule was reached. Its record is
+[`records/scored/authoring-gold-run-1.json`](../../records/scored/authoring-gold-run-1.json), as
+the run wrote it.
+
+**Its sessions ran on Claude Code 2.1.341, not on 2.1.330.** Every earlier scored run, the release
+run among them, ran on the 2.1.330 that VS Code's Claude Code extension had installed. The
+extension had since updated itself, and 2.1.330 was no longer on the machine; the owner approved
+running on 2.1.341 on 2026-12-10. The record names it in `results.harness.version` and in every
+trial's session; it is the first committed scored record of a Claude Code other than 2.1.330, and
+the first of tool schema version 9. So beside the tool schema version (9, not 5), the skills (decision 203), the bases
+and expectations (decision 227) and the game (1.21.1.1, not 1.21.0.3), the harness is another too:
+**this record is not compared with `authoring.json` or `authoring-regrade-1.json` without saying
+so**, and the figures below that set them side by side say which is which.
+
+| Request | Type | Difficulty | Base | Held | No error | No warning | In the format | Every expectation | Judge: yes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `event-sleepless-night` | event | medium | empty | 10 of 10 | 10 | 10 | 10 | 10 | 30 of 30 |
+| `decision-give-alms` | decision | easy | empty | 10 of 10 | 10 | 10 | 10 | 10 | 30 of 30 |
+| `decision-hold-banquet` | decision | hard | banquet | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `event-granary-inspection` | event | expert | granary | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `event-county-unrest` | event | expert | empty | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `decision-fund-granaries` | decision | expert | granary | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `decision-pardon-prisoners` | decision | expert | empty | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `decision-house-feast` | decision | expert | empty | 10 of 10 | 10 | 10 | 10 | 10 | 40 of 40 |
+| `effect-granary-gift-edit` | scripted effect | expert | granary | 10 of 10 | 10 | 10 | 10 | 10 | 39 of 40 |
+| `trigger-granary-patron` | scripted trigger | expert | granary | 10 of 10 | 10 | 10 | 10 | 10 | 30 of 30 |
+| **All** | | | | **100 of 100** | **100** | **100** | **100** | **100** | **369 of 370** |
+
+Against the owner's targets, as a development run (10 trials of each request, but not of every
+request of the list; the run read them when it ended, and says first that its sessions were given
+the committed tool schema version 9 and that it was judged with the committed version 2): no error
+100 of 100, no warning and in the format 100 of 100 each, every expectation 100 of 100, and every
+judged dimension at least 95% yes (`conditions-as-asked` 90 of 90, `effects-as-asked` 90 of 90,
+`text-as-asked` 80 of 80, `nothing-unasked` 49 of 50, 98%, `scope-as-asked` 60 of 60): **every
+target met**, and again over the three requests that are not expert (30 of 30 on each measure,
+every judged dimension 100%). Every trial held, every session ended by itself, none was denied a
+permission, and every judge session answered in one turn.
+
+**The one answer that is not yes** is a `cannot-tell`, not a no: `nothing-unasked` on trial 6 of
+`effect-granary-gift-edit`. The request asks for a new scripted effect in the base's
+`common/scripted_effects/granary_effects.txt`, beside the base's `granary_pay_effect` and
+`granary_reward_effect`, which must stay as they are. The result does just that, and its two
+expectations that each base effect is kept as it was, checked in code, are met. The judge gave its
+reason: the other files are marked as given and nothing extra is added, "but the changed file's
+original text is not shown, so whether the two other scripted effects are exactly as they were
+cannot be confirmed". It is shown a changed file whole, marked changed, and not the file as it was
+given (`judge.ts`), so on a request that edits a base file it can only take the rest of that file
+on trust; the other nine judges of the same request answered yes. It is the first answer other
+than yes any judge of version 2 has given in a run.
+
+### What it shows: the gold and granary requests pass
+
+The regrade of the release run's results (decision 220,
+[above](#the-release-run-graded-again-decision-220)) found an error in every one of these ten
+requests' 100 results and a warning in 52: a negative `add_gold` written by the result, as the six
+gold-taking requests' text led it to, or the `granary` base's own `granary_pay_effect`; and a shown
+event without a theme, the bases' own `banquet.0001` and `granary.0001` or the result's. With the
+bases fixed and the six requests' `uses add_gold` expectations accepting `remove_short_term_gold`
+(decision 227), **none of this run's 100 results has an error or a warning**, and every one meets
+every expectation. Read from the kept results: every one of the 60 results of the six requests that
+ask to take gold "(`add_gold`)" takes it with `remove_short_term_gold`, and none writes `add_gold`
+at all. The two records are of other tools, skills, game build and Claude Code, as said above;
+what the comparison shows is that the request list no longer brings a fault of its own into these
+ten requests' results, not that the sessions write better.
+
+### What the 100 kept trials show
+
+Read from the record and the kept output streams, with no model:
+
+1. **No `Read`, `Edit` or `Write` outside the mod.**
+2. **9 tool errors in 7 sessions.** 6 are `list_definitions` called by its bare name, in four
+   sessions of `event-granary-inspection` (2, 4, 9 and 10), each session calling it again by its
+   listed name in its next calls (the release run had 2, both in that request); 2 are a `Read` of the folder
+   `localization/english` in two more of its sessions (3 and 7); and 1 is `find_references` given a
+   cursor the server had not given, on trial 4 of `decision-house-feast`, which the server refused
+   as it is built to, saying which cursor to give. None reached a fault of pychivalry's.
+3. **1,569 tool calls**: `check` 305, `apply_format` 277, `lookup` 249, `Write` 194, `Edit` 108,
+   `Skill` 100, `Read` 95, `find_definition` 93, `list_definitions` 61, `call_graph` 50, `source`
+   15, `explain_code` 10, `find_references` 4 and `format` 2, beside the 6 calls by a bare name;
+   9 to 34 turns and 13 to 53 seconds a session.
+
+### What it shows, and what it does not
+
+- **It is a development run** of ten requests, 10 trials each. It shows that sessions given tool
+  schema version 9 and the skills of decision 203, on the fixed bases and with the six `or`s, meet
+  every target on the ten requests the regrade found an error in, at the ceiling of every measure
+  checked in code. It does not show how the other fourteen requests fare under the three new
+  checks with these sessions: no run of the whole list has been made since the release run.
+- **It ran on Claude Code 2.1.341**, which the owner approved; a figure set beside the release
+  run's is of another harness as well as of other tools, skills and bases.
+- **The judge said no to nothing**, and its one `cannot-tell` is about what it is shown, not about
+  the result. Whether it says no where it should still rests on the owner's three hand-graded
+  calibration sheets.
+
+### What was done after it
+
+No fault of pychivalry's own was found, so **no code was changed**. The test that lists every
+committed authoring record with the version of the judge's prompt it was judged with
+(`judge.test.ts`) names this record too, judged with version 2.
 
 ## Re-judging kept results
 

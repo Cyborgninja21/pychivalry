@@ -338,6 +338,8 @@ like any other (decision 110).
   committed too (`records/scored/authoring-expert-run-2.json`). The third preview's release run
   (decision 178) finished on 2026-11-26: 240 trials of all 24 requests, kept the same way, its
   record committed as `records/scored/authoring.json` (the second run's kept as
-  `authoring-run-2.json`). None of their results is committed: the drafts, the third calibration
+  `authoring-run-2.json`). The development run of the ten requests the regrade found an error in
+  (decisions 227 and 234) finished on 2026-12-11: 100 trials, kept the same way, its record
+  committed as `records/scored/authoring-gold-run-1.json`. None of their results is committed: the drafts, the third calibration
   sheet and the judge's labelled case are hand-made (the case holds the logic the first run's five
   `trigger-loyal-realm` results wrote, written by hand).

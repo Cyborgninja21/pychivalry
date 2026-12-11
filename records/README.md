@@ -23,7 +23,7 @@ enforces and this page is fixed.
 | `scored/agent-use.json` | `task scored:agent-use`, a scored test run in test sessions of the developer's own Claude Code ([below](#scored-records)) |
 | `scored/authoring.json` | `task scored:authoring`, the scored authoring test, in test sessions of the developer's own Claude Code: the latest run of the whole request list, since 2026-11-26 the third preview's release run ([below](#authoring-records-scoredauthoring)) |
 | `scored/authoring-run-<n>.json` | An earlier authoring run's record, kept unchanged when a later run replaced `authoring.json`: `authoring-run-1.json` is the first run's, `authoring-run-2.json` the second's ([below](#authoring-records-scoredauthoring)) |
-| `scored/authoring-<set>-run-<n>.json` | A run of some requests only, filed beside `authoring.json`: `authoring-expert-run-1.json` is the expert requests' first development run, `authoring-expert-run-2.json` their second, the first made on tool schema version 5 ([below](#authoring-records-scoredauthoring)) |
+| `scored/authoring-<set>-run-<n>.json` | A run of some requests only, filed beside `authoring.json`: `authoring-expert-run-1.json` is the expert requests' first development run, `authoring-expert-run-2.json` their second, the first made on tool schema version 5; `authoring-gold-run-1.json` the development run of the ten requests the regrade found an error in, the first made on tool schema version 9 and on Claude Code 2.1.341 (decisions 227 and 234) ([below](#authoring-records-scoredauthoring)) |
 | `scored/<record>-judge-<version>.json` | `task scored:rejudge`: an authoring record's kept results judged again with version `<version>` of the judge's prompt, written beside the record, never over it ([below](#authoring-records-scoredauthoring)) |
 | `scored/<record>-regrade-<n>.json` | `task scored:regrade`: an authoring record's kept results graded again by a later checker (grade one and the expectations), starting no test session, written beside the record, never over it ([below](#authoring-records-scoredauthoring)). `authoring-regrade-1.json` is the release run graded with the three checks proven from the game's log (decision 220) |
 | `scored/calibration.json`, or the file of `scored/` that `SCORED_RECORD` names | `task scored:calibrate`, the judge's calibration against hand grades, in test sessions of the same; one record per sheet graded (`calibration-hand-made.json`, `calibration-run-2.json`) ([below](#calibration-records-scoredcalibration)) |
@@ -408,7 +408,9 @@ reads one with `SCORED_RECORD`. The expert requests' development run (decision 1
 from the record its first part wrote into `authoring.json`, finished on 2026-11-25 and is filed so,
 as `authoring-expert-run-1.json`; `authoring.json` was then the second run's, as committed. Their second
 development run (decision 165), given `SCORED_RECORD`, wrote `authoring-expert-run-2.json` itself
-on 2026-11-26, and it is committed as the run wrote it.
+on 2026-11-26, and it is committed as the run wrote it. The development run of decisions 224 and
+227, the ten requests the regrade found an error in (the set named `gold`), given `SCORED_RECORD`, wrote `authoring-gold-run-1.json` itself on 2026-12-11,
+and it is committed as the run wrote it (decision 234).
 
 **A re-judged record** (`task scored:rejudge`) is an authoring record whose kept results were
 judged again, with no authoring session, by a later version of the judge's prompt: written beside
@@ -439,7 +441,15 @@ in pages, game places that did not say how they are read). `task scored:targets`
 record's sessions were given and that records of different versions are not comparable without
 saying so, and a run refuses to continue a record of another version. The first record of version
 5 is `authoring-expert-run-2.json`, and the second the release run's, `authoring.json` (no record
-was made on version 4).
+was made on version 4). The first of version 9 is `authoring-gold-run-1.json` (no committed record is of
+versions 6 to 8).
+
+**The Claude Code a record's sessions ran on.** Every scored record names it
+(`results.harness.version`). Every record committed
+before `authoring-gold-run-1.json` ran on 2.1.330, the copy VS Code's Claude Code extension had
+installed; that run ran on 2.1.341, the extension having updated itself and 2.1.330 being gone, on
+the owner's word of 2026-12-10 (decision 234). The documents do not compare records of two
+harness versions without saying so.
 
 ### Calibration records (`scored:calibration`)
 

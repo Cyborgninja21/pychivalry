@@ -370,13 +370,16 @@ test("the judge's prompt is versioned: the committed file is the last version, a
     // task scored:rejudge (2026-11-25), with version 2; the expert requests' second development
     // run (2026-11-26, decision 165) and the third preview's release run (2026-11-26, decision
     // 132), the committed authoring.json, with version 2 as they ran; the release run graded
-    // again by task scored:regrade (decision 220), its judge's answers the record's.
+    // again by task scored:regrade (decision 220), its judge's answers the record's; the
+    // development run of the gold and granary requests (2026-12-11, decisions 227 and 234) with
+    // version 2 as it ran.
     const scored = path.join(root, 'records', 'scored');
     const records = readdirSync(scored).filter((f) => f.startsWith('authoring'));
     const judgedWith: Record<string, number> = {
         'authoring-expert-run-1-judge-2.json': 2,
         'authoring-expert-run-1.json': 1,
         'authoring-expert-run-2.json': 2,
+        'authoring-gold-run-1.json': 2,
         'authoring-run-1.json': 1,
         'authoring-regrade-1.json': 2,
         'authoring-run-2.json': 1,
