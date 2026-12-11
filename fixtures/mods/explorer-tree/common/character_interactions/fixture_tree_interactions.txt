@@ -1,0 +1,4 @@
+﻿fixture_tree_interaction = {
+	category = interaction_category_friendly
+	on_accept = { fixture_tree_effect = yes }
+}

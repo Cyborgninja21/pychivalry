@@ -1,0 +1,1 @@
+﻿fixture_tree_trigger = { is_adult = yes }

@@ -1,7 +1,8 @@
 # Presentation data
 
 How the editor shows each kind of record: pychivalry's own data, read by the language server
-only (docs/PLAN.md, item 8.8). It shapes the outline, completion and the inline hints. It never
+only (docs/PLAN.md, item 8.8). It shapes the outline, completion, the inline hints and, since
+build step 12, the CK3 Explorer's categories. It never
 raises, changes or silences a finding: the core does not read these files and no check can be
 given them, which a test holds (`packages/lsp/src/presentation.test.ts`).
 
@@ -37,8 +38,9 @@ A folder file holds, each part optional:
 | `snippets` | Snippets with tab stops |
 | `hints` | Inline hints |
 
-`_all.json` holds `folder: "*"`, `hints` that apply in every folder, and `language`, the
-language localized hints are read in (`l_english`).
+`_all.json` holds `folder: "*"`, `hints` that apply in every folder, `language`, the
+language localized hints are read in (`l_english`), and `explorer`, the CK3 Explorer's
+categories ([below](#the-ck3-explorer)).
 
 ### The outline rule
 
@@ -153,6 +155,27 @@ A text is the copy in force by the override rules; where no rule says which copy
 the copies differ, nothing is shown. Hints are read only for the lines the editor shows, at most
 1,000 at a time, each text cut to 60 characters. The setting `pychivalry.inlayHints.enabled`
 turns them off.
+
+### The CK3 Explorer
+
+`explorer` in `_all.json` lists the CK3 Explorer's categories (docs/PLAN.md, item 12.1), in the
+order the view shows them. Each names a folder, as the spec package writes it, or
+`localization`; the label the view shows; and the icon, a VS Code product icon by its name
+(`symbol-event`, `globe`):
+
+```json
+"explorer": [
+    { "folder": "events", "label": "Events", "icon": "symbol-event" },
+    { "folder": "localization", "label": "Localization", "icon": "globe" }
+]
+```
+
+What a category holds is the index's: every definition the mod's own files make in that folder's
+database, or, for `localization`, every key of each language. A folder whose definitions have a
+prefix the spec package declares (part D2's `namespace` in `events`, by part D4's role
+`id_prefix`) is grouped by that prefix; the rest are listed by name. Nothing here decides what is
+a definition. A test holds each folder to the spec package's folders, and refuses a category
+without its three fields or a folder listed twice (`packages/lsp/src/presentation.test.ts`).
 
 ## Rules for the data
 

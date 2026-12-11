@@ -18,7 +18,9 @@
  *   up to date, as it does its copy of the agent server;
  * - it offers "pychivalry: Remove from Claude Code", which undoes the set-up of a folder;
  * - VS Code's own AI reads the skills from the extension's folder, from the manifest's
- *   `contributes.chatSkills`: nothing to do at run time.
+ *   `contributes.chatSkills`: nothing to do at run time;
+ * - it shows the CK3 Explorer view, the language server's tree of the mod (`explorer.ts`,
+ *   build step 12).
  *
  * The object `activate` returns is the extension's API: the same command line, the same set-up
  * and the language server's own answers, which the editor tests call.
@@ -36,6 +38,7 @@ import {
     SET_UP_CLAUDE_CODE,
     SETTINGS_SECTION,
 } from './ids.js';
+import { ExplorerView } from './explorer.js';
 import { installServer, type InstallResult } from './install.js';
 import { startLanguageServer, type LanguageServer } from './language.js';
 import { GameLog } from './log.js';
@@ -124,6 +127,8 @@ export interface PychivalryApi {
     readonly language: LanguageServer;
     /** The game's log shown against the mod, and its commands (build step 11). */
     readonly gameLog: GameLog;
+    /** The CK3 Explorer view's data (build step 12). */
+    readonly explorer: ExplorerView;
     /** The launcher of the command line, once written; its folder is on the terminal's path. */
     readonly commandLine: Promise<string>;
 }
@@ -329,6 +334,9 @@ export function activate(context: vscode.ExtensionContext): PychivalryApi {
     // The game's log against the mod (build step 11): its own diagnostics, three commands.
     const gameLog = new GameLog(language);
     context.subscriptions.push(gameLog, ...gameLog.register());
+    // The CK3 Explorer tree (build step 12): the language server's answers, a level at a time.
+    const explorer = new ExplorerView(language);
+    context.subscriptions.push(explorer, ...explorer.register());
 
     const agentServer = Promise.resolve().then(() =>
         installServer(
@@ -595,6 +603,7 @@ export function activate(context: vscode.ExtensionContext): PychivalryApi {
         skillsRefreshed,
         language,
         gameLog,
+        explorer,
         commandLine,
     };
 }

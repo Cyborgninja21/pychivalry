@@ -89,8 +89,38 @@
                 "command": "pychivalry.clearGameLog",
                 "title": "Clear the game's log findings",
                 "category": "pychivalry"
+            },
+            {
+                "command": "pychivalry.refreshExplorer",
+                "title": "Refresh the CK3 Explorer",
+                "category": "pychivalry",
+                "icon": "$(refresh)"
             }
         ],
+        "views": {
+            "explorer": [
+                {
+                    "id": "pychivalry.explorer",
+                    "name": "CK3 Explorer",
+                    "when": "pychivalry.explorer.enabled"
+                }
+            ]
+        },
+        "menus": {
+            "view/title": [
+                {
+                    "command": "pychivalry.refreshExplorer",
+                    "when": "view == pychivalry.explorer",
+                    "group": "navigation"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "pychivalry.refreshExplorer",
+                    "when": "pychivalry.explorer.enabled"
+                }
+            ]
+        },
         "chatSkills": [
             {
                 "path": "./dist/bundle/skills/pychivalry-explain-error/SKILL.md"

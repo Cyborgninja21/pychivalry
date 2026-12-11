@@ -7,7 +7,12 @@
  * where every check lives, can receive it.
  */
 
-import type { SchemaField } from '@pychivalry/core';
+import {
+    folderTableFromSpec,
+    localizationDatabase,
+    namespaceDeclarations,
+    type SchemaField,
+} from '@pychivalry/core';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -16,6 +21,7 @@ import {
     defaultPresentationDir,
     expandSnippet,
     loadPresentation,
+    readEveryFolderFile,
     readFolderFile,
     renderTemplate,
     snippetChoices,
@@ -62,6 +68,39 @@ test('every folder of the data is a folder whose records the spec describes', ()
     for (const folder of presentation.folders.keys()) {
         assert.ok(fieldsAt(folder, '') !== null, `${folder}: no record schema in the spec`);
     }
+});
+
+test("the CK3 Explorer's categories: each a folder of the spec's list, or the localization folder", () => {
+    const categories = presentation.every.explorer;
+    assert.equal(categories.length, 8);
+    const folders = folderTableFromSpec(spec.data);
+    for (const c of categories) {
+        assert.ok(
+            c.folder === localizationDatabase(null) || folders.get(c.folder) !== undefined,
+            `${c.folder}: no folder of the spec`,
+        );
+    }
+    // The tree groups by an id prefix only where the spec package gives one: one folder of the
+    // eight, the event namespace in 1.21.0.3.
+    assert.deepEqual(
+        categories.map((c) => c.folder).filter((f) => namespaceDeclarations(spec, f).length > 0),
+        ['events'],
+    );
+    assert.throws(
+        () =>
+            readEveryFolderFile({
+                folder: '*',
+                explorer: [
+                    { folder: 'events', label: 'Events', icon: 'symbol-event' },
+                    { folder: 'events', label: 'Again', icon: 'symbol-event' },
+                ],
+            }),
+        /listed twice/,
+    );
+    assert.throws(
+        () => readEveryFolderFile({ folder: '*', explorer: [{ folder: 'events' }] }),
+        /no folder, label and icon/,
+    );
 });
 
 test('every field an outline rule, a field order or a hint names is a field of the spec', () => {

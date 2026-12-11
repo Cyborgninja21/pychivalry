@@ -1,0 +1,11 @@
+﻿namespace = fixture_other
+
+fixture_other.1 = {
+	type = character_event
+	hidden = yes
+}
+
+fixture_unprefixed = {
+	type = character_event
+	hidden = yes
+}

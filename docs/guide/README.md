@@ -12,7 +12,7 @@ and nothing more.
 | Page | What it covers |
 | --- | --- |
 | [Installing](install.md) | Installing the preview from its `.vsix`, updating and removing it, what you need, and building it from source |
-| [Commands](commands.md) | The commands the extension adds, the skills it gives your AI, the editor features, the command line in VS Code's terminal, and the tasks for building it from source |
+| [Commands](commands.md) | The commands the extension adds, the skills it gives your AI, the editor features and the CK3 Explorer, the command line in VS Code's terminal, and the tasks for building it from source |
 | [Settings](settings.md) | The settings, and how pychivalry finds the game |
 | [Formatting](formatting.md) | The one formatting pychivalry gives every CK3 file: what it is, Format Document and on-type formatting, the `format` command, and the `style/` findings |
 | [The agent server](agent-server.md) | How an AI agent uses pychivalry: starting the server, its tools, what it reads, and an example exchange |
@@ -22,8 +22,9 @@ and nothing more.
 | [Grading results for the judge's calibration](judge-calibration.md) | How the owner grades results by hand on three sheets before the release run, ten hand-made results first, then twelve real ones of the second scored run, then twenty-four hand-made results of the expert requests, and the one command of each that runs the judge over them |
 
 Writing content with AI is built in step 9: the skills ([Commands](commands.md#the-skills));
-how well it does is measured by the scored authoring run, built and not yet run. Coming with the step
-that builds them: the editor's views (step 12).
+how well it does is measured by the scored authoring run, built and not yet run. The editor's views of
+step 12 are built: the CK3 Explorer, the call hierarchy and Expand Selection
+([Commands](commands.md#the-ck3-explorer)).
 
 ## What pychivalry will and will not tell you
 

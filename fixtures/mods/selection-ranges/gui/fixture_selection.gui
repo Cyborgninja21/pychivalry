@@ -1,0 +1,4 @@
+﻿window = {
+	name = "fixture_selection_window"
+	size = { 100 200 }
+}

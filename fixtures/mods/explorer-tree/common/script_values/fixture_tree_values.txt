@@ -1,0 +1,6 @@
+﻿fixture_tree_value = 5
+
+fixture_tree_scaled_value = {
+	value = 2
+	multiply = 3
+}

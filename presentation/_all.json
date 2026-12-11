@@ -2,5 +2,27 @@
     "$schema": "./presentation.schema.json",
     "folder": "*",
     "language": "l_english",
-    "hints": [{ "kind": "scope" }]
+    "hints": [{ "kind": "scope" }],
+    "explorer": [
+        { "folder": "events", "label": "Events", "icon": "symbol-event" },
+        { "folder": "common/decisions", "label": "Decisions", "icon": "checklist" },
+        {
+            "folder": "common/character_interactions",
+            "label": "Character interactions",
+            "icon": "person"
+        },
+        {
+            "folder": "common/scripted_effects",
+            "label": "Scripted effects",
+            "icon": "symbol-method"
+        },
+        {
+            "folder": "common/scripted_triggers",
+            "label": "Scripted triggers",
+            "icon": "symbol-boolean"
+        },
+        { "folder": "common/script_values", "label": "Script values", "icon": "symbol-number" },
+        { "folder": "common/on_action", "label": "On-actions", "icon": "zap" },
+        { "folder": "localization", "label": "Localization", "icon": "globe" }
+    ]
 }

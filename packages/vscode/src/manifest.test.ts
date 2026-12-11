@@ -1,15 +1,18 @@
 /**
  * The extension's manifest, `package.json`, held to the code, to the language server and to the
  * spec package: the ids the code registers, the activation, the VS Code floor (item 7.2), the
- * file patterns of the two languages, which are the spec's own folders, and the settings, which
- * are the language server's own (items 7.4 and 7.6). The skills it contributes to VS Code
- * (`contributes.chatSkills`, item 9.1) are held to the skills folder by `skill-files.test.ts`.
+ * file patterns of the two languages, which are the spec's own folders, the CK3 Explorer view
+ * (item 12.1), and the settings, which are the language server's own (items 7.4 and 7.6). The
+ * skills it contributes to VS Code (`contributes.chatSkills`, item 9.1) are held to the skills
+ * folder by `skill-files.test.ts`.
  */
 
 import { openSpec } from '@pychivalry/core';
 import {
     BACKGROUND_DONE as LSP_BACKGROUND_DONE,
     DEFAULT_SETTINGS,
+    EXPLORER_CHANGED as LSP_EXPLORER_CHANGED,
+    EXPLORER_REQUEST as LSP_EXPLORER_REQUEST,
     FINDINGS_REQUEST as LSP_FINDINGS_REQUEST,
     LOG_FOLDERS_REQUEST as LSP_LOG_FOLDERS_REQUEST,
     LOG_REQUEST as LSP_LOG_REQUEST,
@@ -25,6 +28,10 @@ import { fileURLToPath } from 'node:url';
 import {
     BACKGROUND_DONE,
     CLEAR_GAME_LOG,
+    EXPLORER_CHANGED,
+    EXPLORER_CONTEXT,
+    EXPLORER_REQUEST,
+    EXPLORER_VIEW,
     EXTENSION_ID,
     FINDINGS_REQUEST,
     GAME_PATH_SETTING,
@@ -32,6 +39,7 @@ import {
     LOG_FOLDERS_REQUEST,
     LOG_REQUEST,
     PROVIDER_ID,
+    REFRESH_EXPLORER,
     REMOVE_FROM_CLAUDE_CODE,
     SET_UP_CLAUDE_CODE,
     SETTINGS_SECTION,
@@ -54,7 +62,9 @@ interface Manifest {
     devDependencies: Record<string, string>;
     contributes: {
         languages: { id: string; filenamePatterns: string[] }[];
-        commands: { command: string; title: string; category: string }[];
+        commands: { command: string; title: string; category: string; icon?: string }[];
+        views: Record<string, { id: string; name: string; when?: string }[]>;
+        menus: Record<string, { command: string; when?: string; group?: string }[]>;
         mcpServerDefinitionProviders: { id: string; label: string }[];
         configuration: {
             title: string;
@@ -121,7 +131,25 @@ test('the agent-server provider and the commands are the ones the code registers
             title: "Clear the game's log findings",
             category: 'pychivalry',
         },
+        {
+            command: REFRESH_EXPLORER,
+            title: 'Refresh the CK3 Explorer',
+            category: 'pychivalry',
+            icon: '$(refresh)',
+        },
     ]);
+});
+
+test('the CK3 Explorer is a view in the Explorer side bar, shown once the extension has started it', () => {
+    assert.deepEqual(manifest.contributes.views, {
+        explorer: [{ id: EXPLORER_VIEW, name: 'CK3 Explorer', when: EXPLORER_CONTEXT }],
+    });
+    assert.deepEqual(manifest.contributes.menus, {
+        'view/title': [
+            { command: REFRESH_EXPLORER, when: `view == ${EXPLORER_VIEW}`, group: 'navigation' },
+        ],
+        commandPalette: [{ command: REFRESH_EXPLORER, when: EXPLORER_CONTEXT }],
+    });
 });
 
 test('it activates on a CK3 script, a localization file, a GUI file, or a folder holding a mod descriptor', () => {
@@ -200,4 +228,6 @@ test("the language server's own requests are the ones the extension sends and li
     assert.equal(SHARING_REQUEST, LSP_SHARING_REQUEST);
     assert.equal(LOG_REQUEST, LSP_LOG_REQUEST);
     assert.equal(LOG_FOLDERS_REQUEST, LSP_LOG_FOLDERS_REQUEST);
+    assert.equal(EXPLORER_REQUEST, LSP_EXPLORER_REQUEST);
+    assert.equal(EXPLORER_CHANGED, LSP_EXPLORER_CHANGED);
 });

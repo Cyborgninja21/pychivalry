@@ -47,6 +47,30 @@
                 "hints": {
                     "type": "array",
                     "items": { "$ref": "#/$defs/hint" }
+                },
+                "explorer": {
+                    "description": "The CK3 Explorer tree's categories, in the order the tree shows them: each lists the mod's definitions of one game folder's database, or, for the localization folder, the mod's localization keys by language and file.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "$ref": "#/$defs/explorerCategory" }
+                }
+            }
+        },
+        "explorerCategory": {
+            "type": "object",
+            "required": ["folder", "label", "icon"],
+            "additionalProperties": false,
+            "properties": {
+                "folder": {
+                    "description": "The game folder whose database the category lists, as the spec package writes it, or the localization folder.",
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$"
+                },
+                "label": { "type": "string", "minLength": 1 },
+                "icon": {
+                    "description": "The category's icon: the id of a VS Code product icon (a codicon), without $( ).",
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                 }
             }
         },

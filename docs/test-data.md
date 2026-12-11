@@ -61,7 +61,13 @@ same-answers test covers a GUI file's findings, its formatting left alone and it
 For its graphics check and its call graph, step 10 also added `graphics-missing-file-bad` and
 `-good`, over the game stub `graphics` (a texture in `game/`, one in a DLC pack, one in
 `jomini/`): `graphics/missing-file`; and `call-graph`: a mod with a known call graph, every kind
-of link, its `expected.json` the graph.
+of link, its `expected.json` the graph. Step 12's editor views added two mods read alone: `explorer-tree`,
+a definition in every category of the CK3 Explorer and the cases that shape the tree, its
+`expected.json` the whole tree; and `selection-ranges`, a script, a localization and a GUI
+file, its `expected.json` the whole chain of ranges at each place it names. The call hierarchy
+is held to `call-graph`'s `expected.json`, and the CK3 Explorer, the call hierarchy and the
+selection ranges are tried in the editor on the copy of the planted-defect mod; the tree is held
+to the index on the five test mods `G` too, where `CK3_GAME_PATH` and `CK3_CORPUS` are set.
 
 Build step 3 added the index's fixtures. The first game stub,
 [`fixtures/game/override-rules`](../fixtures/game/README.md), is an install with the three folders

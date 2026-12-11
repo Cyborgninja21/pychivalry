@@ -1,0 +1,3 @@
+﻿fixture_tree_on_action = {
+	events = { fixture_tree.1 }
+}
