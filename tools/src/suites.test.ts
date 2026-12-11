@@ -5,7 +5,13 @@ import { corpusRow, renderCorpusManifest } from './corpus.js';
 import { checkRecord, compileRecordSchema, type Expected } from './records-check.js';
 import { committedRules } from './rules-table.js';
 import { checkSpec } from './spec.js';
-import { gameSuiteRecord, GAME_SUITES, specGameNote, type SuiteOptions } from './suites.js';
+import {
+    gameSuiteRecord,
+    GAME_SUITES,
+    specBuildCheckNote,
+    specGameNote,
+    type SuiteOptions,
+} from './suites.js';
 import { fixtureGame, fixtureMod, tempDir, writeTree } from './testing.js';
 import { CommandError, repoRoot, sha256 } from './util.js';
 
@@ -116,6 +122,16 @@ test('a corpus suite on a corpus that is not the pinned one fails its pass condi
             err instanceof CommandError &&
             err.exitCode === 1 &&
             /not the pinned one/.test(err.message),
+    );
+});
+
+test('the check and mods records say when the spec is for another build than the game', () => {
+    assert.deepEqual(specBuildCheckNote('1.21.0.3', '1.21.0.3'), []);
+    const notes = specBuildCheckNote('1.21.0.3', '1.21.1.1');
+    assert.equal(notes.length, 1);
+    assert.match(
+        notes[0] ?? '',
+        /^The spec is for game 1\.21\.0\.3 and the game is 1\.21\.1\.1: .* spec-package-fault, with the request for a spec of 1\.21\.1\.1 in docs\/decisions\.md\.$/,
     );
 });
 

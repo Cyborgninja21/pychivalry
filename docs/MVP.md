@@ -74,8 +74,16 @@ kept results graded again by them with no test session (decision 220); an
 entry no catalogue message matches is tied by the place it writes (tool schema version 9); a
 capture keeps the game's crash reports and says how far loading got; and three more launches may
 be made on the analysis machine, a ninth capture of the planted mod without its flooding defect
-and the in-game load of one authored result. Neither is made yet. What waits on the owner or on
-the spec work is in [decisions.md](decisions.md). Nothing else in this document is built yet.
+and the in-game load of one authored result. **Both were made on 2026-12-11, on game 1.21.1.1**
+(Steam moved the game there on 2026-12-10), and are committed: the ninth capture reached the main
+menu and reported 33 of its 39 planted defects at load (decision 225), and the in-game load's
+grade held on its one result (decision 226), so step 11's "Done when" 1 to 3 hold. On his word of
+2026-12-10 (decisions 221 to 224) the bases `banquet` and `granary` stay as they are; the base
+game's and the five mods' records are made again on 1.21.1.1, with the 1.21.0.3 spec, the
+findings that rest on what 1.21.1.1 adds classified as spec-package faults; one more capture may be
+made, of a negative `add_gold` in a scripted effect's body; and a development authoring run of 200
+test sessions is approved, not started. What waits on the owner or on the spec work is in
+[decisions.md](decisions.md). Nothing else in this document is built yet.
 
 The build plan, step by step, is in [PLAN.md](PLAN.md).
 
@@ -497,7 +505,12 @@ scored runs in [AI tests](#ai-tests), and by hand in VS Code's AI
   The rebuild reports 806 errors and 151 warnings on the same game, each classified in
   `tools/data/check-classifications.json`: 13 errors and every warning are defects of the
   game's files, 793 errors are faults of the spec package (791 in two files that are not
-  script), none is a pychivalry fault ([records/game/check.json](../records/game/check.json)).
+  script), none is a pychivalry fault. On the format 9 package (decision 147) it reports 13 errors
+  and 174 warnings on 1.21.0.3, every one a defect of the game's files. **On game 1.21.1.1**
+  (decision 222), with the same 1.21.0.3 package: 167 errors and 184 warnings, 182 of them the
+  same game defects (five 1.21.1.1 corrected), and 154 errors and 15 warnings faults of the spec
+  package, each resting on a name, field or link 1.21.1.1 adds or changes, which a package for
+  1.21.1.1 would hold ([records/game/check.json](../records/game/check.json)).
 
 ## Speed
 
@@ -798,7 +811,11 @@ The MVP is done when all of these hold, each proved by a suite in the repository
    a request ([AI tests](#ai-tests)); the third measure, the in-game load, waits for build step
    11 (not yet met). *2026-11-26:* the release run meets every target on the first two measures,
    every request of the list 10 times (decision 179), its judge not yet calibrated against hand
-   grading; the third measure still waits for build step 11 (not yet met).
+   grading; the third measure still waits for build step 11 (not yet met). *2026-12-10:*
+   graded again with step 11's three checks, the release run no longer meets the first measure
+   (no error 140 of 240, decision 220). *2026-12-11:* the third measure has run once, on one
+   result, and held (decision 226); where it goes in the authoring record is asked of the owner
+   (not yet met).
 7. **Speed.** Within tolerance of the 2.3.0 medians recorded in build step 1.
    *2026-11-23, after build step 7:* the editor reaches its first full result faster than 2.3.0
    on all five mods; the language server's peak memory is higher on four ([Speed](#speed)).
@@ -881,7 +898,9 @@ executable analysis needs the analysis machine; the parts that only read game fi
     them. Then the in-game load is added as the authoring run's third measure. *Since decision
     194 the matcher came first, built on the catalogue without a launch; the captures were made
     on 2026-11-28 (decision 200), and the matcher was corrected to read them (decision 207). The
-    in-game load is on the owner's word (decision 212), on one authored result, not yet run.*
+    ninth capture and the in-game load of one authored result were made on 2026-12-11, on game
+    1.21.1.1 (decisions 225 and 226): its grade held. How it enters the authoring run's record
+    is asked of the owner.*
 12. Editor views: the CK3 Explorer tree, call hierarchy and selection ranges.
 13. Benchmarks enforced, `legacy/` removed, release 1.0.0 of `pychivalry`.
 
@@ -893,7 +912,7 @@ executable analysis needs the analysis machine; the parts that only read game fi
 | VS Code changes its AI interfaces again | It deprecated chat participants three days before this document was checked. The registration of the agent server could change next. | The AI surface is one standard agent server and plain-text skills; only `packages/vscode` touches VS Code's AI interfaces. |
 | Skills or the server do not load the same way in both AI harnesses | Two sets of setup instead of one. | Build step 7 proves both with the server alone, before any skill is written. |
 | The analysis machine | It hibernates after 30 idle minutes, has powered itself off mid-run, and the game needs an unlocked desktop session there. | It is needed only for spec derivation and in-game loads; a keep-awake task runs for the length of a run. |
-| The in-game load proves less than hoped | A defect in content that never runs may not be logged at load. | The measure is named for what it proves; build step 11 tests which planted defects the game reports. |
+| The in-game load proves less than hoped | A defect in content that never runs may not be logged at load. | The measure is named for what it proves; build step 11 tests which planted defects the game reports. *At the end of its load the game reported 33 of the 39 planted defects of the ninth capture (decision 225): not layout, encoding, a missing picture or two syntax forms, which the checker alone catches.* |
 | The error-log format is not what 2.3.0 assumed | The log matcher is built on a wrong format. | Real logs are captured before the matcher is written. *Since decision 194 the matcher was built first, on the catalogue's messages alone, assuming no line prefix; on the first captures it matched none of the base game's entries, which span lines, and it was corrected to read the format they show (decision 207).* |
 | The scope is a full product, not a small first version | Nothing ships for a long time. | Preview builds at steps 7, 8 and 9. |
 | Model output is not repeatable | A scored run passes one day and fails the next. | Rates over several trials, targets set from real numbers. |
@@ -907,7 +926,7 @@ Each is settled by evidence inside the build, not by a choice.
 | # | Question | Settled when |
 | --- | --- | --- |
 | 1 | The game's override rules: load order, replaced paths, DLC precedence. Neither 2.3.0 nor its documents state them. | Largely answered: the spec package's part D1 (format 7, 2026-11-22) is the table, read out of the Windows executable (and the Linux one's localization reader); [overrides.md](overrides.md) says which row decides each rule. Still open: character history defined twice (a partial row), the depth of 12 folders, the folders with no row, and what holds only by rows the package marks partial or open. The in-game experiments written in overrides.md stay as a cross-check and are not run for now. |
-| 2 | Whether the game reports, at load, a defect in content that never runs. | Answered by build step 11's planted-defect capture (decision 209; [game-log.md](game-log.md#which-planted-defects-the-game-reports-at-load)): **yes, for many**. Of the 37 planted defects, 18 were reported while the game loaded, none of the content running: unknown triggers, effects and links, wrong scopes, reader-level syntax errors, a missing localization key, a shown non-character event, the `triggered_desc` field. 15 were not, though the game read their files (a duplicate event id, an unknown modifier, an unknown event in a trigger, an inverted range, five syntax forms, a bare value, a missing picture, layout and encoding), and 4 are not shown, the load having stopped first. Still open: whether those 19 are reported at the end of the load or when the content runs, which the ninth capture is to show, on the owner's word (decision 211), not yet made. |
+| 2 | Whether the game reports, at load, a defect in content that never runs. | Answered by build step 11's planted-defect capture (decision 209; [game-log.md](game-log.md#which-planted-defects-the-game-reports-at-load)): **yes, for many**. Of the 37 planted defects, 18 were reported while the game loaded, none of the content running: unknown triggers, effects and links, wrong scopes, reader-level syntax errors, a missing localization key, a shown non-character event, the `triggered_desc` field. 15 were not, though the game read their files (a duplicate event id, an unknown modifier, an unknown event in a trigger, an inverted range, five syntax forms, a bare value, a missing picture, layout and encoding), and 4 are not shown, the load having stopped first. **The ninth capture**, the planted mod without its flooding defect, made on game 1.21.1.1 (decision 225; [game-log.md](game-log.md#the-ninth-capture-the-planted-mod-unflooded)), reached the main menu: **33 of its 39 planted defects reported at load**, all four the first never reached and 9 of the 15 it read without reporting among them, and the three planted since. Not reported at load, the load read whole: layout (2), encoding, a missing picture, a `?=` after a value, a bare value in a record. Still open: which of those six the game reports when the content runs, which no capture shows. |
 | 3 | The real format of the error log, when it is cleared, and what debug mode adds. | Answered by build step 11's captures (decision 209; [game-log.md](game-log.md#what-the-captures-show)): every entry starts with `[<time>][<level>][<source file>:<line>]: `, continues on the lines after it, which have none, and ends with a Windows line break; every log is written anew at each start; debug mode adds nothing to `error.log` at load. |
 | 8 | Whether the game's command-line option for running a console command produces the documentation dumps unattended. | Step 0, on the analysis machine. |
 | 9 | Whether ck3-tiger and the CWTools rule files hold rules worth taking, and under what licences. | Build step 4, when the check inventory is written. |

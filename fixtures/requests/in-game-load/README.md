@@ -40,3 +40,17 @@ descriptor names the base mod, `Fixture: authoring request (empty mod)`, in both
 grade counts the files the session added or changed, and `descriptor.mod` is not one of them.
 `tools/src/game-log/in-game-load-fixture.test.ts` holds every file to `provenance.json`, the base
 to the hash the record gives the run's `empty`, and the trial to its record.
+
+## The result of the load
+
+**Run on 2026-12-11** on the analysis machine, on game 1.21.1.1 with `-debug_mode`, at pychivalry
+commit `1824be3` (decision 226): two launches, the base mod alone and then the result, both ending
+on quiet logs at the main menu with no crash report. **The grade held**: no line of either
+`error.log` names one of the result's four files, the result's launch loaded, and the game's event
+manager read `events/authoring_envoy_events.txt` (line 2915 of the result's `debug.log`). The one
+entry the result adds, `Event authoring_envoy.0001 is orphaned`, names the event and no file:
+nothing in the result or the base game fires it, which the request left to the mod's author. The
+result came home by a fetch-only run of the analysis machine's harness, with no launch more. The two
+captures and `grade.json` are in
+[fixtures/logs/captured/in-game-load-event-envoy-chain-1/](../../logs/README.md#the-captured-logs);
+`in-game-load-fixture.test.ts` computes the grade again from them and from this folder.

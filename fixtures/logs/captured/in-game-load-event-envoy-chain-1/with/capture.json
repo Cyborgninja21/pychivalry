@@ -1,0 +1,221 @@
+{
+    "capture_format": 4,
+    "owners_word": {
+        "decision": 212,
+        "command": "scored:in-game-load"
+    },
+    "started": "2026-12-11T01:35:30.412Z",
+    "game": {
+        "build": "1.21.1.1",
+        "executable_sha256": "15c966f3133490915d540c141a7bbb1f3ec08d67e8ba55ae922c86ec8347a48a"
+    },
+    "options": [
+        "-debug_mode"
+    ],
+    "mods": [
+        {
+            "name": "Fixture: authoring request (empty mod)",
+            "descriptor": "mod/pychivalry_capture_0.mod"
+        }
+    ],
+    "ended": "quiet",
+    "seconds": 63,
+    "exit_code": null,
+    "logs": [
+        {
+            "name": "code_revisions.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "custom_automated_stats.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "database_conflicts.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "debug.log",
+            "bytes": 520029,
+            "sha256": "6ab9deafa0e2c5cb60991c674eac92739bd88662e100ed6259f99767af283f33",
+            "lines": 4502,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 23,
+                "<mod 0>": 1
+            }
+        },
+        {
+            "name": "dedicated_server.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "error.log",
+            "bytes": 28780,
+            "sha256": "b94d171c1e6c69edda1dd15cf407046a985a3eb4592905ff49914c6d76fa5606",
+            "lines": 267,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "game.log",
+            "bytes": 32311,
+            "sha256": "2ec272de1cecb14302513e446261d30980f26182bae27cd7ba8fa23b235cdf07",
+            "lines": 282,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "gui_warnings.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "memory.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "message.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "multiplayer.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "pdxsdk.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "profile.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "setup.log",
+            "bytes": 36864,
+            "sha256": "6224b47d7588a60d208d636b0a0a780c6a5ac09f472b3e87284b644f58e0a68a",
+            "lines": 513,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "system.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        },
+        {
+            "name": "text.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 0,
+            "replaced": {
+                "<user dir>": 0,
+                "<game dir>": 0,
+                "<mod 0>": 0
+            }
+        }
+    ],
+    "crashes": [],
+    "reached": {
+        "log": "debug.log",
+        "last_entry": {
+            "line": 4502,
+            "text": "[20:36:03][I][frontendmainview.cpp:483]: Held the main menu 46 ms for the characters, gave up: false"
+        },
+        "last_loaded": {
+            "line": 3358,
+            "text": "[20:35:40][D][jomini_eventmanager.cpp:621]: Loaded [11] events from 'events/story_cycles/story_cycle_conqueror_events.txt' "
+        }
+    },
+    "dlc_load": {
+        "restored": true,
+        "identical": true,
+        "time_identical": true,
+        "sha256": "2ac747c37930f9dedf481cbfc1b3c9316711b4b9f3417a981311bcf251d385d5"
+    },
+    "descriptors_removed": true
+}

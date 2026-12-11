@@ -4,13 +4,18 @@ How pychivalry reads the game's own error log and ties its messages to a mod's f
 step 11 of [PLAN.md](PLAN.md)), and what the game's real logs show: the eight captures of item
 11.1, made on the analysis machine on 2026-11-28 on the owner's word (decision 200) and committed
 as fixtures after the check of each file for names and paths (decision 202;
-[fixtures/logs/](../fixtures/logs/README.md)).
+[fixtures/logs/](../fixtures/logs/README.md)); and a ninth capture, the planted mod without its
+flooding defect, made on 2026-12-11 on the owner's word (decision 211) and committed the same way
+(decision 225).
 
 **Every claim about the log below names a line of a committed capture**, written
 `<capture>/logs/<log>:<line>`, inside `fixtures/logs/captured/`. A log larger than 64 KiB is
 committed gzipped (`<log>.gz`, read with `gzip -dc`); its line numbers are those of the log as the
 capture kept it. One build of the game was captured, 1.21.0.3, on one Windows machine, each
 capture once: what holds for every capture is written so; what one capture showed says which.
+**The ninth capture and the in-game load were made on game 1.21.1.1**, the build Steam had moved
+the analysis machine to by then (decision 222): their figures are that build's, and are not
+compared line for line with the eight's.
 
 ## The captures
 
@@ -29,9 +34,17 @@ Each record (`capture.json`) names decision 200, the build and the executable's 
 capture kept the same 16 logs, ten of them empty in all eight. The waits are the capture's
 own (30 s of quiet logs, 480 s at most); "what the game reached" is read from the last lines of its
 `debug.log`, which a capture records itself since decision 216 (`reached`: the last entry and the
-last `Loaded ...` entry, held on these eight by `tools/src/game-log/capture.test.ts`). A ninth
-capture, the planted-defect mod without its flooding defect, is on the owner's word and not yet
-made (decision 211, [game-log-capture.md](game-log-capture.md#the-captures-of-item-111)).
+last `Loaded ...` entry, held on these eight by `tools/src/game-log/capture.test.ts`).
+
+**The ninth capture**, on game 1.21.1.1 (decision 211, 2026-12-11;
+[game-log-capture.md](game-log-capture.md#the-captures-of-item-111)):
+
+| Capture | Options | Mods | How the wait ended | `error.log` | What the game reached |
+| --- | --- | --- | --- | --- | --- |
+| `planted-defects-unflooded` | `-debug_mode` | the planted mod without its flooding defect, `fixtures/defects/mod-unflooded/` | Quiet logs, 102 s | 340 lines, 64 entries | The main menu (`debug.log:4575`) |
+
+What it shows is [below](#the-ninth-capture-the-planted-mod-unflooded). The in-game load's two
+launches (decision 212), on the same build, are [at the end](#the-captures-and-the-in-game-load).
 
 ## What the captures show
 
@@ -185,9 +198,10 @@ The list that was here before any capture, item by item:
 7. **Which message the game writes for which defect, and which it reports at load**: answered for
    the planted-defect mod as far as its load went (below). Still open: the four defects whose files
    the game had not read when its logs stopped, and whether the fifteen it read without reporting
-   are reported when its database's load ends; a capture of the planted mod without its
-   `triggered_desc` defect will show both: the owner gave his word for it (decision 211,
-   `fixtures/defects/mod-unflooded/`), and it is not yet made.
+   are reported when its database's load ends. **Answered by the ninth capture** (decision 211,
+   made on game 1.21.1.1): with the flooding defect taken out the load reached the main menu, and
+   33 of the 39 planted defects it holds are reported
+   ([below](#the-ninth-capture-the-planted-mod-unflooded)).
 8. **The log's encoding**: settled for these logs. ASCII.
 9. **Once or each time, and in what order**: settled. Each time; time order within a log, thread
    order within a second.
@@ -309,7 +323,8 @@ the base game prove (decision 219; [checks.md](checks.md#checks-proven-from-the-
 `fields/missing-event-theme` for shown character events, `fields/negative-amount` for `add_gold`
 and `fields/value-where-block-expected` for `change_fervor`. Each is planted once again in the mod
 since, as this capture showed the game reporting it, in the unflooded copy too: the ninth
-capture, not yet made, loads them with the rest.
+capture loaded them with the rest, and reported each
+([below](#the-ninth-capture-the-planted-mod-unflooded)).
 
 So **the game does report, at load, defects in content that never runs**: 18 of the 37, among them
 every kind of unknown name, wrong scope and bad syntax the capture reached, and the planted mod's
@@ -318,7 +333,134 @@ an unknown modifier, an unknown event in a trigger, an inverted range, five synt
 checker raises (`limit { }` with no `=`, a block with no key, an operator with no key, a value
 missing, `?=` after a value), a bare value in a record, a missing picture, and anything of layout or
 encoding. Which of those it reports when the content runs, or at the end of its load, no capture
-shows. What pychivalry's in-game load can prove is named for that ([game-log-capture.md](game-log-capture.md#the-in-game-load)).
+shows from this capture; the ninth, which reached the main menu, shows the end of the load
+([below](#the-ninth-capture-the-planted-mod-unflooded)). What pychivalry's in-game load can prove
+is named for that ([game-log-capture.md](game-log-capture.md#the-in-game-load)).
+
+## The ninth capture: the planted mod unflooded
+
+The capture of decision 211, made on the analysis machine on 2026-12-11 and committed after the
+same check as the eight (decision 225): `planted-defects-unflooded`, the planted mod with only its
+flooding `triggered_desc` defect taken out (`fixtures/defects/mod-unflooded/`), at pychivalry
+commit `1824be3`, `-debug_mode`, **on game 1.21.1.1** (its record's `game.build`; the eight were
+made on 1.21.0.3). The mod has not changed since that commit, so **the files and lines below are
+the committed copy's**. Its logs went quiet after 102 s **at the main menu**
+(`planted-defects-unflooded/logs/debug.log.gz:4575`, "Held the main menu"), with no crash report
+and the mod list put back as it was: the load the first planted capture never finished. Its
+`error.log` holds 340 lines, 64 entries; every line number below is of it.
+
+The mod plants 40 defects now: the 37 of the first capture and the three of decision 219
+(`fields/missing-event-theme`, `fields/negative-amount`, `fields/value-where-block-expected`). The
+unflooded copy holds 39 of them. **The game reported 33 of the 39 at load**, where the first
+capture reported 18 of 37 before its logs stopped in the events folder. `captured.test.ts` holds
+each of the 33 to its message, and the matcher ties each to the defect's file and line but one,
+which the game names by its event alone:
+
+| Defect | Where | The game's message | Line of `error.log` |
+| --- | --- | --- | --- |
+| `definitions/clash` | `events/harvest_events.txt:56`, `events/harvest_court_events.txt:36` | `Duplicated event ID harvest.0002 with the same override priority 0 found`, with both places | `:36` to `:38` |
+| `references/unknown-key` | `common/on_action/harvest_on_actions.txt:6` | `OnAction harvest_festival_pulse is trying to add unknown random event with ID [harvest.0012] at: file: ... line: 6` | `:40` |
+| `references/unknown-key` | `common/decisions/harvest_decisions.txt:23` | `'harvest_markt.0001' does not have a valid namespace`: the event the decision triggers, named with no place, so **not tied** to the line | `:332` |
+| `structure/event-undeclared-namespace` | `events/harvest_events.txt:115` | `Namespace 'harvst' used in event 'harvst.0004' ... is not defined in this file`, and `'harvst.0004' does not have a valid namespace` | `:22`, `:23`, `:41` |
+| `localization/missing-key` | `events/harvest_court_events.txt:51` | `Unrecognized loc key harvest.0013.desc. file: ... line: 51 (harvest.0013)` | `:28` |
+| `localization/unbalanced-brackets` | `localization/english/harvest_l_english.yml:3` | ``Loc key `harvest.0001.desc`: Unexpected extra `[` at position 51`` | `:1` |
+| `names/modifier-outside-use-area` | `common/culture/traditions/harvest_traditions.txt:18` | `Modifier type 'monthly_piety' cannot be used in a 'county' modifier: 0.1, near line: 18` | `:13` |
+| `names/unknown-modifier` | `common/culture/traditions/harvest_traditions.txt:12` | `Unknown modifier type 'monthly_prestige_gain_multi' at file: ... line: 12` | `:330` |
+| `names/unknown-effect` | `events/harvest_events.txt:39` | `Unknown effect: harvest_give_alms_effect, near line: 39` | `:17` |
+| `names/unknown-effect` | `events/harvest_events.txt:45` | `Unknown effect: add_piety_experiance, near line: 45` | `:18` |
+| `names/unknown-effect` | `common/scripted_effects/harvest_cleanup_effects.txt:4` | `Unknown effect: harvest_remove_bounty_effect, near line: 4` | `:315` |
+| `syntax/block-without-key` | `common/scripted_effects/harvest_cleanup_effects.txt:8` | `Missing operator, '=' expected before 'harvest_bounty_modifier': =, near line: 8` | `:316` |
+| `names/unknown-link` | `events/harvest_events.txt:63` | `Failed to find a valid event target link 'primary_spose' at file: ... line: 63`, and `Unknown trigger: root.primary_spose` | `:19`, `:20` |
+| `names/unknown-on-action` | `common/on_action/harvest_on_actions.txt:26` | `No on_action scripted with tag harvest_festival_puls_late cannot link` | `:323` |
+| `names/unknown-trigger` | `events/harvest_events.txt:11` | `Unknown trigger: is_imprisonned, near line: 11` | `:14` |
+| `names/unknown-trigger` | `events/harvest_events.txt:87` | `Unknown trigger: harvest_can_attend, near line: 87` | `:21` |
+| `scope/link-on-wrong-scope` | `common/decisions/harvest_decisions.txt:15` | `Invalid scope types for event target link, link: holder at file: ... line: 15` | `:7` |
+| `scope/wrong-scope-for-effect` | `events/harvest_events.txt:17` | `Inconsistent effect scopes (character vs. landed_title) infile: ... line: 17` | `:15` |
+| `scope/wrong-scope-for-effect` | `events/harvest_faith_events.txt:44` | `Inconsistent effect scopes (character vs. faith) infile: ... line: 44` | `:31` |
+| `scope/wrong-scope-for-trigger` | `common/decisions/harvest_decisions.txt:9` | `Inconsistent trigger scopes (character vs. landed_title) in file: ... line: 9` | `:6` |
+| `structure/event-non-character-shown` | `events/harvest_faith_events.txt:4` | `Error in event 'harvest.0010'. Non-character events must be hidden, or be narrative events` | `:29` |
+| `structure/range-min-above-max` | `common/script_values/harvest_values.txt:5` | `Unexpected operator '' for math entry '100' at file: ... line: 5`: **not for the inversion** (below) | `:42` |
+| `syntax/missing-closing-brace` | `common/scripted_effects/harvest_reward_effects.txt:7` | `Missing closing bracket in ... starting at line 7` | `:4` |
+| `syntax/missing-equals-before-block` | `common/scripted_effects/harvest_effects.txt:4` | `Missing operator, '=' expected before '{': limit, near line: 4` | `:317` |
+| `syntax/missing-operator` | `common/script_values/harvest_values.txt:2` | `No equals following variable name: , near line: 2` | `:2`, `:43` |
+| `syntax/missing-value` | `common/scripted_effects/harvest_effects.txt:16` | `Failed to find a valid event target link '=' at file: ... line: 15` and `Badly read script value = at ... line: 15`: at the line of the `=`, the one before | `:319`, `:321` |
+| `syntax/operator-without-key` | `common/scripted_effects/harvest_effects.txt:13` | `Missing operator, '=' expected before '{': =, near line: 13` | `:318` |
+| `syntax/unexpected-closing-brace` | `common/scripted_triggers/harvest_triggers.txt:19` | `Missing closing bracket in ... starting at line 20`, as in the first capture | `:3` |
+| `fields/missing-required-field` | `common/character_interaction_categories/harvest_categories.txt:9` | `Invalid or undefined index for character interaction category 'interaction_category_harvest_market'` | `:48` |
+| `fields/unknown-field` | `common/decisions/harvest_decisions.txt:5` | `Unexpected token: ai_check_inteval, near line: 5`, and the decision's interval then unset | `:5`, `:10` |
+| `fields/missing-event-theme` | `events/harvest_faith_events.txt:4` | `Theme missing in event 'harvest.0010'` | `:30` |
+| `fields/negative-amount` | `events/harvest_court_events.txt:30` | `Script system error! Error: add_gold effect [ Negative value in: {}. {} ]` | `:24` to `:26` |
+| `fields/value-where-block-expected` | `events/harvest_faith_events.txt:61` | `Script system error! Error: change_fervor effect [ Expected opening bracket ]` | `:32` to `:34` |
+
+Against the first capture: **every one of the four it never reached is reported** (the on-action
+file's two, the faith event's wrong scope at line 44, the missing required field); **nine of the
+fifteen it read without reporting are reported now**, most of them in a pass after the files are
+read (20:31:31 to 20:31:33: the script values, the scripted effects' bodies, the modifiers, the
+clash); and the three of decision 219 are reported, each at its line.
+
+**Not reported, the whole load read: 6 defects**, each in a file the game loaded:
+
+| Defect | Where |
+| --- | --- |
+| `syntax/null-safe-operator-after-value` | `common/scripted_triggers/harvest_triggers.txt:5` |
+| `fields/bare-value-in-record` | `common/decision_group_types/harvest_groups.txt:4` |
+| `graphics/missing-file` | `common/decisions/harvest_decisions.txt:3`: a decision's picture, read when it is shown |
+| `style/not-formatted`, `style/indentation` | `events/harvest_market_events.txt:30`: the game does not judge layout |
+| `style/not-utf8` | `common/modifiers/harvest_modifiers.txt:8`: the byte is in a comment |
+
+**What the game reports that no planted defect accounts for**:
+
+- **Two look-alikes of the manifest are errors to the game.** `bowmen_damage_mult = 0.05`
+  (`common/culture/traditions/harvest_traditions.txt:13`, "a modifier no list names, which a
+  template makes"): `Unknown modifier type 'bowmen_damage_mult'` (`:331`); the base game's
+  `bowmen` is a men-at-arms regiment of `type = archers`, and the template is written with the
+  type (`archers_damage_mult`, in the base game's modifier formats), not the regiment's name.
+  `ruler_feast_gift_effect
+  = yes` (`events/harvest_events.txt:38`, "a scripted effect the base game defines"):
+  `Unknown effect: ruler_feast_gift_effect, near line: 38` (`:16`); only the planted-defects
+  stand-in of the base game (`fixtures/game/planted-defects/`) defines it, and no file of the base
+  game 1.21.1.1 names it. The first capture showed the second too, read then as a follow-on of the
+  unclosed effect before it.
+- **The range-min-above-max defect is reported, but not for its inversion**: the game writes the
+  same message for the range in order at line 8 (`:44`), one of the manifest's look-alikes ("a
+  range of negative numbers, low first: right"). No script value of the base game is written as a
+  bare range; whether the form, or the missing `=` of line 2 before it, draws the message, the
+  capture does not tell.
+- **The traditions' icon** `4 = harvest.dds` (`harvest_traditions.txt:6`, `:29`), a file neither
+  the mod nor the base game holds: `Missing on demand texture
+  'gfx/interface/icons/culture_tradition/4-items/harvest.dds'` and `Failed to load file ... in
+  object tradition_harvest_feasts` (`:326` to `:329`), for both traditions. Not planted, and no
+  check reports it.
+- **The decisions' tooltip and confirm keys**, as in the first capture (`:8`, `:9`, `:11`, `:12`).
+- **The bare `change_fervor` of line 61** draws two more: `change_fervor effect [ No desc field ]`
+  (`:333` to `:335`), and `PostValidate of effect 'change_fervor' returned false` (`:337`). The
+  game wants its `desc` as well as its block.
+- **Three events no content calls**: `Event harvest.0010 is orphaned`, and `harvest.0011`,
+  `harvest.0014` (`:338` to `:340`), written as the load ends. The in-game load's result draws the
+  same message ([below](#the-captures-and-the-in-game-load)).
+- **Follow-ons of planted defects**: the unset AI interval (`:10`); the values file's line 12,
+  whose `@harvest_bonus` line 2 never defined (`:45` to `:47`); `Failed to read 'add_gold' for
+  'add_character_modifier'` in the unclosed reward effect (`:322`); the interaction category with no
+  interactions, and the gap at its index (`:324`, `:325`).
+
+The base game's own two entries (`:49`, `:182`, its game rules read with no file named) are those
+of every capture.
+
+**The matcher on it**, over the real base game 1.21.1.1 and the unflooded mod (`pychivalry log
+... --vanilla <game> --mod fixtures/defects/mod-unflooded --json`, measured on 2026-12-11; a test
+holds the same figures over the planted-defects stand-in, `captured.test.ts`): 340 lines, 3 empty,
+64 entries; **46 matched, 0 ambiguous, 18 unmatched**; 41 matched tied to the mod, none to the base
+game only, 5 matched with no place (the two game-rules entries, `Cannot read [=] as a script value`
+and the two missing textures, whose path names no file the index holds); of the 18 unmatched, 9
+tied to the mod by the place they write, 9 with none (among them the namespace, orphan and
+interaction-category messages, which name an event or a category and no file).
+
+So **the game, at the end of its load, reports almost everything the checker plants that is not
+layout or encoding**: 33 of 39, every unknown name, wrong scope, syntax fault, duplicate and missing
+field, and each of the three checks of decision 219. It does not report a `?=` after a value, a
+bare value in a record or a missing picture, at load. What the checker plants that the game takes
+(two look-alikes) and what the game reports that the checker does not (the icon, the `desc` of
+`change_fervor`, the orphaned events) are questions for the owner (docs/decisions.md, Asked).
 
 ## Why rice's game ended
 
@@ -435,7 +577,8 @@ entries tied to nothing):
 | `corpus-rice` | `expected_more_data_in_the_texture_mipmaps_than_was_actually` | `:34` | A texture's path written without its extension, which names no file |
 
 12 + 24 + 9 + 5 + 2 + 2 + 1 = 55; with the 100,502 tied and the 2,853 listed as unmatched, the
-103,410 entries of the eight.
+103,410 entries of the eight. The ninth capture, made on another build, is measured in
+[its own section](#the-ninth-capture-the-planted-mod-unflooded) and not added to these totals.
 
 Before the captures the matcher matched none of the base game's three entries: it read each line
 alone, and no line of a quoted message of several lines is a message.
@@ -591,11 +734,30 @@ and the language server's test holds the editor's diagnostics to the same report
 
 The procedure, its guard and the check before the logs are committed are in
 [game-log-capture.md](game-log-capture.md). The eight captures of decision 200 were made on
-2026-11-28 and are committed (decision 206); every launch decision 200 covers is used. The owner has
-given his word for a ninth capture of the planted-defect mod without its flooding defect (decision
-211) and for the in-game load of item 11.8 on one authored result (decision 212); neither is made
-yet, and what the analysis machine's harness runs for them is in
-[game-log-capture.md](game-log-capture.md#what-the-harness-runs). The spec work is asked for the source file of the
+2026-11-28 and are committed (decision 206); every launch decision 200 covers is used. **The ninth
+capture** of the planted-defect mod without its flooding defect (decision 211) was made on
+2026-12-11 on game 1.21.1.1 and is committed (decision 225; [above](#the-ninth-capture-the-planted-mod-unflooded)).
+
+**The in-game load of item 11.8** (decision 212), on trial 1 of the expert request
+`event-envoy-chain`, was run on 2026-12-11, **on game 1.21.1.1** with `-debug_mode`: two launches,
+the base mod alone and then the result, both ending on quiet logs at the main menu (74 s and 63 s,
+`without/logs/debug.log.gz:4499`, `with/logs/debug.log.gz:4502`), no crash report. Committed in
+`fixtures/logs/captured/in-game-load-event-envoy-chain-1/` (decision 226): `grade.json`, and
+`without/` and `with/`, each a capture record and its logs. **The grade holds**: the result's four
+files are named by no line of either `error.log`, the launch loaded, and the event manager read the
+events file (`with/logs/debug.log.gz:2915`). The base mod's `error.log` on 1.21.1.1 holds only the
+base game's two game-rules entries; the result's adds one, `Event authoring_envoy.0001 is orphaned`
+(`with/logs/error.log:267`), which names the event and no file, so the grade does not count it: the
+same message the ninth capture writes for the planted mod's three uncalled events. **Its result was
+recovered by a fetch-only run** of the analysis machine's harness, with no launch more: the first
+fetch was cut when the controlling workstation went down, and the files were fetched again and
+checked by size and SHA-256 against the machine's copy. `in-game-load-fixture.test.ts` holds each
+log to its record and computes the grade again from the committed files. "Done when" 3 of step 11
+is met by it.
+
+The scripted-effect capture of decision 223 (`scripted-effect-gold`, the mod
+`fixtures/defects/mod-scripted-gold/`) is on the owner's word and not yet made; what the analysis
+machine's harness runs for it is in [game-log-capture.md](game-log-capture.md#what-the-harness-runs). The spec work is asked for the source file of the
 executable each catalogue message is written from (decision 204): every captured entry names the
 source file and line it was written from in its prefix, so with that data the 17 ambiguous groups
 could be told apart by it.

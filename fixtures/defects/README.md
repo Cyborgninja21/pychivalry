@@ -13,6 +13,9 @@ fixtures/defects/
                    at least once, and 30 lines that look wrong and are not
   mod-unflooded/   the same mod with only its triggered_desc defect taken out, for the ninth
                    capture of build step 11 (never handed to an agent)
+  mod-scripted-gold/
+                   a mod of three files whose only fault is a negative add_gold in a scripted
+                   effect's body, for one capture of build step 11 (never handed to an agent)
   reference/       the same mod with every defect fixed; it passes every grader
   manifest.json    each planted defect: the check code, where the checker reports it, the text
                    of that line, what it is, and the lines a fix may change; and each
@@ -87,7 +90,10 @@ and the load had not finished. The defect's line is left empty and its descripto
 every other defect and look-alike is at the line the manifest gives it, and the copy needs no
 manifest of its own (`tools/src/scored-run/defects.test.ts` holds both, and the checker reporting
 on it exactly the planted defects but that one). It is the mod of the ninth capture, on the
-owner's word (decision 211); it is never handed to an agent. A committed folder, not a step that
+owner's word (decision 211), made on 2026-12-11 on game 1.21.1.1 at a commit this copy has not
+changed since (decision 225; what it showed is
+[docs/game-log.md](../../docs/game-log.md#the-ninth-capture-the-planted-mod-unflooded)); it is
+never handed to an agent. A committed folder, not a step that
 builds it, so that the capture loads exactly what the pinned commit holds, through the same
 `{checkout: <folder>}` the analysis machine's harness already gives a capture.
 
@@ -108,6 +114,19 @@ planted:
   change_fervor = 1 }`, the shape whose bare value the game reported in `harvest.0010` (line 66 of
   the capture's `error.log`); the reference writes the block with its value and `desc`. The two
   `change_fervor` look-alikes stay blocks.
+
+**The scripted-effect mod**, `mod-scripted-gold/` (the owner's word of 2026-12-10, decision 223),
+is not a copy of this mod: three files and a descriptor (`Fixture: negative add_gold in a scripted
+effect`), modelled on the unflooded copy and in pychivalry's format. Its only fault is
+`add_gold = -10` in the body of the scripted effect `fixture_gold_take_effect`
+(`common/scripted_effects/fixture_gold_effects.txt:2`), called in the `immediate` of the hidden
+character event `fixture_gold.0001`, which `on_game_start` runs
+(`common/on_action/fixture_gold_on_actions.txt`). No localization, picture or theme is needed, the
+event being hidden, so nothing else of it writes to the game's log. The checker reports on it that
+one finding, `fields/negative-amount`, and nothing else, over the stub and over the real game
+(`tools/src/scored-run/defects.test.ts`). One capture of it, `scripted-effect-gold`, is to show
+whether the game refuses a negative amount inside a scripted effect's body at load, as it refused
+it in a decision's effect and an event's option; it is never handed to an agent.
 
 ## Why it is this hard
 
