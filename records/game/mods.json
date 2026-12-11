@@ -2,25 +2,25 @@
     "record_format": 1,
     "suite": "game:mods",
     "command": "task game:mods",
-    "made_at": "2026-11-26T22:16:55.675Z",
+    "made_at": "2026-12-11T02:08:27.699Z",
     "tool": {
         "name": "pychivalry",
         "version": "0.0.0",
-        "commit": "66b4382add0175fe5d06be39ef1a67aee7173d00",
+        "commit": "38574593fc801a0c66a56ecc993b5f35b0fd1f27",
         "dirty": false
     },
     "machine": {
         "os": "linux",
         "arch": "x64",
-        "logical_cpus": 10,
+        "logical_cpus": 16,
         "memory_gib": 62,
         "node": "v22.23.4"
     },
     "game": {
-        "build": "1.21.0.3",
-        "manifest_sha256": "83004e2f80b5db245db9ecb9cc88a927fd520875e34ec899f49f2921ebf3c235",
-        "files": 55608,
-        "content_hashed_files": 17388
+        "build": "1.21.1.1",
+        "manifest_sha256": "fbed66bc14243d1286743b12d6dd3c9dc02be7f3157e1cc12f24e36d8eda5e7f",
+        "files": 55674,
+        "content_hashed_files": 17424
     },
     "spec": {
         "version": "1.21.0.3",
@@ -39,18 +39,19 @@
     },
     "notes": [
         "Each corpus mod is checked with the core's one runner, checkWorkspace, as the command line's check runs it: its .txt and .yml files in the folders the committed spec lists, and its .gui files of gui/ (build step 10), over the base game's index. The index is built once into a cache in a temporary folder (base_game_cache), deleted after the run; each mod is checked in a fresh process that loads it from there.",
-        "Every error is listed and classified in tools/data/mods-classifications.json, matched by mod, file, code and line: real-defect (shown from the mod and game 1.21.0.3), spec-package-fault, pychivalry-fault (fails the run) or unclassified (not shown either way: fails the run). Warnings are listed; information and hints are counted by code.",
+        "Every error is listed and classified in tools/data/mods-classifications.json, matched by mod, file, code and line: real-defect (shown from the mod and the game, each reason written on game 1.21.0.3), spec-package-fault, pychivalry-fault (fails the run) or unclassified (not shown either way: fails the run). Warnings are listed; information and hints are counted by code.",
         "baseline_2_3_0 gives release 2.3.0's results on the same mod from records/baseline-2.3.0/results-mods.json, and how many errors the two report at the same file and line.",
         "time_ms.load_base is listing the base game's files and loading its index from the cache; time_ms.check indexing the mod over it and checking it; peak_rss_kib the mod's process's own.",
         "The style/ family (docs/formatting.md) is counted in by_code and by_severity, never listed or classified: it rests on pychivalry's own formatting rules, not on the game. warnings and warning_list are the other warnings.",
-        "The load average over one minute was 3.30 on 10 logical CPUs just before the run: the times are this machine's, under that load."
+        "The spec is for game 1.21.0.3 and the game is 1.21.1.1: a trigger, effect, link, field or modifier type the newer game adds, or a link whose scope it changes, is not in the spec, and a finding that rests on it is classified spec-package-fault, with the request for a spec of 1.21.1.1 in docs/decisions.md.",
+        "The load average over one minute was 4.52 on 16 logical CPUs just before the run: the times are this machine's, under that load."
     ],
     "results": {
         "passed": true,
         "failures": [],
         "base_game_cache": {
-            "build_ms": 40837,
-            "peak_rss_kib": 1643148
+            "build_ms": 22978,
+            "peak_rss_kib": 1716632
         },
         "mods": [
             {
@@ -160,11 +161,11 @@
                     "errors_only_here": 0
                 },
                 "time_ms": {
-                    "load_base": 3391,
-                    "check": 310,
-                    "total": 3701
+                    "load_base": 1504,
+                    "check": 224,
+                    "total": 1728
                 },
-                "peak_rss_kib": 807088
+                "peak_rss_kib": 805160
             },
             {
                 "slug": "divine-intervention",
@@ -397,11 +398,11 @@
                     "errors_only_here": 0
                 },
                 "time_ms": {
-                    "load_base": 2776,
-                    "check": 39049,
-                    "total": 41824
+                    "load_base": 1484,
+                    "check": 23998,
+                    "total": 25482
                 },
-                "peak_rss_kib": 3275388
+                "peak_rss_kib": 3192384
             },
             {
                 "slug": "elf-destiny",
@@ -1275,11 +1276,11 @@
                     "errors_only_here": 0
                 },
                 "time_ms": {
-                    "load_base": 3500,
-                    "check": 6775,
-                    "total": 10276
+                    "load_base": 1643,
+                    "check": 3871,
+                    "total": 5514
                 },
-                "peak_rss_kib": 1063024
+                "peak_rss_kib": 1167144
             },
             {
                 "slug": "rice",
@@ -17082,11 +17083,11 @@
                     "errors_only_here": 333
                 },
                 "time_ms": {
-                    "load_base": 2908,
-                    "check": 46906,
-                    "total": 49814
+                    "load_base": 1505,
+                    "check": 25702,
+                    "total": 27207
                 },
-                "peak_rss_kib": 1852740
+                "peak_rss_kib": 2043240
             },
             {
                 "slug": "viet-events",
@@ -17387,11 +17388,11 @@
                     "errors_only_here": 0
                 },
                 "time_ms": {
-                    "load_base": 3886,
-                    "check": 6428,
-                    "total": 10314
+                    "load_base": 1874,
+                    "check": 4924,
+                    "total": 6798
                 },
-                "peak_rss_kib": 1052560
+                "peak_rss_kib": 983000
             }
         ]
     }
