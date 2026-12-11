@@ -1,5 +1,5 @@
 {
-    "about": "Every error and warning task game:check finds in the base game, classified: a defect of the game's own files (game-defect), a fault of the committed spec package, with the request sent back to the spec work in docs/decisions.md (spec-package-fault), or a fault of pychivalry to fix (pychivalry-fault, which fails the suite). An entry covers the findings of its code in its file (and layer, game when absent) at each of its lines; a finding with no entry, and an entry line that matches no finding, fail the suite (tools/src/check-suite.ts). Game 1.21.0.3, spec package 1.21.0.3 format 9.",
+    "about": "Every error and warning task game:check finds in the base game, classified: a defect of the game's own files (game-defect), a fault of the committed spec package, with the request sent back to the spec work in docs/decisions.md (spec-package-fault), or a fault of pychivalry to fix (pychivalry-fault, which fails the suite). An entry covers the findings of its code in its file (and layer, game when absent) at each of its lines; a finding with no entry, and an entry line that matches no finding, fail the suite (tools/src/check-suite.ts). Classified on game 1.21.0.3, spec package 1.21.0.3 format 9; made again on game 1.21.1.1 (docs/decisions.md, decision 222): each game defect still found is at its line in 1.21.1.1 (the reasons were written on 1.21.0.3, and a line of another file a reason cites is 1.21.0.3's), the five 1.21.1.1 no longer has are taken out, and every finding on a name, field or link 1.21.1.1 adds or changes is a spec-package-fault, the spec package being 1.21.0.3's.",
     "classifications": [
         {
             "file": "common/holding_sprawl_patterns/00_holding_sprawl_patterns.txt",
@@ -18,7 +18,7 @@
         {
             "file": "history/characters/han/sima_53f8_99ac.txt",
             "code": "syntax/missing-equals-before-block",
-            "lines": [1395],
+            "lines": [1398],
             "classification": "game-defect",
             "reason": "A dated entry of a character's history is written '296.1.1 { add_spouse = ... }', without its '='; every other entry has one. The same defect that release 2.3.0 recorded in history/characters/japanese.txt on game 1.20, which 1.21.0.3 no longer has. (As classified for game:parse in tools/data/parse-classifications.json.)"
         },
@@ -88,16 +88,9 @@
         {
             "file": "common/council_tasks/00_spymaster_tasks.txt",
             "code": "localization/missing-key",
-            "lines": [116, 122, 140, 146],
+            "lines": [116, 122],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key task_disrupt_schemes_erudition_legacy_5_modifier: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
-        },
-        {
-            "file": "common/council_tasks/00_spymaster_tasks.txt",
-            "code": "localization/missing-key",
-            "lines": [152],
-            "classification": "game-defect",
-            "reason": "No localization file of the install defines the key determination_spymaster_task_disrupt_schemes_modifier: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/dynasties/00_dynasties.txt",
@@ -116,21 +109,21 @@
         {
             "file": "common/effect_localization/00_character_effects.txt",
             "code": "localization/missing-key",
-            "lines": [2127],
+            "lines": [2131],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key CHANGE_TRAIT_RANK_FIRST: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/effect_localization/00_character_effects.txt",
             "code": "localization/missing-key",
-            "lines": [2128],
+            "lines": [2132],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key CHANGE_TRAIT_RANK_THIRD: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/effect_localization/00_character_effects.txt",
             "code": "localization/missing-key",
-            "lines": [2278],
+            "lines": [2282],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key CHANGE_TITLE_LAW_LEVEL_EFFECT__FIRST: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -207,7 +200,7 @@
         {
             "file": "common/schemes/scheme_types/laamp_base_contract_schemes.txt",
             "code": "localization/missing-key",
-            "lines": [2556],
+            "lines": [2562],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key PETTY_CRIME_DISCOVERY_DESC: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -263,14 +256,14 @@
         {
             "file": "common/scripted_modifiers/00_activity_scripted_modifiers.txt",
             "code": "localization/missing-key",
-            "lines": [3117],
+            "lines": [3118],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key ACTIVITY_GUEST_CONFUCIAN_EDUCATION_REASON: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/scripted_modifiers/00_marriage_scripted_modifiers.txt",
             "code": "localization/missing-key",
-            "lines": [3121],
+            "lines": [3212],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key ceremony_house_power: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -305,7 +298,7 @@
         {
             "file": "common/scripted_modifiers/10_tgp_japan_modifiers.txt",
             "code": "localization/missing-key",
-            "lines": [265],
+            "lines": [255],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key AI_CLOSE_HOUSE_REASON: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -319,119 +312,119 @@
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [800],
+            "lines": [805],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key BELONGS_TO_CULTURE_GROUP_AS_CHARACTER_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [813],
+            "lines": [818],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key BELONGS_TO_CULTURE_GROUP_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [814],
+            "lines": [819],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key DOES_NOT_BELONG_TO_CULTURE_GROUP_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [815],
+            "lines": [820],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key I_BELONG_TO_CULTURE_GROUP_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [816],
+            "lines": [821],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key I_DO_NOT_BELONG_TO_CULTURE_GROUP: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [817],
+            "lines": [822],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key THEY_BELONGS_TO_CULTURE_GROUP: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [818],
+            "lines": [823],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key THEY_DOESNT_BELONG_TO_CULTURE_GROUP: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [838],
+            "lines": [843],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key NONE_DOES_NOT_HAVE_RELIGION_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [866],
+            "lines": [871],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key NOT_INFLUENCE_LEVEL_CONCEPT: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1176],
+            "lines": [1181],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key I_SHARE_SINFUL_TRAIT_WITH: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1177, 1183],
+            "lines": [1182, 1188],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key GLOBAL_SHARE_SINFUL_TRAIT_WITH: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1178, 1184],
+            "lines": [1183, 1189],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key THIRD_SHARE_SINFUL_TRAIT_WITH: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1182],
+            "lines": [1187],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key I_SHARE_VIRTUOUS_TRAIT_WITH: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1188],
+            "lines": [1193],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key NUMBER_OF_SINFUL_TRAITS_IN_COMMON_WITH_TARGET_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1192],
+            "lines": [1197],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key NUMBER_OF_VIRTUE_TRAITS_IN_COMMON_WITH_TARGET_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1239],
+            "lines": [1244],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key NOT_HAS_SUB_REALM_SIZE_TRIGGER: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
         {
             "file": "common/trigger_localization/00_character_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [1802],
+            "lines": [1807],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key THEIR_PROWESS_NO_PORTRAIT_IS_LESS_THAN: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -746,7 +739,7 @@
         {
             "file": "common/trigger_localization/08_ep3_laamp_triggers.txt",
             "code": "localization/missing-key",
-            "lines": [175],
+            "lines": [187],
             "classification": "game-defect",
             "reason": "No localization file of the install defines the key adventurer_employer_is_duke_or_above_trigger_tt: a search of the keys of every .yml file under game/, jomini/, clausewitz/ and the DLC packs, every language, finds none, and the index (which reads them all) holds none. The field names it as a localization key (catalogue unknown_loc_key_X)."
         },
@@ -830,7 +823,7 @@
         {
             "file": "common/domiciles/buildings/00_merchant_company_buildings.txt",
             "code": "graphics/missing-file",
-            "lines": [2602, 2634, 2666, 2700, 2734, 2768, 2803, 2838, 2873],
+            "lines": [2605, 2637, 2669, 2703, 2737, 2771, 2806, 2841, 2876],
             "classification": "game-defect",
             "reason": "Nine domicile buildings' intersectionmask_texture names gfx/interface/window_domiciles/estate_building_villa_byzantine_mask.dds: no file of that path is in the install's game/, jomini/ or clausewitz/ folder or in a DLC pack, in any letter case (a search of every file of the install by its name). The install has the mask as estate_building_villa_byzantine_mask.png, which 148 other lines of the folder name (00_chinese_estate_buildings.txt:351 and on, in 00_estate_buildings.txt and 10_japanese_manor_buildings.txt too): the extension is wrong. The executable reads this field in its GUI intersection-mask code (pdx_gui_intersection_mask.cpp, 'Missing file path property for intersectionmask_texture'); its one message that tries other formats ('... with any of the following formats (png,bmp,tga)') belongs to the map editor's materials (jomini map_editor materials.cpp), not to it. The field is one the spec package documents as a file path (part C1, the .info type file_path); the game logs a texture it cannot find (catalogue failed_to_load_texture_X_file_not_found), and its file layer a file in no mounted location (failed_to_open_file_X_file_does_not_exist_in_any_of_the_moun)."
         },
@@ -842,11 +835,266 @@
             "reason": "Six domicile buildings' intersectionmask_texture names gfx/interface/window_domiciles/tgp_ui_domicile_building_japanese_main_building.dds: no file of that path is in the install's game/, jomini/ or clausewitz/ folder or in a DLC pack, in any letter case (a search of every file of the install by its name); no file of the install is named tgp_ui_domicile_building_japanese_main_building with any extension. Every other intersection mask of the file names an existing *_mask.png. The field is one the spec package documents as a file path (part C1, the .info type file_path); the game logs a texture it cannot find (catalogue failed_to_load_texture_X_file_not_found), and its file layer a file in no mounted location (failed_to_open_file_X_file_does_not_exist_in_any_of_the_moun)."
         },
         {
-            "file": "common/event_backgrounds/01_event_backgrounds.txt",
-            "code": "graphics/missing-file",
-            "lines": [13763, 13796],
-            "classification": "game-defect",
-            "reason": "Two entries of an event background name gfx/interface/illustrations/event_scenes/ep2_travel_settlement_hills.dds: no file of that path is in the install's game/, jomini/ or clausewitz/ folder or in a DLC pack, in any letter case (a search of every file of the install by its name); no file of the install is named ep2_travel_settlement_hills with any extension (the name is the background's own key, ep2_travel_settlement_hills, line 13834). The field is one the spec package documents as a file path (part C1, the .info type file_path); the game logs a texture it cannot find (catalogue failed_to_load_texture_X_file_not_found), and its file layer a file in no mounted location (failed_to_open_file_X_file_does_not_exist_in_any_of_the_moun)."
+            "file": "common/casus_belli_types/gdp_republic_wars.txt",
+            "code": "names/unknown-trigger",
+            "lines": [77, 862, 924, 951],
+            "classification": "spec-package-fault",
+            "reason": "county_trade_post_province: a link that 1.21.1.1 adds ('Get the province holding the trade post of scoped county.'), written as a scope change in a trigger block, which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/character_interactions/11_gdp_merchant_interactions.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [5243],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/character_interactions/gdp_republic_interactions.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [7950, 8417],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/decisions/10_religious_decisions.txt",
+            "code": "fields/unknown-field",
+            "lines": [2400, 2538],
+            "classification": "spec-package-fault",
+            "reason": "cooldown_on_execute: a field of decisions that 1.21.1.1 adds (the word is in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/decisions/30_activity_decisions.txt",
+            "code": "fields/unknown-field",
+            "lines": [191],
+            "classification": "spec-package-fault",
+            "reason": "cooldown_on_execute: a field of decisions that 1.21.1.1 adds (the word is in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/decisions/40_japan_decisions.txt",
+            "code": "fields/unknown-field",
+            "lines": [432],
+            "classification": "spec-package-fault",
+            "reason": "cooldown_on_execute: a field of decisions that 1.21.1.1 adds (the word is in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/decisions/dlc_decisions/gdp/gdp_merchant_decisions.txt",
+            "code": "names/unknown-link",
+            "lines": [3060],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/holding_sprawl_graphics/00_holding_sprawl_graphics.txt",
+            "code": "fields/unknown-field",
+            "lines": [723],
+            "classification": "spec-package-fault",
+            "reason": "follow_holding_model: a field of holding sprawl graphics that 1.21.1.1 adds (the word is in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/important_actions/gdp_republic_actions.txt",
+            "code": "names/unknown-trigger",
+            "lines": [139, 231],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a scope change written with it reads as an unknown trigger. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/modifiers/gdp_republic_modifiers.txt",
+            "code": "fields/unknown-field",
+            "lines": [1201],
+            "classification": "spec-package-fault",
+            "reason": "monthly_popular_opinion_change_when_below_baseline_mult: a modifier type that 1.21.1.1 adds (the word is in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/dlc/ep1/ep1_petition_liege_on_actions.txt",
+            "code": "names/unknown-effect",
+            "lines": [4, 179],
+            "classification": "spec-package-fault",
+            "reason": "add_decision_cooldown: an effect that 1.21.1.1 adds ('Adds the cooldown on taking a decision for the scoped character'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/dlc/gdp/gdp_merchant_trade_opportunity_on_actions.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [225, 229],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/game_start.txt",
+            "code": "names/unknown-effect",
+            "lines": [2690, 7957],
+            "classification": "spec-package-fault",
+            "reason": "enable_rite_divergence: effects that 1.21.1.1 adds (enable_rite_divergence and disable_rite_divergence, 'Enables new faith creation through rite divergence' and 'Disables new faith creation through rite divergence'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/game_start.txt",
+            "code": "names/unknown-trigger",
+            "lines": [7762],
+            "classification": "spec-package-fault",
+            "reason": "is_treasury_budget_controller: a trigger that 1.21.1.1 adds ('Can the scoped character enact treasury budgets?'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/trade_on_actions.txt",
+            "code": "names/unknown-link",
+            "lines": [339],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/on_action/yearly_on_actions.txt",
+            "code": "names/unknown-trigger",
+            "lines": [3354],
+            "classification": "spec-package-fault",
+            "reason": "is_treasury_budget_controller: a trigger that 1.21.1.1 adds ('Can the scoped character enact treasury budgets?'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/roads/road_modifiers/00_road_modifiers.txt",
+            "code": "fields/unknown-field",
+            "lines": [97, 231],
+            "classification": "spec-package-fault",
+            "reason": "type: a field of road modifiers that 1.21.1.1's own file documents in the comment at its head (type = { road_key_01 road_key_02 }), the roads a road modifier applies to, which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/schemes/scheme_types/gdp_trader_schemes_diplomacy.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [166, 168],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_effects/00_wanderer_lifestyle_effects.txt",
+            "code": "scope/wrong-scope-for-effect",
+            "lines": [458],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_effects/00_wanderer_lifestyle_effects.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [450],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_effects/11_petition_head_of_faith_effects.txt",
+            "code": "names/unknown-effect",
+            "lines": [135, 138],
+            "classification": "spec-package-fault",
+            "reason": "add_decision_cooldown: an effect that 1.21.1.1 adds ('Adds the cooldown on taking a decision for the scoped character'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_effects/gdp_merchant_scripted_effects.txt",
+            "code": "names/unknown-effect",
+            "lines": [6650],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a scope change written with it reads as an unknown effect. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_effects/gdp_trader_activity_scripted_effects.txt",
+            "code": "names/unknown-link",
+            "lines": [173, 180],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_modifiers/00_building_modifiers.txt",
+            "code": "fields/unknown-field",
+            "lines": [1031, 1049, 1067, 1901, 1902, 1906],
+            "classification": "spec-package-fault",
+            "reason": "a scripted modifier that 1.21.1.1 defines in this file and calls inside another scripted modifier's body; the 1.21.0.3 package's record of common/scripted_modifiers does not take such a call, and the 1.21.0.3 base game gave no such finding (records/game/check.json made on 1.21.0.3), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_modifiers/10_tgp_japan_modifiers.txt",
+            "code": "fields/unknown-field",
+            "lines": [501],
+            "classification": "spec-package-fault",
+            "reason": "house_bloc_alliance_modifiers: a scripted modifier that 1.21.1.1 defines in this file and calls inside another scripted modifier's body; the 1.21.0.3 package's record of common/scripted_modifiers does not take such a call, and the 1.21.0.3 base game gave no such finding (records/game/check.json made on 1.21.0.3), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_triggers/gdp_burgher_scripted_triggers.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [315],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_triggers/gdp_merchant_triggers.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [3096, 3098, 3103, 3109, 3112, 3114, 3116, 3120, 3126, 3135, 3138],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/scripted_triggers/gdp_trade_scheme_triggers.txt",
+            "code": "names/unknown-trigger",
+            "lines": [122],
+            "classification": "spec-package-fault",
+            "reason": "county_trade_post_province: a link that 1.21.1.1 adds ('Get the province holding the trade post of scoped county.'), written as a scope change in a trigger block, which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "common/task_contracts/gdp_merchant_trade_opportunity.txt",
+            "code": "names/unknown-link",
+            "lines": [2397, 2419],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_merchant_trade_opportunity_events.txt",
+            "code": "names/unknown-link",
+            "lines": [3460, 3461, 4042, 4043, 4170, 4171],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_trade_good_flavor_events.txt",
+            "code": "names/unknown-effect",
+            "lines": [
+                826, 1289, 1698, 2093, 2231, 2549, 2716, 3019, 3226, 3759, 3933, 4114, 4300, 4468,
+                4621, 4764, 5216, 5350, 5689, 6166, 6323, 7301, 7477, 7657, 7822, 8027, 8234, 8363,
+                8514, 8694, 8812, 8955, 9111, 9547, 9705, 9887, 10183, 10321, 10464, 10686, 11007,
+                11201, 11462, 11664, 11808, 11930, 12446, 12820, 12960, 13106, 13399, 13520, 13648,
+                13759, 13964, 14211, 14391, 14587, 14968, 15117, 15238, 15388, 15599
+            ],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a scope change written with it reads as an unknown effect. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_trade_good_flavor_events.txt",
+            "code": "names/unknown-link",
+            "lines": [
+                841, 1307, 2571, 3771, 3954, 4133, 4321, 4489, 4633, 4793, 5237, 5710, 6187, 6344,
+                7316, 7495, 7847, 8049, 8375, 8706, 8983, 9644, 9651, 9720, 10205, 10334, 10485,
+                10707, 11822, 12836, 12980, 13543, 13772, 14440, 14613, 15133, 15622
+            ],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a link chain through it is not read. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_trade_good_flavor_events.txt",
+            "code": "names/unknown-trigger",
+            "lines": [3085],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_capital, an event target link that 1.21.1.1 adds ('Get the barony title that is the market capital of this trade market', in the strings of the 1.21.1.1 executable), which the 1.21.0.3 package does not hold: a scope change written with it reads as an unknown trigger. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_trade_good_flavor_events.txt",
+            "code": "scope/link-on-wrong-scope",
+            "lines": [13179, 13248],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/gdp/gdp_trade_good_flavor_events.txt",
+            "code": "scope/wrong-scope-for-trigger",
+            "lines": [9465],
+            "classification": "spec-package-fault",
+            "reason": "trade_market_owner leads to a character in 1.21.1.1 ('Get the character who owns this trade market: the holder of the county its market capital is in', in the strings of the 1.21.1.1 executable), where the 1.21.0.3 package has it lead to a landed title ('Get the landed title that owns this trade market', its supported target landed_title): a character's trigger, effect or link in it is judged in the wrong scope. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
+        },
+        {
+            "file": "events/dlc/pam/pam_theocratic_budget_events.txt",
+            "code": "names/unknown-trigger",
+            "lines": [13],
+            "classification": "spec-package-fault",
+            "reason": "is_treasury_budget_controller: a trigger that 1.21.1.1 adds ('Can the scoped character enact treasury budgets?'), which the 1.21.0.3 package does not hold. The committed spec package is game 1.21.0.3's; the game it was checked on is 1.21.1.1 (Steam build 27144411), whose load reports nothing for this file (the ninth capture's error.log, fixtures/logs/captured/planted-defects-unflooded/, names no base-game file). The request is a spec package for 1.21.1.1 (docs/decisions.md, decision 222)."
         }
     ]
 }

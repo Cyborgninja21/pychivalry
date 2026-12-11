@@ -146,7 +146,7 @@ const CHECK_NOTES = [
 
 const MODS_NOTES = [
     "Each corpus mod is checked with the core's one runner, checkWorkspace, as the command line's check runs it: its .txt and .yml files in the folders the committed spec lists, and its .gui files of gui/ (build step 10), over the base game's index. The index is built once into a cache in a temporary folder (base_game_cache), deleted after the run; each mod is checked in a fresh process that loads it from there.",
-    'Every error is listed and classified in tools/data/mods-classifications.json, matched by mod, file, code and line: real-defect (shown from the mod and game 1.21.0.3), spec-package-fault, pychivalry-fault (fails the run) or unclassified (not shown either way: fails the run). Warnings are listed; information and hints are counted by code.',
+    'Every error is listed and classified in tools/data/mods-classifications.json, matched by mod, file, code and line: real-defect (shown from the mod and the game, each reason written on game 1.21.0.3), spec-package-fault, pychivalry-fault (fails the run) or unclassified (not shown either way: fails the run). Warnings are listed; information and hints are counted by code.',
     "baseline_2_3_0 gives release 2.3.0's results on the same mod from records/baseline-2.3.0/results-mods.json, and how many errors the two report at the same file and line.",
     "time_ms.load_base is listing the base game's files and loading its index from the cache; time_ms.check indexing the mod over it and checking it; peak_rss_kib the mod's process's own.",
     "The style/ family (docs/formatting.md) is counted in by_code and by_severity, never listed or classified: it rests on pychivalry's own formatting rules, not on the game. warnings and warning_list are the other warnings.",
@@ -158,6 +158,18 @@ const INDEX_NOTES = [
     "Names defined more than once are resolved with the spec package's override rules (part D1): a row decides when its status is settled or derived and its kind is one the index applies; a partial or open row decides nothing. by_status counts each name of each database once; an unknown name (defined more than once, winner not known) is counted under the docs/overrides.md rule of each reason that leaves it open (unknown_by_rule, which may sum to more than the unknown names) and by its reasons (unknown_by_reason).",
     "The fresh build, the reload from the cache and each mod over the base game run one at a time, each in a fresh process (tools/src/index-worker.ts), with Node's default heap. peak_rss_kib is that process's peak resident memory, read right after the build, the reload or the mod; times are in milliseconds on this machine. The cache is written to a temporary folder and deleted after the run; its key is the spec checksum, the rules digest, the platform, the game build and the manifest of the files read.",
 ];
+
+/**
+ * What the check and mods records say when the spec is for another game build than the one
+ * installed (docs/decisions.md, decision 222): nothing when they are the same.
+ */
+export function specBuildCheckNote(specVersion: string, gameBuild: string): string[] {
+    return specVersion === gameBuild
+        ? []
+        : [
+              `The spec is for game ${specVersion} and the game is ${gameBuild}: a trigger, effect, link, field or modifier type the newer game adds, or a link whose scope it changes, is not in the spec, and a finding that rests on it is classified spec-package-fault, with the request for a spec of ${gameBuild} in docs/decisions.md.`,
+          ];
+}
 
 /** What the index record says of the spec's game version against the installed build. */
 export function specGameNote(specVersion: string, gameBuild: string): string {
@@ -239,7 +251,15 @@ export function gameSuiteRecord(
             gameDir,
             classificationsFile: options.classificationsFile ?? checkClassificationsFile(root),
         });
-        return { ...context, notes: [...CHECK_NOTES, loadNote(context, loadBefore)], results };
+        return {
+            ...context,
+            notes: [
+                ...CHECK_NOTES,
+                ...specBuildCheckNote(context.spec.version, context.game.build),
+                loadNote(context, loadBefore),
+            ],
+            results,
+        };
     }
     if (suite === 'mods') {
         const loadBefore = loadavg()[0] ?? 0;
@@ -249,7 +269,15 @@ export function gameSuiteRecord(
             corpus: { dir: pinned?.dir ?? '', slugs: pinned?.ref.slugs ?? [] },
             classificationsFile: options.classificationsFile ?? modsClassificationsFile(root),
         });
-        return { ...context, notes: [...MODS_NOTES, loadNote(context, loadBefore)], results };
+        return {
+            ...context,
+            notes: [
+                ...MODS_NOTES,
+                ...specBuildCheckNote(context.spec.version, context.game.build),
+                loadNote(context, loadBefore),
+            ],
+            results,
+        };
     }
     if (suite === 'index') {
         const loadBefore = loadavg()[0] ?? 0;
