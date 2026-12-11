@@ -17,6 +17,11 @@ the repository's issues page.
   your mod or the game defines. **Completion** offers what is valid where you are typing. **Go to
   definition**, **find references** and the **outline** of a file work across your mod and the
   base game.
+- **The CK3 Explorer**, a view in the Explorer side bar: your mod's events by namespace,
+  decisions, character interactions, scripted effects and triggers, script values, on-actions and
+  localization keys by language and file, each opening at its place. **Show Call Hierarchy**
+  shows what calls an event, an on-action, a decision or a scripted effect or trigger, and what
+  it calls; **Expand Selection** grows through the script's own structure.
 - **Formatting and quick fixes.** Format Document, Format Selection and formatting as you type,
   in the one layout pychivalry gives every CK3 script and localization file; a finding with a
   mechanical fix offers it as a quick fix.

@@ -323,7 +323,10 @@ function hintInput(
         start: 0,
         end: text.length,
         positionAt: (offset) => lines.rangeOf(offset, offset).start,
-        presentation: { ...loadPresentation(), every: { hints: [], language: 'l_english' } },
+        presentation: {
+            ...loadPresentation(),
+            every: { hints: [], language: 'l_english', explorer: [] },
+        },
         names: undefined as never,
         text: () => 'A title',
         ...extra,

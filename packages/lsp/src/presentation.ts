@@ -8,8 +8,9 @@
  * field-order data since 2026-11-23, `FIELD_ORDERS`, which the best-practice rule
  * `style/unusual-field-order` also reads, so the data files no longer hold it) and the inline
  * hints (a record's localized name beside its key). One more file, `_all.json`, holds
- * what applies to every folder: the scope a link switches to, shown after its key, and the
- * language the localized hints are read in. The format is `presentation/README.md`, its
+ * what applies to every folder: the scope a link switches to, shown after its key, the
+ * language the localized hints are read in, and the categories of the CK3 Explorer tree
+ * (build step 12). The format is `presentation/README.md`, its
  * JSON Schema `presentation/presentation.schema.json`.
  *
  * Nothing here judges script. The core never reads these files and no check receives them
@@ -99,11 +100,25 @@ export interface FolderPresentation {
     readonly hints: readonly HintRule[];
 }
 
+/**
+ * A category of the CK3 Explorer tree (docs/PLAN.md item 12.1): the mod's definitions of one
+ * game folder's database, or, for the localization folder, its localization keys.
+ */
+export interface ExplorerCategory {
+    /** The game folder, as the spec writes it (`events`), or the localization folder. */
+    readonly folder: string;
+    readonly label: string;
+    /** A VS Code product icon's id (`symbol-event`). */
+    readonly icon: string;
+}
+
 /** What applies to every folder (`_all.json`). */
 export interface EveryFolder {
     readonly hints: readonly HintRule[];
     /** The language localized hints are read in, as a file's header names it (`l_english`). */
     readonly language: string | null;
+    /** The CK3 Explorer tree's categories, in the order the tree shows them. */
+    readonly explorer: readonly ExplorerCategory[];
 }
 
 /** The presentation data, read. */
@@ -129,7 +144,7 @@ export function defaultPresentationDir(): string {
 /** No presentation data: the plain outline and completion. */
 export const NO_PRESENTATION: Presentation = {
     folders: new Map(),
-    every: { hints: [], language: null },
+    every: { hints: [], language: null, explorer: [] },
     problems: [],
 };
 
@@ -250,6 +265,32 @@ function readHints(value: unknown): HintRule[] {
     });
 }
 
+function readExplorer(value: unknown): ExplorerCategory[] {
+    if (value === undefined) {
+        return [];
+    }
+    if (!Array.isArray(value)) {
+        throw new Error('explorer is not a list');
+    }
+    const seen = new Set<string>();
+    return value.map((c: unknown, i): ExplorerCategory => {
+        const what = `explorer[${String(i)}]`;
+        if (
+            !isRecord(c) ||
+            typeof c['folder'] !== 'string' ||
+            typeof c['label'] !== 'string' ||
+            typeof c['icon'] !== 'string'
+        ) {
+            throw new Error(`${what} has no folder, label and icon`);
+        }
+        if (seen.has(c['folder'])) {
+            throw new Error(`${what}: the folder ${c['folder']} is listed twice`);
+        }
+        seen.add(c['folder']);
+        return { folder: c['folder'], label: c['label'], icon: c['icon'] };
+    });
+}
+
 /** The folder a data file is for, by its path inside the data folder (`common/decisions.json`). */
 export function folderOfFile(relative: string): string | null {
     const slashed = relative.split(path.sep).join('/');
@@ -298,6 +339,7 @@ export function readEveryFolderFile(data: unknown): EveryFolder {
     return {
         hints: readHints(data['hints']),
         language: optionalString(data['language'], 'language') ?? null,
+        explorer: readExplorer(data['explorer']),
     };
 }
 

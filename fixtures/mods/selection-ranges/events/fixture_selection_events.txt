@@ -1,0 +1,18 @@
+﻿namespace = fixture_selection
+
+# The first event.
+# Its comment runs over two lines.
+fixture_selection.1 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		root.liege = { is_adult = yes }
+		age >= 16
+	}
+	immediate = {
+		random_list = {
+			50 = { add_gold = 5 }
+			50 = {}
+		}
+	}
+}

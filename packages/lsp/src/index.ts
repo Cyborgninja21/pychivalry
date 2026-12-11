@@ -15,6 +15,17 @@ export const builtOn = corePackageName;
 
 export { defaultSpecDir, serverArguments, specFrom, USAGE, UsageError } from './args.js';
 export { CHECK_PAGE, checkPageOf, DIAGNOSTIC_SOURCE, toDiagnostic } from './diagnostics.js';
+export {
+    compareNames,
+    EXPLORER_CHANGED,
+    EXPLORER_REQUEST,
+    ExplorerTree,
+    NO_LANGUAGE_LABEL,
+    NO_PREFIX_LABEL,
+    type ExplorerContext,
+    type ExplorerNode,
+    type ExplorerParams,
+} from './explorer.js';
 export { chooseGame, gameNotices, type GameChoice, type Notice } from './game.js';
 export { Lender, SHARING_REQUEST, type SharingStatus } from './lend.js';
 export {
@@ -30,6 +41,7 @@ export {
 export { DEFAULT_SETTINGS, readSettings, SETTINGS_SECTION, type Settings } from './settings.js';
 export {
     BACKGROUND_DONE,
+    EXPLORER_DELAY_MS,
     FINDINGS_REQUEST,
     LanguageServer,
     startServer,
@@ -38,4 +50,10 @@ export {
     type FindingsResult,
     type ServerOptions,
 } from './server.js';
+export {
+    defaultPresentationDir,
+    loadPresentation,
+    type ExplorerCategory,
+    type Presentation,
+} from './presentation.js';
 export { SERVER_NAME, VERSION } from './version.js';

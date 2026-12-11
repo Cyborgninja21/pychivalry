@@ -764,6 +764,20 @@ This changelog starts with the rebuild. The history of releases up to 2.3.0 is i
 - **An expectation may accept names in the place of the one it uses** (`or`, decision 227): the six
   requests that ask to take gold "(`add_gold`)" accept `remove_short_term_gold` too, their texts
   unchanged.
+- **Build step 12, the editor views** (on the owner's word of 2026-12-10, decision 234;
+  [docs/PLAN.md](docs/PLAN.md)). **The CK3 Explorer** (item 12.1): a view in VS Code's Explorer
+  side bar of the mod's own events by namespace, decisions, character interactions, scripted
+  effects and triggers, script values, on-actions and localization keys by language and file,
+  each opening at its place, answered by the language server from its index one level at a time
+  (`pychivalry/explorer`) and refreshed when the index changes (`pychivalry/explorerChanged`), and
+  by the command "pychivalry: Refresh the CK3 Explorer"; its categories are presentation data
+  (`explorer` in `presentation/_all.json`). **The call hierarchy** (item 12.2), built in step 10,
+  held to the fixture `call-graph`'s known graph and, in the editor, to the core's call graph on
+  the planted-defect mod. **Selection ranges** (item 12.3): Expand Selection grows through the
+  syntax tree in script, GUI and localization files. Two fixture mods, `explorer-tree` and
+  `selection-ranges`, each with the whole answer in its `expected.json`; release 2.3.0's
+  selection-range cases carried over; the tree held to the index on the five test mods as a local
+  test.
 
 ### Changed
 

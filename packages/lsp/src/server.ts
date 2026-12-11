@@ -30,6 +30,10 @@
  * - **Formatting** (`formatting.ts`): Format Document, Format Selection and on-type formatting
  *   (Enter, `}` and `=`) of any CK3 script or localization file open, from the core's formatter;
  *   a file it leaves as it is (a parse error) gets no edit, and the server says why once.
+ * - **The editor views** of build step 12: `pychivalry/explorer` answers the CK3 Explorer's tree
+ *   one level at a time from the index (`explorer.ts`), and `pychivalry/explorerChanged` says,
+ *   a short while after the index last changed, that it changed; the call hierarchy is the core's
+ *   call graph (`calls.ts`); selection ranges grow through the syntax tree (`selection-ranges.ts`).
  */
 
 import {
@@ -112,6 +116,13 @@ import {
 import { incomingCalls, outgoingCalls, prepareItems, type CallHierarchyContext } from './calls.js';
 import { codeActions, FIX_ALL_KIND } from './code-actions.js';
 import { completionList } from './completion.js';
+import {
+    EXPLORER_CHANGED,
+    EXPLORER_REQUEST,
+    ExplorerTree,
+    type ExplorerNode,
+    type ExplorerParams,
+} from './explorer.js';
 import { toDiagnostic } from './diagnostics.js';
 import { OpenDocument } from './documents.js';
 import { chooseGame, gameNotices, type GameChoice, type Notice } from './game.js';
@@ -145,6 +156,7 @@ import {
     type Settings,
 } from './settings.js';
 import { formatDocument, formatOnType, formatRange, type Formatted } from './formatting.js';
+import { selectionRanges } from './selection-ranges.js';
 import { documentSymbols } from './symbols.js';
 import { SERVER_NAME, VERSION } from './version.js';
 
@@ -159,6 +171,12 @@ export const REFERENCES_LIMIT = 2000;
 
 /** The request that returns a file's findings from the server's state. */
 export const FINDINGS_REQUEST = 'pychivalry/findings';
+
+/**
+ * How long after the index last changed the CK3 Explorer tree is told to ask again, in
+ * milliseconds: a burst of changes (typing, a folder of files) is one notice.
+ */
+export const EXPLORER_DELAY_MS = 300;
 
 /** The notification sent when a background pass ends. */
 export const BACKGROUND_DONE = 'pychivalry/backgroundDone';
@@ -331,6 +349,10 @@ export class LanguageServer {
     private generation = 0;
     /** The call graph of the workspace as it is, made once per state of the index. */
     private callGraph: { readonly generation: number; readonly graph: CallGraph } | null = null;
+    /** The CK3 Explorer tree of the mod as it is, made once per state of the index. */
+    private explorerTree: { readonly generation: number; readonly tree: ExplorerTree } | null =
+        null;
+    private explorerTimer: NodeJS.Timeout | null = null;
     private readonly results = new Map<string, { uri: string; findings: WorkspaceFinding[] }>();
     /** The files the background covers: the first `fileLimit` of the mod, and every file opened. */
     private covered = new Set<string>();
@@ -412,6 +434,10 @@ export class LanguageServer {
         c.onDefinition((params) => this.definition(params));
         c.onReferences((params) => this.references(params));
         c.onDocumentSymbol((params) => this.symbols(params));
+        c.onSelectionRanges((params) => {
+            const doc = this.docs.get(params.textDocument.uri);
+            return doc === undefined ? null : selectionRanges(doc, params.positions);
+        });
         c.onCompletion((params) => this.complete(params));
         c.onCodeAction((params) => this.codeActions(params));
         c.onDocumentFormatting((params) => this.formatDocument(params));
@@ -428,6 +454,9 @@ export class LanguageServer {
         c.onRequest(SHARING_REQUEST, (): SharingStatus => this.sharing());
         c.onRequest(LOG_FOLDERS_REQUEST, (): LogFolderAnswer[] => this.logFolders());
         c.onRequest(LOG_REQUEST, (params: LogParams): LogAnswer => this.log(params));
+        c.onRequest(EXPLORER_REQUEST, (params: ExplorerParams | null | undefined): ExplorerNode[] =>
+            this.explorer(params ?? {}),
+        );
         c.onShutdown(() => {
             this.stop();
         });
@@ -468,6 +497,7 @@ export class LanguageServer {
                 referencesProvider: true,
                 callHierarchyProvider: true,
                 documentSymbolProvider: true,
+                selectionRangeProvider: true,
                 completionProvider: { resolveProvider: false },
                 codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix, FIX_ALL_KIND] },
                 inlayHintProvider: true,
@@ -682,7 +712,7 @@ export class LanguageServer {
         };
         this.opened = opened;
         void this.lender?.lend(this.spec, base, this.options.cacheDir);
-        this.generation++;
+        this.indexChanged();
         this.indexed.clear();
         this.onDisk.clear();
         // Files of another mod, or no longer the mod's: their diagnostics go.
@@ -1062,7 +1092,7 @@ export class LanguageServer {
         const before = this.footprint(file);
         const result = change();
         const after = this.footprint(file);
-        this.generation++;
+        this.indexChanged();
         const empty: Footprint = {
             definitions: new Map(),
             uses: new Set(),
@@ -1319,6 +1349,25 @@ export class LanguageServer {
             clearTimeout(this.diskTimer);
             this.diskTimer = null;
         }
+        if (this.explorerTimer !== null) {
+            clearTimeout(this.explorerTimer);
+            this.explorerTimer = null;
+        }
+    }
+
+    /**
+     * The index changed: what was made from it is made again when next asked, and the CK3
+     * Explorer tree is told, once a burst of changes is over (`EXPLORER_DELAY_MS`).
+     */
+    private indexChanged(): void {
+        this.generation++;
+        if (this.explorerTimer !== null) {
+            clearTimeout(this.explorerTimer);
+        }
+        this.explorerTimer = setTimeout(() => {
+            this.explorerTimer = null;
+            void this.connection.sendNotification(EXPLORER_CHANGED).catch(() => undefined);
+        }, EXPLORER_DELAY_MS);
     }
 
     private async runBackground(): Promise<void> {
@@ -1500,7 +1549,7 @@ export class LanguageServer {
         if (!opened.mod.changed && !unreadChanged) {
             return;
         }
-        this.generation++;
+        this.indexChanged();
         this.cover();
         if (external || othersChanged) {
             this.checkOpenFiles();
@@ -1812,6 +1861,30 @@ export class LanguageServer {
             };
         }
         return { graph: this.callGraph.graph, location: (item) => this.location(item) };
+    }
+
+    /** One level of the CK3 Explorer tree (docs/PLAN.md item 12.1, `explorer.ts`). */
+    explorer(params: ExplorerParams): ExplorerNode[] {
+        const opened = this.opened;
+        if (opened === null || opened.modDir === null) {
+            return [];
+        }
+        for (const doc of this.docs.values()) {
+            this.ensureFresh(doc);
+        }
+        if (this.explorerTree?.generation !== this.generation) {
+            this.explorerTree = {
+                generation: this.generation,
+                tree: new ExplorerTree({
+                    spec: this.spec,
+                    index: opened.index,
+                    layer: MOD,
+                    categories: this.presenting.presentation.every.explorer,
+                    location: (item) => this.location(item),
+                }),
+            };
+        }
+        return this.explorerTree.tree.children(params);
     }
 
     private prepareCalls(params: CallHierarchyPrepareParams): CallHierarchyItem[] | null {

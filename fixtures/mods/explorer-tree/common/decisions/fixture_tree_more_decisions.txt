@@ -1,0 +1,4 @@
+﻿fixture_tree_decision_a = {
+	ai_check_interval = 0
+	effect = { fixture_tree_effect = yes }
+}

@@ -1,0 +1,19 @@
+﻿namespace = fixture_tree
+
+fixture_tree.10 = {
+	type = character_event
+	hidden = yes
+}
+
+fixture_tree.2 = {
+	type = character_event
+	hidden = yes
+}
+
+fixture_tree.1 = {
+	type = character_event
+	hidden = yes
+	trigger = { fixture_tree_inline_trigger = yes }
+}
+
+scripted_trigger fixture_tree_inline_trigger = { is_adult = yes }

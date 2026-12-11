@@ -25,6 +25,15 @@ export const WATCH_GAME_LOG = 'pychivalry.watchGameLog';
 /** The command "pychivalry: Clear the game's log findings". */
 export const CLEAR_GAME_LOG = 'pychivalry.clearGameLog';
 
+/** The command "pychivalry: Refresh the CK3 Explorer" (build step 12). */
+export const REFRESH_EXPLORER = 'pychivalry.refreshExplorer';
+
+/** The CK3 Explorer view, in VS Code's Explorer (`contributes.views`, build step 12). */
+export const EXPLORER_VIEW = 'pychivalry.explorer';
+
+/** The context key that shows the view once the extension is active (its `when`). */
+export const EXPLORER_CONTEXT = 'pychivalry.explorer.enabled';
+
 /**
  * The languages of script files, of localization files and, since build step 10, of GUI files
  * (`contributes.languages`).
@@ -49,3 +58,7 @@ export const SHARING_REQUEST = 'pychivalry/sharing';
 /** The language server's requests for the game's log and its folders (`@pychivalry/lsp`, `log.ts`). */
 export const LOG_REQUEST = 'pychivalry/log';
 export const LOG_FOLDERS_REQUEST = 'pychivalry/logFolders';
+
+/** The language server's request for a level of the CK3 Explorer tree, and its notice that the tree changed (`@pychivalry/lsp`, `explorer.ts`). */
+export const EXPLORER_REQUEST = 'pychivalry/explorer';
+export const EXPLORER_CHANGED = 'pychivalry/explorerChanged';

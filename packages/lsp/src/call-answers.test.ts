@@ -5,11 +5,16 @@
  * the agent server's `call_graph` and the language server's call hierarchy give the same links:
  * the same callers and callees, each at the same place. The command line and the agent server
  * run in this process; the language server is spawned and spoken to over the protocol.
+ *
+ * The editor's call hierarchy (docs/PLAN.md item 12.2) is also held to the fixture's own
+ * `expected.json`: every link a correct call graph reads, of the five kinds the plan names,
+ * shown from both of its ends.
  */
 
 import { defaultSpecDir as cliSpecDir, run, type Io } from '@pychivalry/cli';
 import { answer, Session, TOOLS } from '@pychivalry/mcp';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import type {
@@ -263,6 +268,33 @@ function withoutUndefined(
     );
 }
 
+/** A link of the call-graph fixture's `expected.json`. */
+interface WrittenLink {
+    readonly kind: string;
+    readonly from: { readonly name: string; readonly database: string };
+    readonly to: { readonly name: string; readonly database: string; readonly defined: boolean };
+    readonly at: { readonly file: string; readonly line: number; readonly column: number };
+}
+
+/** Each name's callers and callees as the fixture's `expected.json` writes them, in the mod. */
+function writtenSides(links: readonly WrittenLink[], names: readonly string[]): Map<string, Sides> {
+    return new Map(
+        names.map((name) => [
+            name,
+            {
+                callers: links
+                    .filter((l) => l.to.name === name)
+                    .map((l) => key(l.from.name, 'mod', l.at.file, l.at.line, l.at.column))
+                    .sort(),
+                callees: links
+                    .filter((l) => l.from.name === name)
+                    .map((l) => key(l.to.name, 'mod', l.at.file, l.at.line, l.at.column))
+                    .sort(),
+            },
+        ]),
+    );
+}
+
 test('the call-graph fixture: the same callers and callees on the command line, the agent server and the editor', async (t) => {
     const mod = path.join(MODS, 'call-graph');
     const names = [
@@ -299,6 +331,32 @@ test('the call-graph fixture: the same callers and callees on the command line, 
     assert.deepEqual(fromLsp, withoutUndefined(fromCli, new Set(['fixture_calls.9'])));
     assert.ok(
         fromCli.get('fixture_calls.3')?.callees.some((l) => l.startsWith('fixture_calls.9 @')),
+    );
+    // The editor's call hierarchy is the fixture's known graph (item 12.2), which holds the five
+    // kinds of link the plan names.
+    const links = (
+        JSON.parse(readFileSync(path.join(mod, 'expected.json'), 'utf8')) as {
+            links: WrittenLink[];
+        }
+    ).links;
+    const kinds = new Set(links.map((l) => l.kind));
+    for (const kind of [
+        'events -> events',
+        'events -> common/scripted_effects',
+        'events -> common/scripted_triggers',
+        'common/on_action -> events',
+        'common/on_action -> common/on_action',
+        'common/decisions -> events',
+    ]) {
+        assert.ok(kinds.has(kind), kind);
+    }
+    assert.deepEqual(fromCli, writtenSides(links, names));
+    assert.deepEqual(
+        fromLsp,
+        writtenSides(
+            links.filter((l) => l.to.defined),
+            names,
+        ),
     );
 });
 

@@ -33,6 +33,12 @@ import {
 } from 'vscode-languageserver-protocol/node';
 import { createConnection } from 'vscode-languageserver/node';
 import { defaultSpecDir } from './args.js';
+import {
+    EXPLORER_CHANGED,
+    EXPLORER_REQUEST,
+    type ExplorerNode,
+    type ExplorerParams,
+} from './explorer.js';
 import { pathToUri } from './paths.js';
 import {
     BACKGROUND_DONE,
@@ -131,6 +137,8 @@ export class TestClient {
     readonly done: BackgroundDone[] = [];
     readonly progress: unknown[] = [];
     readonly registrations: string[] = [];
+    /** How many times the server said the CK3 Explorer tree may have changed. */
+    explorerChanges = 0;
     settings: TestSettings;
     private readonly waiters: (() => void)[] = [];
     private versions = new Map<string, number>();
@@ -153,6 +161,10 @@ export class TestClient {
         connection.onNotification('window/logMessage', () => undefined);
         connection.onNotification(BACKGROUND_DONE, (params: BackgroundDone) => {
             this.done.push(params);
+            this.wake();
+        });
+        connection.onNotification(EXPLORER_CHANGED, () => {
+            this.explorerChanges++;
             this.wake();
         });
         connection.onNotification('$/progress', (params: { value: unknown }) => {
@@ -292,6 +304,11 @@ export class TestClient {
             return d !== undefined && ready(d.diagnostics);
         }, `diagnostics of ${uri}`);
         return this.diagnostics.get(uri)?.diagnostics ?? [];
+    }
+
+    /** One level of the CK3 Explorer tree (`pychivalry/explorer`). */
+    async explorer(params: ExplorerParams = {}): Promise<ExplorerNode[]> {
+        return this.connection.sendRequest(EXPLORER_REQUEST, params);
     }
 
     async findings(uri: string): Promise<FindingsResult> {

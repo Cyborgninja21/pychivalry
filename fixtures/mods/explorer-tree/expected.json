@@ -1,0 +1,214 @@
+{
+    "tree": [
+        {
+            "label": "Events",
+            "count": 5,
+            "children": [
+                {
+                    "label": "fixture_other",
+                    "count": 1,
+                    "children": [
+                        {
+                            "label": "fixture_other.1",
+                            "file": "events/fixture_other_events.txt",
+                            "line": 3,
+                            "column": 1
+                        }
+                    ]
+                },
+                {
+                    "label": "fixture_tree",
+                    "count": 3,
+                    "children": [
+                        {
+                            "label": "fixture_tree.1",
+                            "file": "events/fixture_tree_events.txt",
+                            "line": 13,
+                            "column": 1
+                        },
+                        {
+                            "label": "fixture_tree.2",
+                            "file": "events/fixture_tree_events.txt",
+                            "line": 8,
+                            "column": 1
+                        },
+                        {
+                            "label": "fixture_tree.10",
+                            "file": "events/fixture_tree_events.txt",
+                            "line": 3,
+                            "column": 1
+                        }
+                    ]
+                },
+                {
+                    "label": "(no namespace)",
+                    "count": 1,
+                    "children": [
+                        {
+                            "label": "fixture_unprefixed",
+                            "file": "events/fixture_other_events.txt",
+                            "line": 8,
+                            "column": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "label": "Decisions",
+            "count": 3,
+            "children": [
+                {
+                    "label": "fixture_tree_decision_a",
+                    "file": "common/decisions/fixture_tree_decisions.txt",
+                    "line": 6,
+                    "column": 1
+                },
+                {
+                    "label": "fixture_tree_decision_a",
+                    "file": "common/decisions/fixture_tree_more_decisions.txt",
+                    "line": 1,
+                    "column": 1
+                },
+                {
+                    "label": "fixture_tree_decision_b",
+                    "file": "common/decisions/fixture_tree_decisions.txt",
+                    "line": 1,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "Character interactions",
+            "count": 1,
+            "children": [
+                {
+                    "label": "fixture_tree_interaction",
+                    "file": "common/character_interactions/fixture_tree_interactions.txt",
+                    "line": 1,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "Scripted effects",
+            "count": 1,
+            "children": [
+                {
+                    "label": "fixture_tree_effect",
+                    "file": "common/scripted_effects/fixture_tree_effects.txt",
+                    "line": 3,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "Scripted triggers",
+            "count": 1,
+            "children": [
+                {
+                    "label": "fixture_tree_trigger",
+                    "file": "common/scripted_triggers/fixture_tree_triggers.txt",
+                    "line": 1,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "Script values",
+            "count": 2,
+            "children": [
+                {
+                    "label": "fixture_tree_scaled_value",
+                    "file": "common/script_values/fixture_tree_values.txt",
+                    "line": 3,
+                    "column": 1
+                },
+                {
+                    "label": "fixture_tree_value",
+                    "file": "common/script_values/fixture_tree_values.txt",
+                    "line": 1,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "On-actions",
+            "count": 1,
+            "children": [
+                {
+                    "label": "fixture_tree_on_action",
+                    "file": "common/on_action/fixture_tree_on_actions.txt",
+                    "line": 1,
+                    "column": 1
+                }
+            ]
+        },
+        {
+            "label": "Localization",
+            "count": 5,
+            "children": [
+                {
+                    "label": "l_english",
+                    "count": 4,
+                    "children": [
+                        {
+                            "label": "fixture_tree_l_english.yml",
+                            "count": 3,
+                            "children": [
+                                {
+                                    "label": "fixture_tree_decision_b",
+                                    "file": "localization/english/fixture_tree_l_english.yml",
+                                    "line": 2,
+                                    "column": 2
+                                },
+                                {
+                                    "label": "fixture_tree_decision_a",
+                                    "file": "localization/english/fixture_tree_l_english.yml",
+                                    "line": 3,
+                                    "column": 2
+                                },
+                                {
+                                    "label": "fixture_tree_interaction",
+                                    "file": "localization/english/fixture_tree_l_english.yml",
+                                    "line": 4,
+                                    "column": 2
+                                }
+                            ]
+                        },
+                        {
+                            "label": "fixture_tree_more_l_english.yml",
+                            "count": 1,
+                            "children": [
+                                {
+                                    "label": "fixture_tree_trait",
+                                    "file": "localization/english/fixture_tree_more_l_english.yml",
+                                    "line": 2,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "label": "l_french",
+                    "count": 1,
+                    "children": [
+                        {
+                            "label": "fixture_tree_l_french.yml",
+                            "count": 1,
+                            "children": [
+                                {
+                                    "label": "fixture_tree_decision_a",
+                                    "file": "localization/french/fixture_tree_l_french.yml",
+                                    "line": 2,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

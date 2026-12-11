@@ -8,6 +8,7 @@
 | pychivalry: Show the game's log against the mod | Reads the game's own error log (build step 11, [The game's log](../game-log.md)) and shows each place in the mod one of its messages is about, as a warning whose source is `CK3 game log`, apart from pychivalry's own findings: the log's line, the game's own text, and why it is shown there (the file and line the message names, the file with its line not known, the definition of a name it names, or where the mod writes it), and each place in the mod an entry that is no message of the catalogue writes in the game's form, with the game's text as it is (code `unmatched`). It reads the log the command is given, or the setting `pychivalry.log.file`, or the `error.log` of the game's log folder it finds, asking when there are several. The log is only read |
 | pychivalry: Watch the game's log | The same, and again each time the log changes, as the game writes it |
 | pychivalry: Clear the game's log findings | Stops watching and clears the log's findings; pychivalry's own stay |
+| pychivalry: Refresh the CK3 Explorer | Asks the language server for the CK3 Explorer's tree again ([below](#the-ck3-explorer)). The tree follows the mod by itself, a short while after a file changes, so this is seldom needed; it is also the refresh button on the view's title |
 | pychivalry: Remove from Claude Code | Undoes the set-up for the mod's folder: removes the server's entry (`claude mcp remove --scope local`), takes pychivalry's own entry out of the folder's `.mcp.json` (the file goes too when nothing else is left in it; an entry of that name pychivalry did not write is left), and, when no other folder you set up is left, removes the skills it copied. Run it before you uninstall the extension, which cannot do it for you |
 
 When `pychivalry.gamePath` changes after a set-up, Claude Code still has the command line it was
@@ -59,6 +60,12 @@ localization or GUI file, or a folder holding a `descriptor.mod`. They are the l
   effect or trigger, a decision or any definition: what calls it and what it calls, in the mod
   and the base game, each call opening the place it is written ([The call graph](../call-graph.md));
   a callee nothing defines has no file to open and is not shown;
+- Expand Selection and Shrink Selection (Shift+Alt+Right and Shift+Alt+Left): in a script or GUI
+  file the selection grows from a word (or one part of a scope chain such as `root.liege`)
+  to its statement, to the inside of the braces around it, to the block with its braces, to the
+  statement the block belongs to, and so on out to the whole file; a comment grows to the
+  comments on the lines next to it. In a localization file it grows from a key or a `$name$` to
+  the text, the entry, its language's section and the file;
 - quick fixes on a finding that has a mechanical fix (the light bulb, or Ctrl+.): each of its
   alternatives, a safe one preferred, and "fix every safe ... in the file" where a file has
   more than one safe fix of a code; Source Action > Fix All applies every safe fix of the file.
@@ -66,6 +73,27 @@ localization or GUI file, or a folder holding a `descriptor.mod`. They are the l
 - Format Document, Format Selection and on-type formatting (after Enter, `}` and `=`, when
   VS Code's `editor.formatOnType` is on), by pychivalry's rules ([Formatting](formatting.md)).
   A file with a parse error is left as it is, and pychivalry says why once.
+
+### The CK3 Explorer
+
+The CK3 Explorer is a view in VS Code's Explorer side bar, under the files, shown once the
+extension has started on a mod. It lists what the mod defines, read from the language server's
+index of the mod (build step 12):
+
+| Category | Shows |
+| --- | --- |
+| Events | Grouped by namespace, the part of an event's name before its dot (`my_mod.1` is in `my_mod`), in natural order (`.2` before `.10`); an event whose name has no namespace is under "(no namespace)" |
+| Decisions, Character interactions, Scripted effects, Scripted triggers, Script values, On-actions | Each by name, in natural order |
+| Localization | By language, then by file, then each key in the order the file writes it |
+
+A category the mod defines nothing in is not shown. Each entry shows its file and line, and says
+so when the game does not read it (a folder written in other letter case, for example).
+Clicking an entry opens its file at its name; clicking a localization file opens the file.
+A name defined twice is listed twice, once at each place. The tree lists the mod's own
+definitions only: the base game's are not in it, and neither are `@` constants or a scripted
+trigger or effect written inside another file (`scripted_trigger name = { }` in an events
+file). Which folders are listed, their names and icons are pychivalry's presentation data
+([presentation/README.md](../../presentation/README.md)).
 
 Each later step that adds a command adds its row here.
 

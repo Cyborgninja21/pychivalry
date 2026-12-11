@@ -65,6 +65,7 @@ export {
     type ReadInput,
 } from './context.js';
 export { useAreasOf } from './names-modifier-outside-use-area.js';
+export { idPrefixOf, namespaceDeclarations } from './structure-event-undeclared-namespace.js';
 export { onActionPlaces } from './names-unknown-on-action.js';
 export {
     isTextureName,

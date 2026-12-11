@@ -8,7 +8,8 @@
  * and the agent server give the same findings, and go to the same definitions of a GUI file's
  * names (item 10.4); VS Code lists the three skills it holds (item 9.1); and the game's log is
  * shown against the mod, apart from pychivalry's own findings, and read again when it changes
- * (item 11.7, on a hand-made log).
+ * (item 11.7, on a hand-made log); and the editor views of build step 12 answer as the core
+ * does (`views.ts`).
  */
 
 import { openSpec } from '@pychivalry/core';
@@ -31,6 +32,7 @@ import {
     assertSameFormatting,
     pychivalryInTerminal,
 } from './same.js';
+import { assertCallHierarchy, assertExplorerIsIndex, assertSelectionRanges } from './views.js';
 
 /** Every file below `dir`, relative to it and written with `/`. */
 function filesUnder(dir: string, base = dir): string[] {
@@ -333,6 +335,34 @@ export function smokeCases(): readonly EditorCase[] {
                 );
                 assert.equal(edits.length, 1);
                 assert.equal(edits[0]?.newText, '');
+            },
+        },
+        // Build step 12's views last: the call hierarchy opens every file of the mod that defines
+        // something in the editor, and the cases before compare answers for files not open.
+        {
+            name: '12.1: the CK3 Explorer holds the definitions of the index, each opening at its key',
+            run: async () => {
+                const report = await assertExplorerIsIndex(
+                    theExt().exports,
+                    theExt().extensionPath,
+                    spec(),
+                    mod,
+                    game,
+                );
+                console.log(`  CK3 Explorer: ${JSON.stringify(report)}`);
+            },
+        },
+        {
+            name: "12.2: VS Code's call hierarchy is the core's call graph, for every definition of the mod",
+            run: async () => {
+                const report = await assertCallHierarchy(spec(), mod, game);
+                console.log(`  call hierarchy: ${JSON.stringify(report)}`);
+            },
+        },
+        {
+            name: '12.3: Expand Selection grows through the syntax tree, in a script and a localization file',
+            run: async () => {
+                await assertSelectionRanges(mod);
             },
         },
     ];

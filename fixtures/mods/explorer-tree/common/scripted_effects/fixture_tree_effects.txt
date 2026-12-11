@@ -1,0 +1,3 @@
+﻿@fixture_tree_cost = 5
+
+fixture_tree_effect = { add_gold = @fixture_tree_cost }
